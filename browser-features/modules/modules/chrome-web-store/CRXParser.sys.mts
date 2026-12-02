@@ -10,9 +10,9 @@
  */
 
 import {
+  CRX_MAGIC,
   CRX2_VERSION,
   CRX3_VERSION,
-  CRX_MAGIC,
   ZIP_SIGNATURE,
 } from "./Constants.sys.mts";
 import type { CRXHeader } from "./types.ts";

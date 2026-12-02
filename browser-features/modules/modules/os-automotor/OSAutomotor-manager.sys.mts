@@ -178,10 +178,8 @@ class OSAutomotorManager {
     ) {
       return {
         supported: true,
-        binaryName:
-          `Sapphillon-Controller-${CURRENT_VERSION}-x86_64-pc-windows-msvc.exe`,
-        frontendBinaryName:
-          `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-x86_64-pc-windows-msvc.exe`,
+        binaryName: `Sapphillon-Controller-${CURRENT_VERSION}-x86_64-pc-windows-msvc.exe`,
+        frontendBinaryName: `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-x86_64-pc-windows-msvc.exe`,
       };
     }
 
@@ -189,10 +187,8 @@ class OSAutomotorManager {
     if (os === "macosx" && (arch === "aarch64" || arch === "arm64")) {
       return {
         supported: true,
-        binaryName:
-          `Sapphillon-Controller-${CURRENT_VERSION}-aarch64-apple-darwin`,
-        frontendBinaryName:
-          `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-aarch64-apple-darwin`,
+        binaryName: `Sapphillon-Controller-${CURRENT_VERSION}-aarch64-apple-darwin`,
+        frontendBinaryName: `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-aarch64-apple-darwin`,
       };
     }
 
@@ -206,10 +202,8 @@ class OSAutomotorManager {
     ) {
       return {
         supported: true,
-        binaryName:
-          `Sapphillon-Controller-${CURRENT_VERSION}-x86_64-unknown-linux-gnu`,
-        frontendBinaryName:
-          `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-x86_64-unknown-linux-gnu`,
+        binaryName: `Sapphillon-Controller-${CURRENT_VERSION}-x86_64-unknown-linux-gnu`,
+        frontendBinaryName: `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-x86_64-unknown-linux-gnu`,
       };
     }
 
@@ -217,10 +211,8 @@ class OSAutomotorManager {
     if (os === "linux" && (arch === "aarch64" || arch === "arm64")) {
       return {
         supported: true,
-        binaryName:
-          `Sapphillon-Controller-${CURRENT_VERSION}-aarch64-unknown-linux-gnu`,
-        frontendBinaryName:
-          `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-aarch64-unknown-linux-gnu`,
+        binaryName: `Sapphillon-Controller-${CURRENT_VERSION}-aarch64-unknown-linux-gnu`,
+        frontendBinaryName: `sapphillon-front-web-server-${CURRENT_FRONTEND_VERSION}-aarch64-unknown-linux-gnu`,
       };
     }
 
@@ -270,8 +262,7 @@ class OSAutomotorManager {
       throw new Error("Platform not supported");
     }
 
-    const downloadUrl =
-      `https://os.floorp.app/automator/${platformInfo.binaryName}`;
+    const downloadUrl = `https://os.floorp.app/automator/${platformInfo.binaryName}`;
     const floorpOSDir = this.getFloorpOSDirectory();
     const binaryPath = this.getBinaryPath();
 
@@ -284,8 +275,7 @@ class OSAutomotorManager {
       // Download the binary
       const response = await fetch(downloadUrl);
       if (!response.ok) {
-        const errorMsg =
-          `Failed to download: HTTP ${response.status} ${response.statusText}`;
+        const errorMsg = `Failed to download: HTTP ${response.status} ${response.statusText}`;
         console.error(`[Floorp OS] ${errorMsg}`);
         console.error(`[Floorp OS] Download URL: ${downloadUrl}`);
         throw new Error(errorMsg);
@@ -336,8 +326,7 @@ class OSAutomotorManager {
       throw new Error("Frontend not supported");
     }
 
-    const downloadUrl =
-      `${GITHUB_FRONTEND_RELEASE_URL}/${CURRENT_FRONTEND_VERSION}/${platformInfo.frontendBinaryName}`;
+    const downloadUrl = `${GITHUB_FRONTEND_RELEASE_URL}/${CURRENT_FRONTEND_VERSION}/${platformInfo.frontendBinaryName}`;
     const floorpOSDir = this.getFloorpOSDirectory();
     const frontendPath = this.getFrontendBinaryPath();
 
@@ -348,8 +337,7 @@ class OSAutomotorManager {
 
       const response = await fetch(downloadUrl);
       if (!response.ok) {
-        const errorMsg =
-          `Failed to download frontend: HTTP ${response.status} ${response.statusText}`;
+        const errorMsg = `Failed to download frontend: HTTP ${response.status} ${response.statusText}`;
         console.error(`[Floorp OS] ${errorMsg}`);
         console.error(`[Floorp OS] Download URL: ${downloadUrl}`);
         throw new Error(errorMsg);
@@ -668,10 +656,7 @@ class OSAutomotorManager {
     }
 
     // MCP may still own a live server: preserve its credential and advertisement.
-    const preserveMcpToken = Services.prefs.getBoolPref(
-      "floorp.mcp.enabled",
-      false,
-    );
+    const preserveMcpToken = Services.prefs.getBoolPref("floorp.mcp.enabled", false);
 
     // Clear preferences
     try {
@@ -714,10 +699,7 @@ class OSAutomotorManager {
       }
 
       try {
-        if (
-          !preserveMcpToken &&
-          Services.prefs.prefHasUserValue("floorp.os.server.token")
-        ) {
+        if (!preserveMcpToken && Services.prefs.prefHasUserValue("floorp.os.server.token")) {
           Services.prefs.clearUserPref("floorp.os.server.token");
         }
       } catch (e) {
@@ -911,9 +893,10 @@ class OSAutomotorManager {
     // Safe Check: Verify process name before killing
     try {
       const platformInfo = this.getPlatformInfo();
-      const expectedName = kind === "core"
-        ? platformInfo.binaryName
-        : platformInfo.frontendBinaryName;
+      const expectedName =
+        kind === "core"
+          ? platformInfo.binaryName
+          : platformInfo.frontendBinaryName;
 
       if (!expectedName) {
         console.warn(
@@ -937,12 +920,14 @@ class OSAutomotorManager {
       return;
     }
 
-    const command = AppConstants.platform === "win"
-      ? "C:\\Windows\\System32\\taskkill.exe"
-      : "kill";
-    const args = AppConstants.platform === "win"
-      ? ["/PID", String(pid), "/T", "/F"]
-      : ["-TERM", String(pid)];
+    const command =
+      AppConstants.platform === "win"
+        ? "C:\\Windows\\System32\\taskkill.exe"
+        : "kill";
+    const args =
+      AppConstants.platform === "win"
+        ? ["/PID", String(pid), "/T", "/F"]
+        : ["-TERM", String(pid)];
     try {
       const process = await Subprocess.call({
         command,
@@ -1039,14 +1024,16 @@ class OSAutomotorManager {
           typeof parsed.corePid === "number" && Number.isFinite(parsed.corePid)
             ? parsed.corePid
             : null,
-        frontendPid: typeof parsed.frontendPid === "number" &&
-            Number.isFinite(parsed.frontendPid)
-          ? parsed.frontendPid
-          : null,
-        timestamp: typeof parsed.timestamp === "number" &&
-            Number.isFinite(parsed.timestamp)
-          ? parsed.timestamp
-          : Date.now(),
+        frontendPid:
+          typeof parsed.frontendPid === "number" &&
+          Number.isFinite(parsed.frontendPid)
+            ? parsed.frontendPid
+            : null,
+        timestamp:
+          typeof parsed.timestamp === "number" &&
+          Number.isFinite(parsed.timestamp)
+            ? parsed.timestamp
+            : Date.now(),
       };
       this._runtimeState = state;
       return state;
@@ -1081,17 +1068,17 @@ class OSAutomotorManager {
   ): Promise<void> {
     const current: RuntimeState = this._runtimeState ??
       (await this.readRuntimeState()) ?? {
-      corePid: null,
-      frontendPid: null,
-      timestamp: Date.now(),
-    };
+        corePid: null,
+        frontendPid: null,
+        timestamp: Date.now(),
+      };
     const next: RuntimeState = {
-      corePid: partial.corePid !== undefined
-        ? partial.corePid
-        : current.corePid,
-      frontendPid: partial.frontendPid !== undefined
-        ? partial.frontendPid
-        : current.frontendPid,
+      corePid:
+        partial.corePid !== undefined ? partial.corePid : current.corePid,
+      frontendPid:
+        partial.frontendPid !== undefined
+          ? partial.frontendPid
+          : current.frontendPid,
       timestamp: Date.now(),
     };
     this._runtimeState = next;

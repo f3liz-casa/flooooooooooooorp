@@ -8,8 +8,8 @@
  */
 
 import type {
-  ValidationError,
   ValidationResult,
+  ValidationError,
   ValidationWarning,
 } from "./types.ts";
 import {

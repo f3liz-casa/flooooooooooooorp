@@ -35,7 +35,7 @@ export class NRWebContentModifierParent extends JSWindowActorParent {
           if (status === "success") {
             const win = Services.wm.getMostRecentWindow(
               "navigator:browser",
-              // deno-lint-ignore no-explicit-any
+            // deno-lint-ignore no-explicit-any
             ) as any;
             if (
               win?.PopupNotifications && this.browsingContext?.topFrameElement
@@ -225,7 +225,7 @@ export class NRWebContentModifierParent extends JSWindowActorParent {
 
       const window = Services.wm.getMostRecentWindow(
         "navigator:browser",
-        // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any
       ) as any;
       if (!window) {
         console.error("NRWebContentModifierParent: No browser window found");
@@ -369,7 +369,7 @@ export class NRWebContentModifierParent extends JSWindowActorParent {
 
       const window = Services.wm.getMostRecentWindow(
         "navigator:browser",
-        // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any
       ) as any;
       if (!window) {
         console.error("NRWebContentModifierParent: No browser window found");

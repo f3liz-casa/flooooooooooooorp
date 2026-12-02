@@ -4,12 +4,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import type { DOMOpsDeps } from "./DOMDeps.ts";
-import type { AXNode, GetTextOptions } from "./types.ts";
+import type { GetTextOptions, AXNode } from "./types.ts";
 import {
+  unwrapElement,
+  isElementVisible,
   deepQuerySelector,
   deepQuerySelectorAll,
-  isElementVisible,
-  unwrapElement,
 } from "./utils.ts";
 import { TurndownService } from "./turndown/index.ts";
 import { findElementByFingerprint } from "./turndown/fingerprint.ts";
@@ -74,10 +74,7 @@ export class DOMReadOperations {
       const docElement = doc.documentElement;
       if (!docElement) return null;
 
-      this.deps.highlightManager.runAsyncInspection(
-        docElement,
-        "inspectPageHtml",
-      );
+      this.deps.highlightManager.runAsyncInspection(docElement, "inspectPageHtml");
       return docElement.outerHTML;
     } catch (e) {
       console.error("DOMReadOperations: Error getting HTML:", e);
@@ -130,9 +127,7 @@ export class DOMReadOperations {
         }
       }
       if (!loaded || !readabilityScope.Readability) {
-        console.error(
-          "DOMReadOperations: Could not load Readability from any path",
-        );
+        console.error("DOMReadOperations: Could not load Readability from any path");
         return null;
       }
       const Readability = readabilityScope.Readability as new (
@@ -149,8 +144,7 @@ export class DOMReadOperations {
         `<div>${article.content as string}</div>`,
         "text/html",
       );
-      const tempContainer = articleDoc.body.firstElementChild ??
-        articleDoc.body;
+      const tempContainer = articleDoc.body.firstElementChild ?? articleDoc.body;
       const rawMarkdown = this.plainConverter.turndown(tempContainer);
       // Strip invisible Unicode characters (zero-width spaces, soft hyphens, BOM)
       const markdown = rawMarkdown
@@ -510,19 +504,22 @@ export class DOMReadOperations {
 
       // full/scoped modes: also include Shadow DOM / iframe content
       if (mode !== "visible") {
-        const originalRoot = mode === "scoped" && selector
-          ? deepQuerySelector(doc, selector) || doc.body
-          : doc.body;
+        const originalRoot =
+          mode === "scoped" && selector
+            ? deepQuerySelector(doc, selector) || doc.body
+            : doc.body;
 
         const shadowText = this.getTextFromShadowDOM(originalRoot);
         if (shadowText) {
-          result += "\n\n---\n\n#### Shadow DOM Content\n\n" +
+          result +=
+            "\n\n---\n\n#### Shadow DOM Content\n\n" +
             shadowText.trim() +
             "\n\n";
         }
         const iframeText = this.getTextFromIframes(doc);
         if (iframeText) {
-          result += "\n\n---\n\n#### iframe Content\n\n" +
+          result +=
+            "\n\n---\n\n#### iframe Content\n\n" +
             iframeText.trim() +
             "\n\n";
         }
@@ -579,10 +576,7 @@ export class DOMReadOperations {
       // CSS hidden
       const style = win.getComputedStyle(el);
       if (!style) continue;
-      if (
-        style.getPropertyValue("display") === "none" ||
-        style.getPropertyValue("visibility") === "hidden"
-      ) continue;
+      if (style.getPropertyValue("display") === "none" || style.getPropertyValue("visibility") === "hidden") continue;
 
       // Add this element and all ancestors to the visible set
       let current: Element | null = el;
@@ -681,13 +675,9 @@ export class DOMReadOperations {
       }
 
       if (current.hasAttribute("data-testid")) {
-        selector += `[data-testid="${
-          CSS.escape(current.getAttribute("data-testid") ?? "")
-        }"]`;
+        selector += `[data-testid="${CSS.escape(current.getAttribute("data-testid") ?? "")}"]`;
       } else if (current.hasAttribute("name")) {
-        selector += `[name="${
-          CSS.escape(current.getAttribute("name") ?? "")
-        }"]`;
+        selector += `[name="${CSS.escape(current.getAttribute("name") ?? "")}"]`;
       }
 
       path.unshift(selector);
@@ -730,10 +720,7 @@ export class DOMReadOperations {
     // Skip hidden elements
     const style = win.getComputedStyle(el);
     if (!style) return null;
-    if (
-      style.getPropertyValue("display") === "none" ||
-      style.getPropertyValue("visibility") === "hidden"
-    ) return null;
+    if (style.getPropertyValue("display") === "none" || style.getPropertyValue("visibility") === "hidden") return null;
     if (el.getAttribute("aria-hidden") === "true") return null;
 
     const role = this.getAXRole(el);
@@ -748,7 +735,8 @@ export class DOMReadOperations {
 
     // interestingOnly: skip meaningless container nodes
     if (interestingOnly) {
-      const isInteresting = role !== "generic" ||
+      const isInteresting =
+        role !== "generic" ||
         name !== "" ||
         el.hasAttribute("aria-label") ||
         el.hasAttribute("aria-describedby") ||
@@ -771,7 +759,7 @@ export class DOMReadOperations {
     if (win.HTMLInputElement && el instanceof win.HTMLInputElement) {
       if (el.type === "checkbox" || el.type === "radio") {
         node.checked = (el as unknown as { indeterminate?: boolean })
-            .indeterminate
+          .indeterminate
           ? "mixed"
           : el.checked;
       }
@@ -873,9 +861,7 @@ export class DOMReadOperations {
     if (labelledBy) {
       const ids = labelledBy.split(/\s+/);
       const names = ids
-        .map((id) =>
-          this.document?.getElementById(id)?.textContent?.trim() || ""
-        )
+        .map((id) => this.document?.getElementById(id)?.textContent?.trim() || "")
         .filter(Boolean);
       if (names.length > 0) return names.join(" ");
     }
@@ -890,9 +876,7 @@ export class DOMReadOperations {
         el instanceof win.HTMLTextAreaElement)
     ) {
       const doc = this.document;
-      const label = doc
-        ? deepQuerySelector(doc, `label[for="${CSS.escape(el.id)}"]`)
-        : null;
+      const label = doc ? deepQuerySelector(doc, `label[for="${CSS.escape(el.id)}"]`) : null;
       if (label) return label.textContent?.trim() || "";
     }
 
@@ -955,10 +939,7 @@ export class DOMReadOperations {
           }
 
           // Recursively handle nested shadow roots
-          text += this.getTextFromShadowDOM(
-            shadowRoot as unknown as Element,
-            depth + 1,
-          );
+          text += this.getTextFromShadowDOM(shadowRoot as unknown as Element, depth + 1);
         }
       }
     } catch (e) {
@@ -986,11 +967,9 @@ export class DOMReadOperations {
             const iframeBody = iframeDoc.body as HTMLElement;
             // Clone and strip script/style/noscript to avoid raw JS in output
             const clone = iframeBody.cloneNode(true) as HTMLElement;
-            for (
-              const el of Array.from(
-                clone.querySelectorAll("script, style, noscript"),
-              )
-            ) {
+            for (const el of Array.from(
+              clone.querySelectorAll("script, style, noscript"),
+            )) {
               el.remove();
             }
             let iframeText = clone.textContent || "";

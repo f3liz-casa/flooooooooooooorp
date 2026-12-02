@@ -170,9 +170,9 @@ export interface DNRRuleResource {
 export type ContentSecurityPolicy =
   | string
   | {
-    extension_pages?: string;
-    sandbox?: string;
-  };
+      extension_pages?: string;
+      sandbox?: string;
+    };
 
 /**
  * MV2 format: string[]

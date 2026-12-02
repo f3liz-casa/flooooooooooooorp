@@ -17,10 +17,10 @@
  */
 
 import type {
-  ChromeManifest,
-  ConversionOptions,
-  ConversionResult,
   ExtensionMetadata,
+  ChromeManifest,
+  ConversionResult,
+  ConversionOptions,
 } from "./types.ts";
 import { CWSError, CWSErrorCode } from "./types.ts";
 import { extractZipFromCRX } from "./CRXParser.sys.mts";
@@ -30,11 +30,11 @@ import {
 } from "./ManifestTransformer.sys.mts";
 import { sanitizeDNRRules } from "./DNRTransformer.sys.mts";
 import {
+  validateSourceCode,
   isJavaScriptFile,
   mightContainUnsupportedPatterns,
-  validateSourceCode,
 } from "./CodeValidator.sys.mts";
-import { type Unzipped, unzipSync, zipSync } from "fflate/browser";
+import { unzipSync, zipSync, type Unzipped } from "fflate/browser";
 import { OFFSCREEN_POLYFILL_SOURCE } from "./polyfills/offscreen/OffscreenPolyfillSource.sys.mts";
 import { DOCUMENT_ID_POLYFILL_SOURCE } from "./polyfills/documentId/DocumentIdPolyfillSource.sys.mts";
 

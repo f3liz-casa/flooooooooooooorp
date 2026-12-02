@@ -8,10 +8,7 @@
  * WebScraper-specific types that extend the common BrowserAutomationService.
  */
 
-import type {
-  BrowserAutomationService,
-  ScreenshotRect,
-} from "../shared/types.ts";
+import type { BrowserAutomationService, ScreenshotRect } from "../shared/types.ts";
 
 // Re-export common types
 export type { ScreenshotRect };

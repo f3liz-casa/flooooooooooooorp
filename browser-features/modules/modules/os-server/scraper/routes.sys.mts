@@ -10,8 +10,8 @@
  */
 
 import type {
-  Context as RouterContext,
   NamespaceBuilder,
+  Context as RouterContext,
 } from "../router.sys.mts";
 import type { WebScraperAPI } from "./types.ts";
 import { registerCommonAutomationRoutes } from "../shared/routes.sys.mts";

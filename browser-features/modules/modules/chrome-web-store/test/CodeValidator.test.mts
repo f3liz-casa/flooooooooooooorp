@@ -2,12 +2,12 @@
 // @colocated-env browser
 
 import {
-  getValidationSummary,
-  isJavaScriptFile,
-  mightContainUnsupportedPatterns,
-  validateMultipleFiles,
   validateSourceCode,
   validateSourceCodeFull,
+  validateMultipleFiles,
+  isJavaScriptFile,
+  mightContainUnsupportedPatterns,
+  getValidationSummary,
 } from "../CodeValidator.sys.mts";
 
 import {

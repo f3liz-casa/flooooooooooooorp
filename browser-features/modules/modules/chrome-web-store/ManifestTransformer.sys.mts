@@ -8,10 +8,10 @@
  */
 
 import {
-  EXTENSION_ID_SUFFIX,
   GECKO_MIN_VERSION,
-  isOptionalPermissionAllowed,
+  EXTENSION_ID_SUFFIX,
   isPermissionSupported,
+  isOptionalPermissionAllowed,
 } from "./Constants.sys.mts";
 import type { ChromeManifest, TransformOptions } from "./types.ts";
 
@@ -219,13 +219,11 @@ function transformMV3WebAccessibleResources(manifest: ChromeManifest): void {
   // Firefox requires "*" or addon IDs matching specific patterns:
   // - UUID format: {xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}
   // - Email-like format: name@domain
-  for (
-    const entry of resources as Array<{
-      resources: string[];
-      matches?: string[];
-      extension_ids?: string[];
-    }>
-  ) {
+  for (const entry of resources as Array<{
+    resources: string[];
+    matches?: string[];
+    extension_ids?: string[];
+  }>) {
     // Filter out chrome-extension:// patterns from matches
     // Firefox doesn't support chrome-extension:// scheme in web_accessible_resources
     if (entry.matches && Array.isArray(entry.matches)) {
@@ -243,10 +241,9 @@ function transformMV3WebAccessibleResources(manifest: ChromeManifest): void {
         // Check if already in Firefox-compatible format
         if (
           id.includes("@") ||
-          /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i
-            .test(
-              id,
-            )
+          /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i.test(
+            id,
+          )
         ) {
           return id;
         }

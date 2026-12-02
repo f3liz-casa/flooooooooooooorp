@@ -14,8 +14,8 @@
  */
 
 import type {
-  Context as RouterContext,
   NamespaceBuilder,
+  Context as RouterContext,
 } from "../router.sys.mts";
 import type { WorkspacesApiModule } from "./types.ts";
 import type { ErrorResponse } from "../_os-plugin/api-spec/types.ts";
@@ -32,109 +32,94 @@ const WorkspacesApiModule = () =>
 export function registerWorkspaceRoutes(api: NamespaceBuilder): void {
   api.namespace("/workspaces", (w: NamespaceBuilder) => {
     // List all workspaces
-    w.get(
-      "/",
-      safeRoute(() => {
-        const { WorkspacesApiService } = WorkspacesApiModule();
-        const workspaces = WorkspacesApiService.listWorkspaces();
-        const currentId = WorkspacesApiService.getCurrentWorkspaceId();
-        return {
-          status: 200,
-          body: {
-            workspaces,
-            currentId,
-          },
-        };
-      }),
-    );
+    w.get("/", safeRoute(() => {
+      const { WorkspacesApiService } = WorkspacesApiModule();
+      const workspaces = WorkspacesApiService.listWorkspaces();
+      const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+      return {
+        status: 200,
+        body: {
+          workspaces,
+          currentId,
+        },
+      };
+    }));
 
     // Get current workspace ID
-    w.get(
-      "/current",
-      safeRoute(() => {
-        const { WorkspacesApiService } = WorkspacesApiModule();
-        const currentId = WorkspacesApiService.getCurrentWorkspaceId();
-        return {
-          status: 200,
-          body: { workspaceId: currentId },
-        };
-      }),
-    );
+    w.get("/current", safeRoute(() => {
+      const { WorkspacesApiService } = WorkspacesApiModule();
+      const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+      return {
+        status: 200,
+        body: { workspaceId: currentId },
+      };
+    }));
 
     // Switch to next workspace
     w.post<
       undefined,
       { success: boolean; workspaceId: string | null } | ErrorResponse
-    >(
-      "/next",
-      safeRoute(() => {
-        const { WorkspacesApiService } = WorkspacesApiModule();
-        const success = WorkspacesApiService.switchToNext();
-        if (!success) {
-          return {
-            status: 500,
-            body: { error: "Failed to switch to next workspace" },
-          };
-        }
-        const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+    >("/next", safeRoute(() => {
+      const { WorkspacesApiService } = WorkspacesApiModule();
+      const success = WorkspacesApiService.switchToNext();
+      if (!success) {
         return {
-          status: 200,
-          body: { success: true, workspaceId: currentId },
+          status: 500,
+          body: { error: "Failed to switch to next workspace" },
         };
-      }),
-    );
+      }
+      const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+      return {
+        status: 200,
+        body: { success: true, workspaceId: currentId },
+      };
+    }));
 
     // Switch to previous workspace
     w.post<
       undefined,
       { success: boolean; workspaceId: string | null } | ErrorResponse
-    >(
-      "/previous",
-      safeRoute(() => {
-        const { WorkspacesApiService } = WorkspacesApiModule();
-        const success = WorkspacesApiService.switchToPrevious();
-        if (!success) {
-          return {
-            status: 500,
-            body: { error: "Failed to switch to previous workspace" },
-          };
-        }
-        const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+    >("/previous", safeRoute(() => {
+      const { WorkspacesApiService } = WorkspacesApiModule();
+      const success = WorkspacesApiService.switchToPrevious();
+      if (!success) {
         return {
-          status: 200,
-          body: { success: true, workspaceId: currentId },
+          status: 500,
+          body: { error: "Failed to switch to previous workspace" },
         };
-      }),
-    );
+      }
+      const currentId = WorkspacesApiService.getCurrentWorkspaceId();
+      return {
+        status: 200,
+        body: { success: true, workspaceId: currentId },
+      };
+    }));
 
     // Switch to specific workspace by ID
     w.post<
       undefined,
       { success: boolean; workspaceId: string | null } | ErrorResponse
-    >(
-      "/:id/switch",
-      safeRoute((ctx: RouterContext) => {
-        const { id } = ctx.params;
-        if (!id) {
-          return {
-            status: 400,
-            body: { error: "Workspace ID is required" } as ErrorResponse,
-          };
-        }
-
-        const { WorkspacesApiService } = WorkspacesApiModule();
-        const success = WorkspacesApiService.switchToWorkspace(id);
-        if (!success) {
-          return {
-            status: 404,
-            body: { error: `Workspace not found: ${id}` } as ErrorResponse,
-          };
-        }
+    >("/:id/switch", safeRoute((ctx: RouterContext) => {
+      const { id } = ctx.params;
+      if (!id) {
         return {
-          status: 200,
-          body: { success: true, workspaceId: id },
+          status: 400,
+          body: { error: "Workspace ID is required" } as ErrorResponse,
         };
-      }),
-    );
+      }
+
+      const { WorkspacesApiService } = WorkspacesApiModule();
+      const success = WorkspacesApiService.switchToWorkspace(id);
+      if (!success) {
+        return {
+          status: 404,
+          body: { error: `Workspace not found: ${id}` } as ErrorResponse,
+        };
+      }
+      return {
+        status: 200,
+        body: { success: true, workspaceId: id },
+      };
+    }));
   });
 }

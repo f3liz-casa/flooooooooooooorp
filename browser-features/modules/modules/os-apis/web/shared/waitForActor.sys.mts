@@ -63,9 +63,7 @@ export async function waitForActor<T = unknown>(
   // First attempt without any delay
   const browser = getBrowser();
   if (browser) {
-    const actor = browser.browsingContext?.currentWindowGlobal?.getActor(
-      actorName,
-    );
+    const actor = browser.browsingContext?.currentWindowGlobal?.getActor(actorName);
     if (actor) return actor as T;
   }
 

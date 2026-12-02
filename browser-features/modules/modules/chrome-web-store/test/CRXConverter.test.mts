@@ -70,14 +70,7 @@ const tests: TestCase[] = [
       const converter = new CRXConverterClass();
       // CRX3 magic: Cr24 = 0x43723234
       const header = new Uint8Array([
-        0x43,
-        0x72,
-        0x32,
-        0x34,
-        0x03,
-        0x00,
-        0x00,
-        0x00,
+        0x43, 0x72, 0x32, 0x34, 0x03, 0x00, 0x00, 0x00,
       ]);
       const result = await converter.convert(header.buffer, "test-id", {
         name: "Test",

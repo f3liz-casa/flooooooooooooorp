@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // @colocated-env browser
 
-import { createApi, NamespaceBuilder, Router } from "../router.sys.mts";
+import { Router, NamespaceBuilder, createApi } from "../router.sys.mts";
 import type { Context, Handler } from "../router.sys.mts";
 import {
   assert,

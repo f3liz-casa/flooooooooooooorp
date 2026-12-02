@@ -2,9 +2,9 @@
 // @colocated-env browser
 
 import {
-  countInvalidDomains,
   sanitizeDNRRules,
   validateDNRRule,
+  countInvalidDomains,
 } from "../DNRTransformer.sys.mts";
 
 import {

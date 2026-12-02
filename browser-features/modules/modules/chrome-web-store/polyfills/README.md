@@ -1,13 +1,10 @@
 # Chrome API Polyfills for Firefox
 
-This directory contains polyfill implementations for Chrome extension APIs that
-are not natively supported in Firefox. These polyfills are automatically
-injected during Chrome extension conversion to provide compatibility.
+This directory contains polyfill implementations for Chrome extension APIs that are not natively supported in Firefox. These polyfills are automatically injected during Chrome extension conversion to provide compatibility.
 
 ## Purpose
 
 Polyfills in this directory:
-
 - Emulate Chrome-specific APIs using Firefox capabilities
 - Are automatically injected during CRX to XPI conversion
 - Provide transparent compatibility for extension developers
@@ -17,32 +14,27 @@ Polyfills in this directory:
 
 ### Offscreen API Polyfill
 
-**File:** `OffscreenPolyfill.sys.mts`\
-**Status:** Draft - Not yet integrated\
-**Chrome API:** `chrome.offscreen`\
-**Investigation:**
-[docs/investigations/offscreen-api-support.md](../../../../docs/investigations/offscreen-api-support.md)
+**File:** `OffscreenPolyfill.sys.mts`  
+**Status:** Draft - Not yet integrated  
+**Chrome API:** `chrome.offscreen`  
+**Investigation:** [docs/investigations/offscreen-api-support.md](../../../../docs/investigations/offscreen-api-support.md)
 
-**Description:**\
-Provides compatibility for Chrome's Offscreen API by creating hidden iframes in
-Firefox MV3 background scripts. The Offscreen API allows extensions to run
-DOM-based operations in hidden background contexts.
+**Description:**  
+Provides compatibility for Chrome's Offscreen API by creating hidden iframes in Firefox MV3 background scripts. The Offscreen API allows extensions to run DOM-based operations in hidden background contexts.
 
 **How it works:**
-
 - Creates hidden iframes to emulate offscreen documents
 - Leverages Firefox MV3 background scripts' DOM access
 - Provides same API surface as Chrome's Offscreen API
 - Enforces same constraints (single document, lifecycle rules)
 
 **Usage:**
-
 ```javascript
 // This code works in both Chrome and Firefox with the polyfill
 await chrome.offscreen.createDocument({
-  url: "offscreen.html",
-  reasons: ["DOM_PARSER"],
-  justification: "Parse HTML content",
+  url: 'offscreen.html',
+  reasons: ['DOM_PARSER'],
+  justification: 'Parse HTML content'
 });
 
 // Use the offscreen document via message passing
@@ -52,7 +44,6 @@ await chrome.offscreen.closeDocument();
 ```
 
 **Limitations:**
-
 - Only works in contexts with DOM access (background scripts)
 - Won't work in pure service worker contexts
 - Slight lifecycle differences vs. Chrome
@@ -62,41 +53,33 @@ await chrome.offscreen.closeDocument();
 
 ### DocumentId Polyfill
 
-**Directory:** `documentId/`\
-**Status:** Draft - Not yet integrated\
+**Directory:** `documentId/`  
+**Status:** Draft - Not yet integrated  
 **Chrome API:** `documentId` property in `chrome.scripting` and `chrome.tabs`
 
-**Description:**\
-Provides compatibility for Chrome's `documentId` property (introduced in Chrome
-106+) by generating synthetic documentIds based on `tabId` and `frameId`. Wraps
-`chrome.scripting.executeScript()` and `chrome.tabs.sendMessage()` to translate
-documentIds to Firefox-compatible parameters.
+**Description:**  
+Provides compatibility for Chrome's `documentId` property (introduced in Chrome 106+) by generating synthetic documentIds based on `tabId` and `frameId`. Wraps `chrome.scripting.executeScript()` and `chrome.tabs.sendMessage()` to translate documentIds to Firefox-compatible parameters.
 
 **How it works:**
-
-- Generates unique documentIds in format:
-  `floorp-doc-{tabId}-{frameId}-{instanceId}`
-- Intercepts API calls with `documentIds` and converts to `tabId`/`frameId`
-  pairs
+- Generates unique documentIds in format: `floorp-doc-{tabId}-{frameId}-{instanceId}`
+- Intercepts API calls with `documentIds` and converts to `tabId`/`frameId` pairs
 - Caches parsed documentIds for efficient lookups
 
 **Usage:**
-
 ```javascript
 // This code works in both Chrome and Firefox with the polyfill
 await chrome.scripting.executeScript({
-  target: { documentIds: ["floorp-doc-123-0-abc123"] },
-  func: () => console.log("Executed!"),
+  target: { documentIds: ['floorp-doc-123-0-abc123'] },
+  func: () => console.log('Executed!')
 });
 
 // With tabs.sendMessage
 await chrome.tabs.sendMessage(tabId, message, {
-  documentId: "floorp-doc-123-0-abc123",
+  documentId: 'floorp-doc-123-0-abc123'
 });
 ```
 
 **Limitations:**
-
 - DocumentIds are synthetic and may not persist across browser restarts
 - Not fully compatible with all Chrome documentId use cases
 - Event handler documentId injection not yet implemented
@@ -105,8 +88,7 @@ await chrome.tabs.sendMessage(tabId, message, {
 
 ### Current State
 
-Polyfills are currently **not integrated** into the conversion pipeline. They
-are reference implementations showing how compatibility could be achieved.
+Polyfills are currently **not integrated** into the conversion pipeline. They are reference implementations showing how compatibility could be achieved.
 
 ### Planned Integration
 
@@ -136,24 +118,24 @@ When creating a new polyfill:
     * This Source Code Form is subject to the terms of the Mozilla Public
     * License, v. 2.0. If a copy of the MPL was not distributed with this
     * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-
+   
    /**
     * <API Name> Polyfill for Firefox
     *
     * Description...
     * See: docs/investigations/<api-name>-support.md
     */
-
+   
    // Types
    export interface APIInterface {
      // ...
    }
-
+   
    // Implementation
    class APIPolyfillImpl implements APIInterface {
      // ...
    }
-
+   
    // Installation
    export function installAPIPolyfill(): boolean {
      // ...
@@ -209,10 +191,9 @@ When creating a new polyfill:
 ### Unit Tests
 
 Test polyfill logic in isolation:
-
 ```typescript
 // Test basic functionality
-await polyfill.createDocument({/* ... */});
+await polyfill.createDocument({ /* ... */ });
 assert(await polyfill.hasDocument());
 await polyfill.closeDocument();
 assert(!(await polyfill.hasDocument()));
@@ -221,7 +202,6 @@ assert(!(await polyfill.hasDocument()));
 ### Integration Tests
 
 Test with real extensions:
-
 1. Find Chrome extensions using the API
 2. Convert using Floorp's CRX converter
 3. Install and test functionality
@@ -230,7 +210,6 @@ Test with real extensions:
 ### Real-world Testing
 
 Test with popular extensions:
-
 - Extensions with many users
 - Extensions using the API heavily
 - Extensions with different use cases
@@ -260,7 +239,6 @@ Test with popular extensions:
 ### Potential Future Polyfills
 
 Based on extension usage patterns, consider polyfills for:
-
 - `chrome.sidePanel` - Chrome's side panel API
 - `chrome.tabCapture` - Tab audio/video capture
 - Other highly-requested Chrome APIs
@@ -268,7 +246,6 @@ Based on extension usage patterns, consider polyfills for:
 ### Native API Migration
 
 If Firefox adds native support for an API:
-
 1. Update polyfill to detect native API
 2. Use native API when available
 3. Keep polyfill for older Firefox versions

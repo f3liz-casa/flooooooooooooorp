@@ -17,17 +17,17 @@ export { TurndownService } from "./turndown.ts";
 export type { TurndownServiceOptions } from "./turndown.ts";
 export type { ExtendedNode } from "./node.ts";
 export {
-  type ElementFingerprint,
-  type ElementLocator,
-  findElementByFingerprint,
-  findElementsByFingerprint,
-  type FingerprintOptions,
+  generateFingerprint,
   formatFingerprintComment,
   formatSelectorMapEntry,
-  generateFingerprint,
-  type ParsedFingerprint,
   parseFingerprintsFromMarkdown,
   parseSelectorMap,
+  findElementByFingerprint,
+  findElementsByFingerprint,
   resolveElementLocator,
+  type ElementFingerprint,
+  type FingerprintOptions,
+  type ParsedFingerprint,
   type SelectorMapEntry,
+  type ElementLocator,
 } from "./fingerprint.ts";

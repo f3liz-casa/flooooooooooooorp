@@ -8,16 +8,16 @@
  */
 
 import {
-  hasMeaningfulWhenBlank,
-  hasVoid,
   isBlock,
-  isMeaningfulWhenBlank,
   isVoid,
+  hasVoid,
+  isMeaningfulWhenBlank,
+  hasMeaningfulWhenBlank,
 } from "./utilities";
 import {
+  generateFingerprint,
   type ElementFingerprint,
   type FingerprintTextCache,
-  generateFingerprint,
 } from "./fingerprint";
 
 export interface ExtendedNode extends Node {

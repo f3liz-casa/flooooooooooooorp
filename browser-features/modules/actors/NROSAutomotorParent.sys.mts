@@ -31,13 +31,13 @@ export class NROSAutomotorParent extends JSWindowActorParent {
             .then(() =>
               JSON.stringify({
                 success: true,
-              })
+              }),
             )
             .catch((error: Error) =>
               JSON.stringify({
                 success: false,
                 error: error.message,
-              })
+              }),
             );
 
         case "OSAutomotor:Disable":
@@ -48,7 +48,7 @@ export class NROSAutomotorParent extends JSWindowActorParent {
               JSON.stringify({
                 success: false,
                 error: error.message,
-              })
+              }),
             );
 
         case "OSAutomotor:GetStatus":
@@ -115,3 +115,4 @@ export class NROSAutomotorParent extends JSWindowActorParent {
     }
   }
 }
+

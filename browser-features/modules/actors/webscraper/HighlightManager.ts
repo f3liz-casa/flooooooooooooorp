@@ -133,72 +133,70 @@ export class HighlightManager {
     };
   }
 
-  /**
-   * Get action type category (read/write/click/submit)
-   */
-  private getActionType(
-    action?: string,
-  ): "read" | "write" | "click" | "submit" | "default" {
-    if (!action) return "default";
-    const lowerAction = action.toLowerCase();
-    if (
-      lowerAction.includes("read") ||
-      lowerAction.includes("inspect") ||
-      lowerAction.includes("get")
-    ) {
-      return "read";
-    }
-    if (
-      lowerAction.includes("input") ||
-      lowerAction.includes("fill") ||
-      lowerAction.includes("write")
-    ) {
-      return "write";
-    }
-    if (lowerAction.includes("click")) {
-      return "click";
-    }
-    if (lowerAction.includes("submit")) {
-      return "submit";
-    }
-    return "default";
+/**
+ * Get action type category (read/write/click/submit)
+ */
+private getActionType(action?: string): "read" | "write" | "click" | "submit" | "default" {
+  if (!action) return "default";
+  const lowerAction = action.toLowerCase();
+  if (
+    lowerAction.includes("read") ||
+    lowerAction.includes("inspect") ||
+    lowerAction.includes("get")
+  ) {
+    return "read";
   }
-
-  /**
-   * Get action color class based on action type
-   */
-  getActionColorClass(action?: string): string {
-    const actionType = this.getActionType(action);
-    const classMap = {
-      read: "nr-webscraper-highlight-overlay--read",
-      write: "nr-webscraper-highlight-overlay--write",
-      click: "nr-webscraper-highlight-overlay--click",
-      submit: "nr-webscraper-highlight-overlay--submit",
-      default: "",
-    };
-    return classMap[actionType];
+  if (
+    lowerAction.includes("input") ||
+    lowerAction.includes("fill") ||
+    lowerAction.includes("write")
+  ) {
+    return "write";
   }
-
-  /**
-   * Get Lucide icon name based on action type
-   */
-  private getLucideIconName(action: string): keyof typeof LUCIDE_ICON_PATHS {
-    const actionType = this.getActionType(action);
-    const iconMap: Record<typeof actionType, keyof typeof LUCIDE_ICON_PATHS> = {
-      read: "Eye",
-      write: "Pencil",
-      click: "MousePointerClick",
-      submit: "Send",
-      default: "Zap",
-    };
-    return iconMap[actionType];
+  if (lowerAction.includes("click")) {
+    return "click";
   }
+  if (lowerAction.includes("submit")) {
+    return "submit";
+  }
+  return "default";
+}
 
-  /**
-   * Creates an SVG icon element using Lucide icon paths
-   * Uses DOM APIs instead of innerHTML to avoid DOMSecurityMonitor errors in Chrome code
-   */
-  createLucideIcon(
+/**
+ * Get action color class based on action type
+ */
+getActionColorClass(action?: string): string {
+  const actionType = this.getActionType(action);
+  const classMap = {
+    read: "nr-webscraper-highlight-overlay--read",
+    write: "nr-webscraper-highlight-overlay--write",
+    click: "nr-webscraper-highlight-overlay--click",
+    submit: "nr-webscraper-highlight-overlay--submit",
+    default: ""
+  };
+  return classMap[actionType];
+}
+
+/**
+ * Get Lucide icon name based on action type
+ */
+private getLucideIconName(action: string): keyof typeof LUCIDE_ICON_PATHS {
+  const actionType = this.getActionType(action);
+  const iconMap: Record<typeof actionType, keyof typeof LUCIDE_ICON_PATHS> = {
+    read: "Eye",
+    write: "Pencil",
+    click: "MousePointerClick",
+    submit: "Send",
+    default: "Zap"
+  };
+  return iconMap[actionType];
+}
+
+/**
+ * Creates an SVG icon element using Lucide icon paths
+ * Uses DOM APIs instead of innerHTML to avoid DOMSecurityMonitor errors in Chrome code
+ */
+createLucideIcon(
     doc: Document,
     iconName: keyof typeof LUCIDE_ICON_PATHS,
     size = 20,
@@ -227,33 +225,33 @@ export class HighlightManager {
     return svg;
   }
 
-  /**
-   * Get action icon (SVG element or emoji fallback)
-   */
-  getActionIcon(action: string): Element | string {
-    const doc = this.document;
-    if (!doc) {
-      return this.getActionIconEmoji(action);
-    }
-
-    const iconName = this.getLucideIconName(action);
-    return this.createLucideIcon(doc, iconName, 20);
+/**
+ * Get action icon (SVG element or emoji fallback)
+ */
+getActionIcon(action: string): Element | string {
+  const doc = this.document;
+  if (!doc) {
+    return this.getActionIconEmoji(action);
   }
 
-  /**
-   * Get action icon as emoji
-   */
-  getActionIconEmoji(action: string): string {
-    const actionType = this.getActionType(action);
-    const emojiMap: Record<typeof actionType, string> = {
-      read: "👁️",
-      write: "✏️",
-      click: "👆",
-      submit: "📤",
-      default: "⚡",
-    };
-    return emojiMap[actionType];
-  }
+  const iconName = this.getLucideIconName(action);
+  return this.createLucideIcon(doc, iconName, 20);
+}
+
+/**
+ * Get action icon as emoji
+ */
+getActionIconEmoji(action: string): string {
+  const actionType = this.getActionType(action);
+  const emojiMap: Record<typeof actionType, string> = {
+    read: "👁️",
+    write: "✏️",
+    click: "👆",
+    submit: "📤",
+    default: "⚡"
+  };
+  return emojiMap[actionType];
+}
 
   /**
    * Show info panel with action details
@@ -348,7 +346,7 @@ export class HighlightManager {
         };
         if (win) {
           win.requestAnimationFrame(() =>
-            win.requestAnimationFrame(animateProgress)
+            win.requestAnimationFrame(animateProgress),
           );
         } else {
           animateProgress();
@@ -608,8 +606,8 @@ export class HighlightManager {
 
     const padding = options.padding;
 
-    const showLabel = options.action &&
-      options.action.toLowerCase() !== "inspectpeek";
+    const showLabel =
+      options.action && options.action.toLowerCase() !== "inspectpeek";
 
     if (showLabel) {
       const label = doc.createElement("div");
@@ -989,14 +987,12 @@ export class HighlightManager {
         (body.style.getPropertyValue("pointer-events") !== "none" ||
           body.style.getPropertyPriority("pointer-events") !== "important")
       ) {
-        this.controlOverlayBodyPointerEvents.value = body.style
-          .getPropertyValue(
-            "pointer-events",
-          );
-        this.controlOverlayBodyPointerEvents.priority = body.style
-          .getPropertyPriority(
-            "pointer-events",
-          );
+        this.controlOverlayBodyPointerEvents.value = body.style.getPropertyValue(
+          "pointer-events",
+        );
+        this.controlOverlayBodyPointerEvents.priority = body.style.getPropertyPriority(
+          "pointer-events",
+        );
       }
       if (!this.controlOverlaySuspended) {
         body.style.setProperty("pointer-events", "none", "important");
@@ -1040,14 +1036,11 @@ export class HighlightManager {
       return callback();
     }
 
-    const overlayValue = overlay?.style.getPropertyValue("pointer-events") ??
+    const overlayValue = overlay?.style.getPropertyValue("pointer-events") ?? "";
+    const overlayPriority = overlay?.style.getPropertyPriority("pointer-events") ??
       "";
-    const overlayPriority =
-      overlay?.style.getPropertyPriority("pointer-events") ??
-        "";
     const labelValue = label?.style.getPropertyValue("pointer-events") ?? "";
-    const labelPriority = label?.style.getPropertyPriority("pointer-events") ??
-      "";
+    const labelPriority = label?.style.getPropertyPriority("pointer-events") ?? "";
     this.controlOverlaySuspended = true;
 
     try {
@@ -1063,11 +1056,7 @@ export class HighlightManager {
           bodyState.value = style.getPropertyValue("pointer-events");
           bodyState.priority = style.getPropertyPriority("pointer-events");
         }
-        style.setProperty(
-          "pointer-events",
-          bodyState.value,
-          bodyState.priority,
-        );
+        style.setProperty("pointer-events", bodyState.value, bodyState.priority);
       }
       return callback();
     } finally {
@@ -1082,11 +1071,7 @@ export class HighlightManager {
         style.setProperty("pointer-events", "none", "important");
       }
       if (overlay && this.controlOverlay === overlay) {
-        overlay.style.setProperty(
-          "pointer-events",
-          overlayValue,
-          overlayPriority,
-        );
+        overlay.style.setProperty("pointer-events", overlayValue, overlayPriority);
       } else {
         this.controlOverlay?.style.removeProperty("pointer-events");
       }

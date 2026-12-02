@@ -27,11 +27,7 @@ rules.paragraph = {
 rules.lineBreak = {
   filter: "br",
 
-  replacement: function (
-    _content: string,
-    _node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (_content: string, _node: ExtendedNode, options: TurndownOptions): string {
     return options.br + "\n";
   },
 };
@@ -39,11 +35,7 @@ rules.lineBreak = {
 rules.heading = {
   filter: ["h1", "h2", "h3", "h4", "h5", "h6"],
 
-  replacement: function (
-    content: string,
-    node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (content: string, node: ExtendedNode, options: TurndownOptions): string {
     const hLevel = Number(node.nodeName.charAt(1));
 
     if (options.headingStyle === "setext" && hLevel < 3) {
@@ -70,10 +62,7 @@ rules.list = {
 
   replacement: function (content: string, node: ExtendedNode): string {
     const parent = node.parentNode as unknown as Element;
-    if (
-      parent.nodeName === "LI" &&
-      parent.lastElementChild === (node as unknown as Element)
-    ) {
+    if (parent.nodeName === "LI" && parent.lastElementChild === (node as unknown as Element)) {
       return "\n" + content;
     } else {
       return "\n\n" + content + "\n\n";
@@ -84,19 +73,12 @@ rules.list = {
 rules.listItem = {
   filter: "li",
 
-  replacement: function (
-    content: string,
-    node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (content: string, node: ExtendedNode, options: TurndownOptions): string {
     let prefix = options.bulletListMarker + "   ";
     const parent = node.parentNode as unknown as Element;
     if (parent.nodeName === "OL") {
       const start = parent.getAttribute("start");
-      const index = Array.prototype.indexOf.call(
-        parent.children,
-        node as unknown as Element,
-      );
+      const index = Array.prototype.indexOf.call(parent.children, node as unknown as Element);
       prefix = (start ? Number(start) + index : index + 1) + ".  ";
     }
     content = content
@@ -142,11 +124,7 @@ rules.fencedCodeBlock = {
     );
   },
 
-  replacement: function (
-    _content: string,
-    node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (_content: string, node: ExtendedNode, options: TurndownOptions): string {
     const className = (node.firstChild as Element)?.getAttribute("class") || "";
     const language = (className.match(/language-(\S+)/) || [null, ""])[1];
     const code = (node.firstChild as Element)?.textContent || "";
@@ -180,11 +158,7 @@ rules.fencedCodeBlock = {
 rules.horizontalRule = {
   filter: "hr",
 
-  replacement: function (
-    _content: string,
-    _node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (_content: string, _node: ExtendedNode, options: TurndownOptions): string {
     return "\n\n" + options.hr + "\n\n";
   },
 };
@@ -273,11 +247,7 @@ rules.referenceLink = {
 rules.emphasis = {
   filter: ["em", "i"],
 
-  replacement: function (
-    content: string,
-    _node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (content: string, _node: ExtendedNode, options: TurndownOptions): string {
     if (!content.trim()) {
       return "";
     }
@@ -288,11 +258,7 @@ rules.emphasis = {
 rules.strong = {
   filter: ["strong", "b"],
 
-  replacement: function (
-    content: string,
-    _node: ExtendedNode,
-    options: TurndownOptions,
-  ): string {
+  replacement: function (content: string, _node: ExtendedNode, options: TurndownOptions): string {
     if (!content.trim()) {
       return "";
     }
@@ -361,9 +327,7 @@ rules.tableRow = {
       const columns = elem.children;
       for (let i = 0; i < columns.length; i++) {
         const col = columns[i] as HTMLElement;
-        const inlineAlign = col.getAttribute("style")?.match(
-          /text-align\s*:\s*(\w+)/i,
-        )?.[1];
+        const inlineAlign = col.getAttribute("style")?.match(/text-align\s*:\s*(\w+)/i)?.[1];
         const align = inlineAlign || col.getAttribute("align");
         let border = "---";
         if (align === "center") border = ":---:";
@@ -472,16 +436,13 @@ rules.select = {
   replacement: function (_content: string, node: ExtendedNode): string {
     const el = node as unknown as HTMLSelectElement;
     const name = el.name || el.id || "";
-    const options = (Array.from(el.options) as HTMLOptionElement[]).map(
-      (opt) => {
-        const selected = opt.selected ? "*" : "";
-        return `${selected}${opt.textContent?.trim() || opt.value}`;
-      },
-    );
+    const options = (Array.from(el.options) as HTMLOptionElement[]).map((opt) => {
+      const selected = opt.selected ? "*" : "";
+      return `${selected}${opt.textContent?.trim() || opt.value}`;
+    });
     const optionsList = options.slice(0, 10).join(", ");
-    const more = el.options.length > 10
-      ? ` (+${el.options.length - 10} more)`
-      : "";
+    const more =
+      el.options.length > 10 ? ` (+${el.options.length - 10} more)` : "";
     return `\`<select name="${name}" options=[${optionsList}${more}]>\``;
   },
 };

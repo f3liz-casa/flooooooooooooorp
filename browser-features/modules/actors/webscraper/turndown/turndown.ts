@@ -14,15 +14,15 @@
  */
 
 import COMMONMARK_RULES from "./commonmark-rules";
-import Rules, { type Rule, type TurndownOptions } from "./rules";
+import Rules, { type TurndownOptions, type Rule } from "./rules";
 import type { ExtendedNode } from "./node";
 import RootNode from "./root-node";
 import wrapNode from "./node";
 import {
-  type ElementFingerprint,
-  FingerprintTextCache,
   formatFingerprintComment,
   formatSelectorMapEntry,
+  FingerprintTextCache,
+  type ElementFingerprint,
 } from "./fingerprint";
 
 // Global (position-independent) escape characters — single regex + map
@@ -85,15 +85,11 @@ export class TurndownService {
       preformattedCode: false,
       enableFingerprints: false,
       fingerprintSelectorMap: false,
-      blankReplacement: function (
-        _content: string,
-        node: ExtendedNode,
-      ): string {
+      blankReplacement: function (_content: string, node: ExtendedNode): string {
         return node.isBlock ? "\n\n" : "";
       },
       keepReplacement: function (_content: string, node: ExtendedNode): string {
-        const html = (node as unknown as Element)
-          .outerHTML as unknown as string;
+        const html = (node as unknown as Element).outerHTML as unknown as string;
         return node.isBlock ? "\n\n" + html + "\n\n" : html;
       },
       defaultReplacement: function (
@@ -167,11 +163,12 @@ export class TurndownService {
       result +=
         "<!-- Fingerprint -> Element mappings for programmatic access -->\n";
       for (const entry of this.collectedFingerprints) {
-        result += formatSelectorMapEntry(
-          entry.fingerprint,
-          entry.tagName,
-          entry.textPreview,
-        ) + "\n";
+        result +=
+          formatSelectorMapEntry(
+            entry.fingerprint,
+            entry.tagName,
+            entry.textPreview,
+          ) + "\n";
       }
     }
 
@@ -265,8 +262,8 @@ function process(this: TurndownService, parentNode: Node): string {
   const self = this;
   const childNodes = parentNode.childNodes
     ? (Array.from(parentNode.childNodes) as Array<Node | null>).filter(
-      (n): n is Node => n !== null,
-    )
+        (n): n is Node => n !== null,
+      )
     : [];
 
   return childNodes.reduce(function (output: string, node: Node): string {
@@ -325,7 +322,8 @@ function replacementForNode(this: TurndownService, node: ExtendedNode): string {
     // to avoid breaking Markdown list syntax (e.g., "- item" -> "- <!--fp:...-->item")
     const listMarkerMatch = replacement.match(/^(\s*)([-*+]|\d+\.)(\s+)/);
     if (listMarkerMatch) {
-      replacement = listMarkerMatch[1] +
+      replacement =
+        listMarkerMatch[1] +
         listMarkerMatch[2] +
         listMarkerMatch[3] +
         fpComment +
@@ -335,7 +333,8 @@ function replacementForNode(this: TurndownService, node: ExtendedNode): string {
       // on the same line as content instead of becoming an isolated line.
       const firstNonWS = replacement.search(/\S/);
       if (firstNonWS > 0) {
-        replacement = replacement.slice(0, firstNonWS) +
+        replacement =
+          replacement.slice(0, firstNonWS) +
           fpComment +
           replacement.slice(firstNonWS);
       } else {

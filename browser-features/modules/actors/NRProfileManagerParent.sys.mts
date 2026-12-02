@@ -9,15 +9,9 @@ export class NRProfileManagerParent extends JSWindowActorParent {
       case "NRProfileManager:OpenCurrentProfileDirectory": {
         try {
           Services.dirsvc.get("ProfD", Ci.nsIFile).reveal();
-          this.sendAsyncMessage(message.name, {
-            id: message.data?.id,
-            result: true,
-          });
+          this.sendAsyncMessage(message.name, { id: message.data?.id, result: true });
         } catch (error) {
-          this.sendAsyncMessage(message.name, {
-            id: message.data?.id,
-            error: String(error),
-          });
+          this.sendAsyncMessage(message.name, { id: message.data?.id, error: String(error) });
         }
         break;
       }
@@ -30,9 +24,8 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const info = await FxAccounts.getSignedInUser();
           const id = message.data?.id;
           // stringify structured result to avoid privileged objects crossing into child/content
-          const resultPayload = typeof info === "string"
-            ? info
-            : JSON.stringify(info);
+          const resultPayload =
+            typeof info === "string" ? info : JSON.stringify(info);
           this.sendAsyncMessage("NRProfileManager:GetFxAccountsInfo", {
             id,
             result: resultPayload,
@@ -73,7 +66,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
           const defaultProfile = (() => {
@@ -140,7 +133,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
           let target = null;
@@ -170,9 +163,9 @@ export class NRProfileManagerParent extends JSWindowActorParent {
             const profileService = (
               Components.classes[
                 "@mozilla.org/toolkit/profile-service;1"
-                // deno-lint-ignore no-explicit-any
-              ] as any
               // deno-lint-ignore no-explicit-any
+              ] as any
+            // deno-lint-ignore no-explicit-any
             ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
             const persistProfiles = () => {
@@ -236,7 +229,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
           profileService.flush();
         } catch {
@@ -251,7 +244,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
           let target = null;
@@ -297,7 +290,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
           let target = null;
@@ -343,7 +336,7 @@ export class NRProfileManagerParent extends JSWindowActorParent {
           const profileService = (
             // deno-lint-ignore no-explicit-any
             Components.classes["@mozilla.org/toolkit/profile-service;1"] as any
-            // deno-lint-ignore no-explicit-any
+          // deno-lint-ignore no-explicit-any
           ).getService(Components.interfaces.nsIToolkitProfileService) as any;
 
           let target = null;
@@ -386,10 +379,9 @@ export class NRProfileManagerParent extends JSWindowActorParent {
       case "NRProfileManager:Restart": {
         try {
           const { safeMode } = message.data || {};
-          const cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
-            .createInstance(
-              Ci.nsISupportsPRBool,
-            );
+          const cancelQuit = Cc["@mozilla.org/supports-PRBool;1"].createInstance(
+            Ci.nsISupportsPRBool,
+          );
           Services.obs.notifyObservers(
             cancelQuit,
             "quit-application-requested",

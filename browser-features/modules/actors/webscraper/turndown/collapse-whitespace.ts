@@ -18,13 +18,12 @@ interface CollapseWhitespaceOptions {
   isPre: ((node: Node) => boolean) | null;
 }
 
-export default function collapseWhitespace(
-  options: CollapseWhitespaceOptions,
-): void {
+export default function collapseWhitespace(options: CollapseWhitespaceOptions): void {
   const element = options.element;
   const isBlock = options.isBlock;
   const isVoid = options.isVoid;
-  const isPre = options.isPre ||
+  const isPre =
+    options.isPre ||
     function (node: Node) {
       return node.nodeName === "PRE";
     };
@@ -40,10 +39,7 @@ export default function collapseWhitespace(
   let node = nextNode(prev, element, isPre);
 
   while (node !== element) {
-    if (
-      node.nodeType === Node.TEXT_NODE ||
-      node.nodeType === Node.CDATA_SECTION_NODE
-    ) {
+    if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE) {
       const textNode = node as Text;
       let text = textNode.data.replace(/[ \r\n\t]+/g, " ");
 

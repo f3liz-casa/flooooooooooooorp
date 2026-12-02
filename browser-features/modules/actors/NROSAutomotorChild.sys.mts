@@ -11,9 +11,9 @@ export class NROSAutomotorChild extends JSWindowActorChild {
 
       // Allow all localhost ports, chrome, and about pages
       const isLocalhost = window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1";
+                          window.location.hostname === "127.0.0.1";
       const isPrivileged = window.location.href.startsWith("chrome://") ||
-        window.location.href.startsWith("about:");
+                           window.location.href.startsWith("about:");
 
       if (isLocalhost || isPrivileged) {
         // Create OSAutomotor API object on window
@@ -36,7 +36,7 @@ export class NROSAutomotorChild extends JSWindowActorChild {
                     Promise.resolve(result).then(resolve, (err: unknown) => {
                       try {
                         if (err && typeof err === "object") {
-                          const msg = (err as any).message ?? String(err);
+                                const msg = (err as any).message ?? String(err);
                           reject(String(msg));
                         } else {
                           reject(
@@ -123,13 +123,12 @@ export class NROSAutomotorChild extends JSWindowActorChild {
 
         // Export sendWorkflowProgress (async) - for workflow progress window
         exportAsync("sendWorkflowProgress", (progressData: unknown) => {
-          return this.sendQuery("OSAutomotor:WorkflowProgress", progressData)
-            .then(
-              (result: string) => {
-                const parsed = JSON.parse(result);
-                return Cu.cloneInto(parsed, window);
-              },
-            );
+          return this.sendQuery("OSAutomotor:WorkflowProgress", progressData).then(
+            (result: string) => {
+              const parsed = JSON.parse(result);
+              return Cu.cloneInto(parsed, window);
+            },
+          );
         });
 
         // Export getWorkflowProgress (async) - for progress window to poll state

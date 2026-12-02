@@ -3,11 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import {
-  findScrollableElement,
-  type ScrollDirection,
-  VALID_SCROLL_DIRECTIONS,
-} from "./NRMouseGestureScrollUtils.ts";
+import { findScrollableElement, VALID_SCROLL_DIRECTIONS, type ScrollDirection } from "./NRMouseGestureScrollUtils.ts";
 
 export class NRMouseGestureScrollChild extends JSWindowActorChild {
   receiveMessage(message: { name: string; data?: unknown }) {
@@ -15,12 +11,13 @@ export class NRMouseGestureScrollChild extends JSWindowActorChild {
       switch (message.name) {
         case "MouseGestureScroll:Execute": {
           const data = message.data as Record<string, unknown> | undefined;
-          const direction = typeof data?.direction === "string" &&
-              (VALID_SCROLL_DIRECTIONS as readonly string[]).includes(
-                data.direction,
-              )
-            ? (data.direction as ScrollDirection)
-            : undefined;
+          const direction =
+            typeof data?.direction === "string" &&
+            (VALID_SCROLL_DIRECTIONS as readonly string[]).includes(
+              data.direction,
+            )
+              ? (data.direction as ScrollDirection)
+              : undefined;
           if (!direction) return;
 
           const win = this.contentWindow;
@@ -31,10 +28,7 @@ export class NRMouseGestureScrollChild extends JSWindowActorChild {
         }
       }
     } catch (error) {
-      console.error("[MouseGestureScroll]", error, {
-        messageName: message.name,
-        data: message.data,
-      });
+      console.error("[MouseGestureScroll]", error, { messageName: message.name, data: message.data });
     }
   }
 
@@ -55,18 +49,12 @@ export class NRMouseGestureScrollChild extends JSWindowActorChild {
       }
       case "pageUp": {
         const el = findScrollableElement(win, false);
-        el?.scrollBy({
-          top: -(el?.clientHeight ?? win.innerHeight),
-          behavior: BEHAVIOR,
-        });
+        el?.scrollBy({ top: -(el?.clientHeight ?? win.innerHeight), behavior: BEHAVIOR });
         break;
       }
       case "pageDown": {
         const el = findScrollableElement(win, false);
-        el?.scrollBy({
-          top: el?.clientHeight ?? win.innerHeight,
-          behavior: BEHAVIOR,
-        });
+        el?.scrollBy({ top: el?.clientHeight ?? win.innerHeight, behavior: BEHAVIOR });
         break;
       }
       case "lineRight": {
@@ -87,8 +75,7 @@ export class NRMouseGestureScrollChild extends JSWindowActorChild {
       case "toBottom": {
         const el = findScrollableElement(win, false);
         el?.scrollTo({
-          top: el?.scrollHeight ?? win.document.documentElement?.scrollHeight ??
-            0,
+          top: (el?.scrollHeight ?? win.document.documentElement?.scrollHeight ?? 0),
           behavior: BEHAVIOR,
         });
         break;

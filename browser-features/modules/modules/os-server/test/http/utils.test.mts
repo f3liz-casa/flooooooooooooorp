@@ -2,17 +2,17 @@
 // @colocated-env browser
 
 import {
-  badRequest,
-  binaryStringToByteArray,
-  clampInt,
-  getBodyText,
-  getJSON,
-  jsonResponse,
-  notFound,
   parseHeaders,
   parseRequestHead,
-  parseURL,
+  getBodyText,
+  binaryStringToByteArray,
+  getJSON,
   statusText,
+  jsonResponse,
+  badRequest,
+  notFound,
+  parseURL,
+  clampInt,
 } from "../../http/utils.sys.mts";
 import type { HttpRequest } from "../../http/types.ts";
 import {

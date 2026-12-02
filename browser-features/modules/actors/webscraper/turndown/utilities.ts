@@ -151,10 +151,8 @@ export function hasMeaningfulWhenBlank(node: Node): boolean {
 }
 
 // Pre-computed selectors for querySelector (single call replaces N getElementsByTagName calls)
-const voidSelector = voidElements.map((e) => e.toLowerCase()).join(",");
-const meaningfulWhenBlankSelector = meaningfulWhenBlankElements.map((e) =>
-  e.toLowerCase()
-).join(",");
+const voidSelector = voidElements.map(e => e.toLowerCase()).join(",");
+const meaningfulWhenBlankSelector = meaningfulWhenBlankElements.map(e => e.toLowerCase()).join(",");
 
 function hasDescendant(node: Node, selector: string): boolean {
   const element = node as Element;

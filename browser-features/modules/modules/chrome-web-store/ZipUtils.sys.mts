@@ -8,11 +8,11 @@
  */
 
 import {
-  createInputStream,
   readInputStream,
   readInputStreamToBuffer,
-  safeRemoveFile,
+  createInputStream,
   writeArrayBufferToFile,
+  safeRemoveFile,
 } from "./FileUtils.sys.mts";
 import type { ChromeManifest, ZipEntry } from "./types.ts";
 import { CWSError, CWSErrorCode } from "./types.ts";
