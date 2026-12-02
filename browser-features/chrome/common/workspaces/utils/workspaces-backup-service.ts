@@ -428,6 +428,13 @@ export interface WorkspacesBackupHost {
   readonly supportsWorkspaceRestore?: boolean;
   isWorkspaceID(id: string): id is TWorkspaceID;
   getRawWorkspace(id: TWorkspaceID): TWorkspace | undefined;
+  /**
+   * Adds a file's tabs into their own workspaces (creating the ones that are
+   * gone) without closing anything. Absent on the detached host.
+   */
+  addWorkspacesFromBackup?(
+    file: WorkspaceBackupFile,
+  ): Promise<{ restoredCount: number; skippedCount: number }>;
   /** Replaces the whole workspace store from a validated backup file. */
   restoreWorkspaceState(
     file: WorkspaceBackupFile,
@@ -460,6 +467,8 @@ export interface RestoreBackupResult {
   error?: string;
   /** Tabs skipped for unsupported URLs, when an additive restore ran. */
   skippedCount?: number;
+  /** Tabs opened, when an additive restore of a given file ran. */
+  restoredCount?: number;
 }
 
 const countFailures = (outcomes: RestoreTabOutcome[]): number =>
@@ -744,7 +753,10 @@ export class WorkspacesBackupService {
    * same checks, safety copy and restore as a backup on disk. The object is
    * untrusted input, validated like a file read from disk.
    */
-  public restoreFile(file: unknown): Promise<RestoreBackupResult> {
+  public restoreFile(
+    file: unknown,
+    options: { additive?: boolean } = {},
+  ): Promise<RestoreBackupResult> {
     let copy: unknown;
     try {
       // Detach it from the caller: nothing may change it during the restore.
@@ -755,7 +767,65 @@ export class WorkspacesBackupService {
     if (!isWorkspaceBackupFile(copy)) {
       return Promise.resolve({ success: false, error: "backup-invalid" });
     }
+    if (options.additive === true) {
+      return this.runAdditiveOnce(copy);
+    }
     return this.runRestoreOnce({ file: copy });
+  }
+
+  /**
+   * Adds the file's tabs to what is open: into their own workspaces when
+   * workspaces are on (recreating the ones that are gone), else into this
+   * window. Nothing is closed, so no safety copy is written.
+   */
+  private async runAdditiveOnce(
+    file: WorkspaceBackupFile,
+  ): Promise<RestoreBackupResult> {
+    if (this.isRestoreInFlight()) {
+      return { success: false, error: "restore-in-progress" };
+    }
+    const token = Symbol("restore");
+    this.restoreInFlight = token;
+    this.restoreStartedAt = Date.now();
+    try {
+      if (
+        isWorkspacesEnabled() && file.mode === "workspaces" &&
+        typeof this.host.addWorkspacesFromBackup === "function"
+      ) {
+        const result = await this.host.addWorkspacesFromBackup(file);
+        return { success: true, ...result };
+      }
+      const result = await this.restoreTabs(
+        { ...file, mode: "tabs", workspaceState: undefined },
+        {
+          splitWindows: false,
+          assignWorkspaceId: isWorkspacesEnabled()
+            ? this.resolveCurrentWorkspaceId()
+            : null,
+        },
+      );
+      if (isWorkspacesEnabled()) this.refreshTabsVisibility();
+      if (result.windowFailures > 0 || result.failedCount > 0) {
+        return {
+          success: false,
+          error: "restore-partial-failure",
+          skippedCount: result.skippedCount,
+        };
+      }
+      return {
+        success: true,
+        skippedCount: result.skippedCount,
+        restoredCount: result.outcomes.filter((o) => o.ok).length,
+      };
+    } catch (error) {
+      console.error("WorkspacesBackupService: additive restore failed", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    } finally {
+      if (this.restoreInFlight === token) this.restoreInFlight = null;
+    }
   }
 
   private async runRestoreOnce(

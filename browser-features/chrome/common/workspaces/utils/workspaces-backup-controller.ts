@@ -21,7 +21,10 @@ export interface WorkspacesBackupFuncs {
   listBackups(): Promise<WorkspaceBackupSummary[]>;
   restoreBackup(fileName: string): Promise<RestoreBackupResult>;
   /** Restores a v2 file given as an object (validated like one on disk). */
-  restoreFile(file: unknown): Promise<RestoreBackupResult>;
+  restoreFile(
+    file: unknown,
+    options?: { additive?: boolean },
+  ): Promise<RestoreBackupResult>;
   deleteBackup(fileName: string): Promise<boolean>;
   deleteAllBackups(): Promise<boolean>;
   /**
@@ -112,8 +115,11 @@ export class WorkspacesBackupController implements WorkspacesBackupFuncs {
     return this.resolveService().restoreBackup(fileName);
   }
 
-  public restoreFile(file: unknown): Promise<RestoreBackupResult> {
-    return this.resolveService().restoreFile(file);
+  public restoreFile(
+    file: unknown,
+    options?: { additive?: boolean },
+  ): Promise<RestoreBackupResult> {
+    return this.resolveService().restoreFile(file, options);
   }
 
   public deleteBackup(fileName: string): Promise<boolean> {

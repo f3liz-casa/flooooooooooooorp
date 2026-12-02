@@ -1128,6 +1128,125 @@ export class WorkspacesService implements WorkspacesDataManagerBase {
   }
 
   /**
+   * Adds a backup's tabs next to what is open, into their own workspaces:
+   * nothing is closed and no existing workspace changes. A workspace of the
+   * file is found by its ID, then by its name; one that is gone is created
+   * again with its name, icon and container. Restored tabs stay in the
+   * background (lazy), so the window keeps showing what the user looks at.
+   * On a failure every tab and workspace it created is removed again.
+   */
+  public async addWorkspacesFromBackup(
+    file: WorkspaceBackupFile,
+  ): Promise<{ restoredCount: number; skippedCount: number }> {
+    const idMap = new Map<TWorkspaceID, TWorkspaceID>();
+    const createdWorkspaceIds = new Set<TWorkspaceID>();
+    const createdTabs = new Set<XULElement>();
+    const byName = new Map<string, TWorkspaceID>();
+    for (
+      const [id, workspace] of this.cloneWorkspaceMap(
+        workspacesDataStore.data,
+      )
+    ) {
+      if (!byName.has(workspace.name)) byName.set(workspace.name, id);
+    }
+    const currentId = (selectedWorkspaceID() ??
+      workspacesDataStore.defaultID) as TWorkspaceID;
+
+    const removeCreated = (): void => {
+      this.tabManagerCtx.runWithTabCloseSuppressed(() => {
+        for (const tab of createdTabs) {
+          if (tab.isConnected) globalThis.gBrowser.removeTab(tab);
+        }
+      });
+      if (createdWorkspaceIds.size > 0) {
+        batch(() => {
+          setWorkspacesDataStore("data", (prev) => {
+            const temp = this.cloneWorkspaceMap(prev);
+            for (const id of createdWorkspaceIds) temp.delete(id);
+            return temp as unknown as TWorkspacesStoreData["data"];
+          });
+          setWorkspacesDataStore(
+            "order",
+            (prev) => prev.filter((id) => !createdWorkspaceIds.has(id)),
+          );
+        });
+      }
+    };
+
+    try {
+      batch(() => {
+        for (const meta of file.workspaceState?.workspaces ?? []) {
+          const existing = this.getRawWorkspace(meta.workspaceId)
+            ? meta.workspaceId
+            : byName.get(meta.name);
+          if (existing) {
+            idMap.set(meta.workspaceId, existing);
+            continue;
+          }
+          const id = this.dataManagerCtx.createWorkspace(meta.name);
+          createdWorkspaceIds.add(id);
+          idMap.set(meta.workspaceId, id);
+          byName.set(meta.name, id);
+        }
+        if (createdWorkspaceIds.size > 0) {
+          setWorkspacesDataStore("data", (prev) => {
+            const temp = this.cloneWorkspaceMap(prev);
+            for (const meta of file.workspaceState?.workspaces ?? []) {
+              const id = idMap.get(meta.workspaceId);
+              const workspace = id ? temp.get(id) : undefined;
+              if (id && workspace && createdWorkspaceIds.has(id)) {
+                temp.set(id, {
+                  ...workspace,
+                  userContextId: meta.userContextId,
+                  icon: meta.icon ?? null,
+                });
+              }
+            }
+            return temp as unknown as TWorkspacesStoreData["data"];
+          });
+          setWorkspacesDataStore(
+            "order",
+            (prev) => [...prev, ...createdWorkspaceIds],
+          );
+        }
+      });
+
+      const tabs = flattenWindowsForSingleWindowRestore(file.windows).map((
+        tab,
+      ) => ({ ...tab, isSelected: false, lastShownWorkspaceId: null }));
+      const outcomes = await restoreTabsIntoWindow(tabs, {
+        gBrowser: globalThis.gBrowser as unknown as RestoreTargetBrowser,
+        onTabCreated: (tab) => {
+          createdTabs.add(tab);
+        },
+        resolveWorkspaceId: (tab) =>
+          (tab.workspaceId ? idMap.get(tab.workspaceId) : undefined) ??
+            currentId,
+      });
+      const failedCount = outcomes.filter((o) => !o.ok && !o.skipped).length;
+      const restoredCount = outcomes.filter((o) => o.ok).length;
+      if (failedCount > 0) throw new Error("restore-partial-failure");
+      if (restoredCount === 0) throw new Error("empty-backup");
+      this.tabManagerCtx.updateTabsVisibility();
+      return {
+        restoredCount,
+        skippedCount: outcomes.filter((o) => o.skipped).length,
+      };
+    } catch (error) {
+      try {
+        removeCreated();
+        this.tabManagerCtx.updateTabsVisibility();
+      } catch (cleanupError) {
+        console.error(
+          "WorkspacesService: cleaning up an additive restore failed",
+          cleanupError,
+        );
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Post-commit half of restoreWorkspaceState(). Each step is isolated and
    * only logs on failure so the remaining steps still run.
    */

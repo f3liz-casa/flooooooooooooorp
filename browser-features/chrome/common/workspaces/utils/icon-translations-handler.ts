@@ -34,8 +34,9 @@ export class IconTranslationsHandler {
   private constructor() {
     createRootHMR(
       () => {
-        const [translations, setTranslations] =
-          createSignal<IconTranslationsMap>(getDefaultTranslations());
+        const [translations, setTranslations] = createSignal<
+          IconTranslationsMap
+        >(getDefaultTranslations());
         this.iconTranslations = translations;
         this.setIconTranslations = setTranslations;
         this.updateTranslations();
