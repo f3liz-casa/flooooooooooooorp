@@ -174,7 +174,27 @@ export interface BrowserJournalService {
     text: string,
     options?: { prefixLast?: boolean; limit?: number },
   ): Promise<JournalVisitHit[]>;
+  /**
+   * The pages visited in [from, to) (in one workspace, when given), grouped
+   * by topic. Pages in no group of three or more are left out.
+   */
+  topics(options: {
+    from: number;
+    to: number;
+    workspaceId?: string;
+    maxPages?: number;
+  }): Promise<JournalTopic[]>;
 }
+
+/** One topic of the pages visited in a span of time (topics.ts). */
+export type JournalTopic = {
+  /** Its most typical words, best first: a name for it (normal forms). */
+  label: string[];
+  /** Its pages, most typical first, one per URL. */
+  pages: JournalVisitHit[];
+  /** How many of its pages are of each site kind (`:site.kind/…` → count). */
+  kinds: Record<string, number>;
+};
 
 export type JournalVisitHit = {
   visitKey: string;
