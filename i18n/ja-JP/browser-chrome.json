@@ -660,5 +660,9 @@
       "reservedHistorySearch": "履歴を検索"
     }
   },
-  "commandPaletteReadings": {}
+  "commandPaletteReadings": {},
+  "browserJournal": {
+    "restoreOffer": "{{expected}} 個のうち {{restored}} 個しか戻りませんでした。残りも戻しますか？",
+    "restoreButton": "戻す"
+  }
 }

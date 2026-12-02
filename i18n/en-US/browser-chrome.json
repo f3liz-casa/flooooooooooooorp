@@ -660,5 +660,9 @@
       "reservedHistorySearch": "Search History"
     }
   },
-  "commandPaletteReadings": {}
+  "commandPaletteReadings": {},
+  "browserJournal": {
+    "restoreOffer": "Only {{restored}} of {{expected}} tabs came back. Restore the rest?",
+    "restoreButton": "Restore"
+  }
 }

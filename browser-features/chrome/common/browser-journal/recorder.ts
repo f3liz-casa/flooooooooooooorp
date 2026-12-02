@@ -1,0 +1,280 @@
+// SPDX-License-Identifier: MPL-2.0
+
+/**
+ * Turns one browser window's tab activity into journal events. DRAFT.
+ * Nothing here waits for hosigraph: `record` only queues.
+ */
+
+import type {
+  BrowserJournalService,
+  TabJournalEvent,
+} from "#modules/common/journal/types.ts";
+import { journalKey } from "#modules/common/journal/ops.ts";
+import { WORKSPACE_TAB_ATTRIBUTION_ID } from "../workspaces/utils/workspaces-static-names.ts";
+import {
+  type JournalBrowserElement,
+  type JournalGBrowser,
+  type JournalTabsProgressListener,
+  type JournalTabState,
+  LOCATION_CHANGE_SAME_DOCUMENT,
+  type SessionStoreLike,
+} from "./types.ts";
+
+const gb = (): JournalGBrowser => gBrowser as unknown as JournalGBrowser;
+
+const TAB_KEY_VALUE = "floorpJournalTab";
+const TITLE_DEBOUNCE_MS = 1000;
+const LOG = "[BrowserJournal]";
+
+function newUuid(): string {
+  return Services.uuid.generateUUID().toString().slice(1, -1);
+}
+
+function baseDomainOf(uri: nsIURI): string {
+  try {
+    return Services.eTLD.getBaseDomain(uri);
+  } catch {
+    // An IP address, localhost, a file: URL: no base domain.
+    return "";
+  }
+}
+
+export class JournalRecorder {
+  #journal: BrowserJournalService;
+  #sessionStore: SessionStoreLike;
+  #windowKey = newUuid();
+  #tabs = new WeakMap<XULElement, JournalTabState>();
+  #titleTimers = new WeakMap<XULElement, number>();
+  #mutationObserver: MutationObserver | null = null;
+  #cleanups: (() => void)[] = [];
+
+  constructor(journal: BrowserJournalService, sessionStore: SessionStoreLike) {
+    this.#journal = journal;
+    this.#sessionStore = sessionStore;
+  }
+
+  start(): void {
+    const container = gb().tabContainer;
+    const on = (type: string, fn: (e: Event) => void) => {
+      container.addEventListener(type, fn);
+      this.#cleanups.push(() => container.removeEventListener(type, fn));
+    };
+    on("TabOpen", (e) => this.#onOpen(e.target as XULElement));
+    on("SSTabRestoring", (e) => this.#onRestoring(e.target as XULElement));
+    on("TabClose", (e) => this.#onClose(e.target as XULElement));
+    on("TabMove", (e) => this.#onMove(e.target as XULElement));
+    on("TabPinned", (e) => this.#onPinned(e.target as XULElement, true));
+    on("TabUnpinned", (e) => this.#onPinned(e.target as XULElement, false));
+    on("TabAttrModified", (e) => {
+      const changed = (e as CustomEvent<{ changed: string[] }>).detail?.changed;
+      if (changed?.includes("label")) this.#onTitle(e.target as XULElement);
+    });
+
+    // Moving a tab between workspaces changes one attribute on the tab.
+    this.#mutationObserver = new MutationObserver((records) => {
+      for (const r of records) this.#onWorkspaceAttr(r.target as XULElement);
+    });
+    this.#mutationObserver.observe(container, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: [WORKSPACE_TAB_ATTRIBUTION_ID],
+    });
+
+    const progress: JournalTabsProgressListener = {
+      onLocationChange: (
+        browser: JournalBrowserElement,
+        webProgress: nsIWebProgress,
+        _request: nsIRequest,
+        location: nsIURI,
+        flags: number,
+      ) => {
+        if (!webProgress.isTopLevel) return;
+        if (flags & LOCATION_CHANGE_SAME_DOCUMENT) return;
+        const tab = gb().getTabForBrowser(browser);
+        if (tab) this.#onNavigate(tab, browser, location);
+      },
+    };
+    gb().addTabsProgressListener(progress);
+    this.#cleanups.push(() => gb().removeTabsProgressListener(progress));
+
+    for (const tab of gb().tabs) this.#onOpen(tab);
+  }
+
+  stop(): void {
+    this.#mutationObserver?.disconnect();
+    for (const fn of this.#cleanups.splice(0)) fn();
+  }
+
+  /** The tab keys of this window's tabs: the watchdog skips those. */
+  openTabKeys(): Set<string> {
+    const keys = new Set<string>();
+    for (const tab of gb().tabs) {
+      const state = this.#tabs.get(tab);
+      if (state) keys.add(state.tabKey);
+    }
+    return keys;
+  }
+
+  #record(event: TabJournalEvent): void {
+    try {
+      this.#journal.record(event);
+    } catch (e) {
+      console.error(LOG, "record", e);
+    }
+  }
+
+  #workspaceOf(tab: XULElement): string | null {
+    return tab.getAttribute(WORKSPACE_TAB_ATTRIBUTION_ID) || null;
+  }
+
+  #indexOf(tab: XULElement): number {
+    return (tab as XULElement & { _tPos?: number })._tPos ?? 0;
+  }
+
+  #onOpen(tab: XULElement): void {
+    if (this.#tabs.has(tab)) return;
+    const stored = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+    const tabKey = stored || journalKey.tab(newUuid());
+    if (!stored) {
+      this.#sessionStore.setCustomTabValue(tab, TAB_KEY_VALUE, tabKey);
+    }
+    const state: JournalTabState = {
+      tabKey,
+      stayKey: journalKey.stay(newUuid()),
+      visitKey: null,
+      workspaceId: this.#workspaceOf(tab),
+    };
+    this.#tabs.set(tab, state);
+    this.#record({
+      kind: "tab-open",
+      at: Date.now(),
+      tabKey,
+      stayKey: state.stayKey,
+      workspaceId: state.workspaceId,
+      windowKey: this.#windowKey,
+      index: this.#indexOf(tab),
+      pinned: Boolean((tab as XULElement & { pinned?: boolean }).pinned),
+      resumed: Boolean(stored),
+    });
+  }
+
+  /**
+   * SessionStore restores a tab's custom values after TabOpen. When the tab
+   * turns out to be one the journal knew, end the stay just written for the
+   * fresh key and start one under the old key.
+   * TODO: the fresh `tab` entity stays behind with no stay; collapse this by
+   * deferring TabOpen during a restore.
+   */
+  #onRestoring(tab: XULElement): void {
+    const stored = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+    const state = this.#tabs.get(tab);
+    if (!stored || !state || state.tabKey === stored) return;
+    const at = Date.now();
+    this.#record({
+      kind: "tab-close",
+      at,
+      tabKey: state.tabKey,
+      stayKey: state.stayKey,
+      visitKey: state.visitKey,
+    });
+    this.#tabs.delete(tab);
+    this.#onOpen(tab);
+  }
+
+  #onClose(tab: XULElement): void {
+    const state = this.#tabs.get(tab);
+    if (!state) return;
+    this.#tabs.delete(tab);
+    this.#record({
+      kind: "tab-close",
+      at: Date.now(),
+      tabKey: state.tabKey,
+      stayKey: state.stayKey,
+      visitKey: state.visitKey,
+    });
+  }
+
+  #onMove(tab: XULElement): void {
+    const state = this.#tabs.get(tab);
+    if (!state) return;
+    this.#record({
+      kind: "tab-move",
+      at: Date.now(),
+      stayKey: state.stayKey,
+      index: this.#indexOf(tab),
+    });
+  }
+
+  #onPinned(tab: XULElement, pinned: boolean): void {
+    const state = this.#tabs.get(tab);
+    if (!state) return;
+    this.#record({
+      kind: "tab-pinned",
+      at: Date.now(),
+      tabKey: state.tabKey,
+      pinned,
+    });
+  }
+
+  #onWorkspaceAttr(tab: XULElement): void {
+    const state = this.#tabs.get(tab);
+    const workspaceId = this.#workspaceOf(tab);
+    if (!state || !workspaceId || workspaceId === state.workspaceId) return;
+    const newStayKey = journalKey.stay(newUuid());
+    this.#record({
+      kind: "tab-workspace-change",
+      at: Date.now(),
+      tabKey: state.tabKey,
+      oldStayKey: state.stayKey,
+      newStayKey,
+      workspaceId,
+      windowKey: this.#windowKey,
+      index: this.#indexOf(tab),
+    });
+    state.stayKey = newStayKey;
+    state.workspaceId = workspaceId;
+  }
+
+  #onNavigate(
+    tab: XULElement,
+    browser: JournalBrowserElement,
+    location: nsIURI,
+  ): void {
+    const state = this.#tabs.get(tab);
+    if (!state) return;
+    const visitKey = journalKey.visit(newUuid());
+    this.#record({
+      kind: "navigate",
+      at: Date.now(),
+      tabKey: state.tabKey,
+      prevVisitKey: state.visitKey,
+      visitKey,
+      url: location.spec,
+      title: browser.contentTitle ?? "",
+      baseDomain: baseDomainOf(location),
+      userContextId:
+        (tab as XULElement & { userContextId?: number }).userContextId ?? 0,
+    });
+    state.visitKey = visitKey;
+  }
+
+  #onTitle(tab: XULElement): void {
+    const pending = this.#titleTimers.get(tab);
+    if (pending !== undefined) clearTimeout(pending);
+    this.#titleTimers.set(
+      tab,
+      setTimeout(() => {
+        this.#titleTimers.delete(tab);
+        const state = this.#tabs.get(tab);
+        if (!state?.visitKey) return;
+        const title = (tab as XULElement & { label?: string }).label ?? "";
+        this.#record({
+          kind: "title",
+          at: Date.now(),
+          visitKey: state.visitKey,
+          title,
+        });
+      }, TITLE_DEBOUNCE_MS),
+    );
+  }
+}
