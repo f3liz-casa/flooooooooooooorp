@@ -61,6 +61,7 @@ export default class Workspaces extends NoraComponentBase {
       listBackups: () => backupController.listBackups(),
       restoreBackup: (fileName: string) =>
         backupController.restoreBackup(fileName),
+      restoreFile: (file: unknown) => backupController.restoreFile(file),
       deleteBackup: (fileName: string) =>
         backupController.deleteBackup(fileName),
       deleteAllBackups: () => backupController.deleteAllBackups(),

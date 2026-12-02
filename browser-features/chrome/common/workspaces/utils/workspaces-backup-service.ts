@@ -731,10 +731,36 @@ export class WorkspacesBackupService {
    * mode: the same button always does the same thing in a given configuration.
    * The file mode only decides which data is available.
    */
-  public async restoreBackup(fileName: string): Promise<RestoreBackupResult> {
+  public restoreBackup(fileName: string): Promise<RestoreBackupResult> {
     if (!isBackupFileName(fileName)) {
-      return { success: false, error: "invalid-file-name" };
+      return Promise.resolve({ success: false, error: "invalid-file-name" });
     }
+    return this.runRestoreOnce({ fileName });
+  }
+
+  /**
+   * Restores a v2 file given as an object instead of a file name: a state
+   * built elsewhere (the browser journal's point in time) goes through the
+   * same checks, safety copy and restore as a backup on disk. The object is
+   * untrusted input, validated like a file read from disk.
+   */
+  public restoreFile(file: unknown): Promise<RestoreBackupResult> {
+    let copy: unknown;
+    try {
+      // Detach it from the caller: nothing may change it during the restore.
+      copy = structuredClone(file);
+    } catch {
+      return Promise.resolve({ success: false, error: "backup-invalid" });
+    }
+    if (!isWorkspaceBackupFile(copy)) {
+      return Promise.resolve({ success: false, error: "backup-invalid" });
+    }
+    return this.runRestoreOnce({ file: copy });
+  }
+
+  private async runRestoreOnce(
+    source: { fileName: string } | { file: WorkspaceBackupFile },
+  ): Promise<RestoreBackupResult> {
     if (this.isRestoreInFlight()) {
       return { success: false, error: "restore-in-progress" };
     }
@@ -743,7 +769,7 @@ export class WorkspacesBackupService {
     this.restoreInFlight = token;
     this.restoreStartedAt = Date.now();
     try {
-      return await this.runRestore(fileName);
+      return await this.runRestore(source);
     } finally {
       if (this.restoreInFlight === token) {
         this.restoreInFlight = null;
@@ -751,7 +777,9 @@ export class WorkspacesBackupService {
     }
   }
 
-  private async runRestore(fileName: string): Promise<RestoreBackupResult> {
+  private async runRestore(
+    source: { fileName: string } | { file: WorkspaceBackupFile },
+  ): Promise<RestoreBackupResult> {
     // The concurrency baseline must reflect the store as it was when the
     // restore started: anything absent was created during the operation and
     // has to survive the commit. It must be captured before the first await,
@@ -767,11 +795,16 @@ export class WorkspacesBackupService {
       restoreStartBaselineIds = undefined;
     }
 
-    const loaded = await this.loadBackup(fileName);
-    if ("error" in loaded) {
-      return { success: false, error: loaded.error };
+    let file: WorkspaceBackupFile;
+    if ("file" in source) {
+      file = source.file;
+    } else {
+      const loaded = await this.loadBackup(source.fileName);
+      if ("error" in loaded) {
+        return { success: false, error: loaded.error };
+      }
+      file = loaded.file;
     }
-    const file = loaded.file;
 
     const workspacesEnabled = isWorkspacesEnabled();
     if (!workspacesEnabled && file.windows.length === 0) {
