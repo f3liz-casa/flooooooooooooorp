@@ -121,6 +121,8 @@ export type TabJournalEvent =
     userContextId: number;
   }
   | { kind: "title"; at: number; visitKey: string; title: string }
+  /** The tab left a recorded page for one that is not recorded (about:, …). */
+  | { kind: "visit-end"; at: number; visitKey: string }
   | {
     kind: "workspace-upsert";
     at: number;

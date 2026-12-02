@@ -10,6 +10,7 @@ import {
 import {
   buildOpenEdn,
   checkpointBatch,
+  closeStaysBatch,
   ensureBatchFor,
   erasuresForBaseDomain,
   erasuresForRange,
@@ -64,7 +65,11 @@ function testResumedTabWritesOnlyAStay(): void {
     resumed: true,
   });
   assertEquals(w.batches.length, 1, "the tab entity is already there");
-  assertEquals(w.ensure.length, 0, "no workspace, nothing to ensure");
+  assertEquals(
+    json(w.ensure),
+    json(["tab:a"]),
+    "the tab is ensured: the journal may have been wiped since",
+  );
 }
 
 function testNavigateSkipsInternalPages(): void {
@@ -130,6 +135,14 @@ function testCheckpointCountsStays(): void {
       json(op) === json(["create", ["tmp", 1], "ckpt/reason", ":shutdown"])
     ),
     "the reason is a keyword",
+  );
+}
+
+function testStaysEndAfterTheCheckpoint(): void {
+  assertEquals(
+    json(closeStaysBatch(["stay:a"], 1000)),
+    json([["create", "stay:a", "stay/until", 1001]]),
+    "still open at the checkpoint, so the restore finds them",
   );
 }
 
@@ -230,6 +243,10 @@ export async function runAllTests(): Promise<void> {
     },
     { name: "a site is ensured with its host", fn: testEnsureBatchForSite },
     { name: "a checkpoint counts its stays", fn: testCheckpointCountsStays },
+    {
+      name: "stays end after the checkpoint",
+      fn: testStaysEndAfterTheCheckpoint,
+    },
     { name: "a range is erased in milliseconds", fn: testRangeIsMilliseconds },
     { name: "forgetting a site is two calls", fn: testDomainIsTwoCalls },
     { name: "retention erases what is older", fn: testRetention },

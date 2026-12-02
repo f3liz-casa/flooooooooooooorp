@@ -53,6 +53,11 @@ function testDomainAndSubdomains(): void {
     "hito-no-kiroku",
     "the rest of that domain",
   );
+  assertEquals(
+    siteKindOf("hajimerie.hatenablog.com", "hajimerie.hatenablog.com"),
+    "hito-no-kiroku",
+    "a base domain that is the whole host (a private public suffix)",
+  );
 }
 
 function testSuffixes(): void {

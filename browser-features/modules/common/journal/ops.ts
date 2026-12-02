@@ -203,6 +203,9 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
         stayAttrs.push(["stay/ws", ["ref", ws]]);
       }
       const batches: JournalOp[][] = [];
+      // A resumed tab's entity may be gone (the journal was wiped while
+      // SessionStore kept the key): make sure it is there.
+      if (event.resumed) ensure.push(event.tabKey);
       if (!event.resumed) {
         batches.push(
           newEntity(event.tabKey, [
@@ -288,6 +291,11 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
         ensure: [],
         batches: [setAttrs(event.visitKey, [["visit/title", event.title]])],
       };
+    case "visit-end":
+      return {
+        ensure: [],
+        batches: [setAttrs(event.visitKey, [["visit/until", event.at]])],
+      };
     case "workspace-upsert": {
       const ws = journalKey.workspace(event.workspaceId);
       return {
@@ -342,7 +350,9 @@ export function closeStaysBatch(
   stayKeys: JournalId[],
   at: number,
 ): JournalOp[] {
-  return stayKeys.map((s): JournalOp => ["create", s, "stay/until", at]);
+  // One millisecond after the checkpoint: the stays were still open at it, so
+  // "what was open at the checkpoint" (the restore) finds them.
+  return stayKeys.map((s): JournalOp => ["create", s, "stay/until", at + 1]);
 }
 
 // ---------------------------------------------------------------------------

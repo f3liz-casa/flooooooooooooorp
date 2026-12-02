@@ -245,12 +245,13 @@ export function siteKindOf(
   overrides: ReadonlyMap<string, SiteKind> = new Map(),
 ): SiteKind {
   const h = host.toLowerCase().replace(/^www\./, "");
-  const d = baseDomain.toLowerCase();
-  const chosen = overrides.get(d);
+  const chosen = overrides.get(baseDomain.toLowerCase());
   if (chosen) return chosen;
   const byHost = BY_HOST[h];
   if (byHost) return byHost;
-  // The table also holds a few hosts below a shared domain (oshiete.goo.ne.jp).
+  // Every ending of the host, longest first. Not only down to the base
+  // domain: Firefox's public suffix list has a private section, so the base
+  // domain of a blog on hatenablog.com is the blog's whole host.
   for (
     let rest = h;
     rest.includes(".");
@@ -258,7 +259,6 @@ export function siteKindOf(
   ) {
     const byDomain = BY_DOMAIN[rest];
     if (byDomain) return byDomain;
-    if (rest === d) break;
   }
   for (const [suffix, kind] of BY_SUFFIX) {
     if (h.endsWith(suffix)) return kind;

@@ -9,7 +9,7 @@ import type {
   BrowserJournalService,
   TabJournalEvent,
 } from "#modules/common/journal/types.ts";
-import { journalKey } from "#modules/common/journal/ops.ts";
+import { journalKey, shouldRecordUrl } from "#modules/common/journal/ops.ts";
 import { WORKSPACE_TAB_ATTRIBUTION_ID } from "../workspaces/utils/workspaces-static-names.ts";
 import {
   type JournalBrowserElement,
@@ -44,7 +44,15 @@ export class JournalRecorder {
   #sessionStore: SessionStoreLike;
   #windowKey = newUuid();
   #tabs = new WeakMap<XULElement, JournalTabState>();
-  #titleTimers = new WeakMap<XULElement, number>();
+  /**
+   * A title seen but not yet written: which visit it belongs to is fixed when
+   * it is seen, so a tab that moves on (or closes) within the debounce still
+   * gives the right page its title.
+   */
+  #pendingTitles = new WeakMap<
+    XULElement,
+    { visitKey: string; title: string; timer: number }
+  >();
   #mutationObserver: MutationObserver | null = null;
   #cleanups: (() => void)[] = [];
 
@@ -91,7 +99,7 @@ export class JournalRecorder {
         if (!webProgress.isTopLevel) return;
         if (flags & LOCATION_CHANGE_SAME_DOCUMENT) return;
         const tab = gb().getTabForBrowser(browser);
-        if (tab) this.#onNavigate(tab, browser, location);
+        if (tab) this.#onNavigate(tab, location);
       },
     };
     gb().addTabsProgressListener(progress);
@@ -182,6 +190,7 @@ export class JournalRecorder {
   }
 
   #onClose(tab: XULElement): void {
+    this.#flushTitle(tab);
     const state = this.#tabs.get(tab);
     if (!state) return;
     this.#tabs.delete(tab);
@@ -235,13 +244,22 @@ export class JournalRecorder {
     state.workspaceId = workspaceId;
   }
 
-  #onNavigate(
-    tab: XULElement,
-    browser: JournalBrowserElement,
-    location: nsIURI,
-  ): void {
+  #onNavigate(tab: XULElement, location: nsIURI): void {
+    this.#flushTitle(tab);
     const state = this.#tabs.get(tab);
     if (!state) return;
+    if (!shouldRecordUrl(location.spec)) {
+      // Not written (about:, chrome:, …): end the visit before it, keep no key.
+      if (state.visitKey) {
+        this.#record({
+          kind: "visit-end",
+          at: Date.now(),
+          visitKey: state.visitKey,
+        });
+      }
+      state.visitKey = null;
+      return;
+    }
     const visitKey = journalKey.visit(newUuid());
     this.#record({
       kind: "navigate",
@@ -250,7 +268,9 @@ export class JournalRecorder {
       prevVisitKey: state.visitKey,
       visitKey,
       url: location.spec,
-      title: browser.contentTitle ?? "",
+      // Not contentTitle: at this point it can still be the previous page's.
+      // The page's own title arrives as a title event.
+      title: "",
       baseDomain: baseDomainOf(location),
       userContextId:
         (tab as XULElement & { userContextId?: number }).userContextId ?? 0,
@@ -259,22 +279,37 @@ export class JournalRecorder {
   }
 
   #onTitle(tab: XULElement): void {
-    const pending = this.#titleTimers.get(tab);
-    if (pending !== undefined) clearTimeout(pending);
-    this.#titleTimers.set(
-      tab,
-      setTimeout(() => {
-        this.#titleTimers.delete(tab);
-        const state = this.#tabs.get(tab);
-        if (!state?.visitKey) return;
-        const title = (tab as XULElement & { label?: string }).label ?? "";
-        this.#record({
-          kind: "title",
-          at: Date.now(),
-          visitKey: state.visitKey,
-          title,
-        });
-      }, TITLE_DEBOUNCE_MS),
-    );
+    const state = this.#tabs.get(tab);
+    if (!state?.visitKey) return;
+    // The document's own title, not the tab's label: while a tab starts to
+    // load the next page its label shows the new URL before the location
+    // changes, and that URL would be taken for the old page's title.
+    const browser =
+      (tab as XULElement & { linkedBrowser?: JournalBrowserElement })
+        .linkedBrowser;
+    const title = browser?.contentTitle ?? "";
+    if (!title) return;
+    const pending = this.#pendingTitles.get(tab);
+    if (pending) clearTimeout(pending.timer);
+    const visitKey = state.visitKey;
+    this.#pendingTitles.set(tab, {
+      visitKey,
+      title,
+      timer: setTimeout(() => this.#flushTitle(tab), TITLE_DEBOUNCE_MS),
+    });
+  }
+
+  /** Writes the title waiting for this tab now (before it moves on or closes). */
+  #flushTitle(tab: XULElement): void {
+    const pending = this.#pendingTitles.get(tab);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    this.#pendingTitles.delete(tab);
+    this.#record({
+      kind: "title",
+      at: Date.now(),
+      visitKey: pending.visitKey,
+      title: pending.title,
+    });
   }
 }

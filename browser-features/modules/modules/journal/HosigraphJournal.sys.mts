@@ -273,6 +273,7 @@ class Journal implements BrowserJournalService {
 
   #lastCheckpoint: Promise<Checkpoint | null> | null = null;
   #initialized = false;
+  #shuttingDown = false;
 
   /** Null when Sudachi is not installed: then no words, and no search. */
   #sudachi: SudachiWords | null = null;
@@ -326,6 +327,9 @@ class Journal implements BrowserJournalService {
       }
       case "tab-close":
         if (event.visitKey) this.#visitWords.delete(event.visitKey);
+        return;
+      case "visit-end":
+        this.#visitWords.delete(event.visitKey);
         return;
       default:
         return;
@@ -699,12 +703,13 @@ class Journal implements BrowserJournalService {
       "resource://gre/modules/AsyncShutdown.sys.mjs",
     ) as {
       AsyncShutdown: {
-        quitApplicationGranted: {
+        profileChangeTeardown: {
           addBlocker(name: string, fn: () => Promise<void>): void;
         };
       };
     };
-    AsyncShutdown.quitApplicationGranted.addBlocker(
+    // Before the profile closes, while the journal's directory is still there.
+    AsyncShutdown.profileChangeTeardown.addBlocker(
       "Floorp: write the journal's shutdown checkpoint",
       () => this.shutdown(),
     );
@@ -731,6 +736,8 @@ class Journal implements BrowserJournalService {
   }
 
   async shutdown(): Promise<void> {
+    // From here on an exit of hosigraph is expected, not a crash to restart.
+    this.#shuttingDown = true;
     if (this.#checkpointTimer !== null) clearInterval(this.#checkpointTimer);
     void this.#sudachi?.stop();
     const proc = this.#proc;
@@ -789,7 +796,7 @@ class Journal implements BrowserJournalService {
   }
 
   #onExit(proc: HosigraphProcess, code: number): void {
-    if (this.#proc !== proc || this.#stopped) return;
+    if (this.#proc !== proc || this.#stopped || this.#shuttingDown) return;
     this.#proc = null;
     console.error(LOG, `hosigraph exited (${code})`);
     if (this.#restarts >= 1) {

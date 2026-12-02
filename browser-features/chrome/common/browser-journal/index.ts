@@ -51,6 +51,71 @@ function countBrowserTabs(): number {
   return n;
 }
 
+// Plain functions, not methods: @noraComponent calls init() on an instance
+// that private (#) methods do not recognise.
+async function startupCheck(
+  journal: BrowserJournalService,
+  sessionStore: SessionStoreLike,
+  recorder: JournalRecorder,
+): Promise<void> {
+  try {
+    // Read the last checkpoint before init() ends its stays.
+    const last = await journal.lastCheckpoint();
+    await journal.init();
+    if (!last) return;
+    await sessionStore.promiseAllWindowsRestored;
+    const verdict = watchdogVerdict(last.tabCount, countBrowserTabs());
+    if (verdict.kind !== "offer-restore") return;
+
+    const box = (gBrowser as unknown as {
+      getNotificationBox(): NotificationBox;
+    }).getNotificationBox();
+    await box.appendNotification(
+      NOTIFICATION_ID,
+      {
+        label: t(
+          "restoreOffer",
+          `Only ${verdict.restored} of ${verdict.expected} tabs came back. Restore the rest?`,
+          { expected: verdict.expected, restored: verdict.restored },
+        ),
+        priority: box.PRIORITY_WARNING_MEDIUM,
+      },
+      [{
+        label: t("restoreButton", "Restore"),
+        callback: () => {
+          void restore(journal, last.at, recorder.openTabKeys());
+        },
+      }],
+    );
+  } catch (e) {
+    console.error(LOG, "startup check", e);
+  }
+}
+
+async function restore(
+  journal: BrowserJournalService,
+  at: number,
+  open: Set<string>,
+): Promise<void> {
+  let tabs: JournalTab[];
+  try {
+    tabs = await journal.tabsAt(at);
+  } catch (e) {
+    console.error(LOG, "reading the tabs to restore", e);
+    return;
+  }
+  for (const tab of tabs) {
+    if (open.has(tab.tabKey)) continue;
+    // Lazy: nothing loads until the tab is selected, so 200 tabs are cheap.
+    (gBrowser as unknown as JournalGBrowser).addTab(tab.url, {
+      createLazyBrowser: true,
+      lazyTabTitle: tab.title,
+      triggeringPrincipal: Services.scriptSecurityManager
+        .getSystemPrincipal(),
+    });
+  }
+}
+
 @noraComponent(import.meta.hot)
 export default class BrowserJournal extends NoraComponentBase {
   init(): void {
@@ -83,72 +148,9 @@ export default class BrowserJournal extends NoraComponentBase {
     onCleanup(() => recorder.stop());
 
     if (journal.claimStartupCheck()) {
-      void this.#startupCheck(journal, sessionStore, recorder);
+      void startupCheck(journal, sessionStore, recorder);
     } else {
       void journal.init();
-    }
-  }
-
-  async #startupCheck(
-    journal: BrowserJournalService,
-    sessionStore: SessionStoreLike,
-    recorder: JournalRecorder,
-  ): Promise<void> {
-    try {
-      // Read the last checkpoint before init() ends its stays.
-      const last = await journal.lastCheckpoint();
-      await journal.init();
-      if (!last) return;
-      await sessionStore.promiseAllWindowsRestored;
-      const verdict = watchdogVerdict(last.tabCount, countBrowserTabs());
-      if (verdict.kind !== "offer-restore") return;
-
-      const box = (gBrowser as unknown as {
-        getNotificationBox(): NotificationBox;
-      }).getNotificationBox();
-      await box.appendNotification(
-        NOTIFICATION_ID,
-        {
-          label: t(
-            "restoreOffer",
-            `Only ${verdict.restored} of ${verdict.expected} tabs came back. Restore the rest?`,
-            { expected: verdict.expected, restored: verdict.restored },
-          ),
-          priority: box.PRIORITY_WARNING_MEDIUM,
-        },
-        [{
-          label: t("restoreButton", "Restore"),
-          callback: () => {
-            void this.#restore(journal, last.at, recorder.openTabKeys());
-          },
-        }],
-      );
-    } catch (e) {
-      console.error(LOG, "startup check", e);
-    }
-  }
-
-  async #restore(
-    journal: BrowserJournalService,
-    at: number,
-    open: Set<string>,
-  ): Promise<void> {
-    let tabs: JournalTab[];
-    try {
-      tabs = await journal.tabsAt(at);
-    } catch (e) {
-      console.error(LOG, "reading the tabs to restore", e);
-      return;
-    }
-    for (const tab of tabs) {
-      if (open.has(tab.tabKey)) continue;
-      // Lazy: nothing loads until the tab is selected, so 200 tabs are cheap.
-      (gBrowser as unknown as JournalGBrowser).addTab(tab.url, {
-        createLazyBrowser: true,
-        lazyTabTitle: tab.title,
-        triggeringPrincipal: Services.scriptSecurityManager
-          .getSystemPrincipal(),
-      });
     }
   }
 }
