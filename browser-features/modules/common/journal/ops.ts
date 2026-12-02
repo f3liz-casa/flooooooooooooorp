@@ -53,6 +53,7 @@ type AttrSchema = {
 export const JOURNAL_SCHEMA: Record<string, AttrSchema> = {
   "ws/name": { type: "string" },
   "ws/icon": { type: "string" },
+  "ws/container": { type: "long" },
   "ws/removed-at": { type: "long" },
 
   "tab/opened-at": { type: "long" },
@@ -301,7 +302,11 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
       return {
         ensure: [ws],
         batches: [
-          setAttrs(ws, [["ws/name", event.name], ["ws/icon", event.icon]]),
+          setAttrs(ws, [
+            ["ws/name", event.name],
+            ["ws/icon", event.icon],
+            ["ws/container", event.userContextId],
+          ]),
         ],
       };
     }

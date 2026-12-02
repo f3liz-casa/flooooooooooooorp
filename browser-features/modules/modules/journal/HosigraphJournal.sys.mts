@@ -43,6 +43,14 @@ import {
   type TopicPageRow,
   topicPagesQuery,
 } from "../../common/journal/topics.ts";
+import {
+  assembleSnapshot,
+  idOf,
+  leftoverStayEnds,
+  leftoverStaysQuery,
+  snapshotQueries,
+  visitTimesQuery,
+} from "../../common/journal/snapshot.ts";
 import { installedSudachi, SudachiWords } from "./SudachiWords.sys.mts";
 import type {
   BrowserJournalService,
@@ -51,11 +59,13 @@ import type {
   JournalEntity,
   JournalErasure,
   JournalId,
+  JournalMoment,
   JournalOp,
   JournalPlace,
   JournalQuery,
   JournalRequest,
   JournalResponse,
+  JournalSnapshot,
   JournalTab,
   JournalTopic,
   JournalVisitHit,
@@ -119,6 +129,8 @@ const CHECKPOINT_INTERVAL_MS = 15 * 60 * 1000;
 const RESTART_DELAY_MS = 30 * 1000;
 const SHUTDOWN_BUDGET_MS = 3000;
 const LOG = "[HosigraphJournal]";
+/** Floorp's workspace store (chrome/common/workspaces/utils/workspaces-static-names.ts). */
+const WORKSPACE_STORE_PREF = "floorp.workspaces.v4.store";
 
 function getIntPref(name: string, fallback: number): number {
   try {
@@ -388,7 +400,7 @@ class Journal implements BrowserJournalService {
       const url = String(r[1]);
       if (byUrl.has(url)) continue; // newest first: keep the first
       byUrl.set(url, {
-        visitKey: Array.isArray(r[0]) ? String(r[0][1]) : String(r[0]),
+        visitKey: idOf(r[0]),
         url,
         title: String(r[2]),
         at: Number(r[3]),
@@ -437,7 +449,7 @@ class Journal implements BrowserJournalService {
       "query-many",
     ) as unknown[][][];
     const rows: TopicPageRow[] = (answer[0] ?? []).map((r) => ({
-      visitKey: Array.isArray(r[0]) ? String(r[0][1]) : String(r[0]),
+      visitKey: idOf(r[0]),
       url: String(r[1]),
       title: String(r[2]),
       at: Number(r[3]),
@@ -614,6 +626,113 @@ class Journal implements BrowserJournalService {
     return this.#tabsBy(sessionAtQuery(at));
   }
 
+  async stateAt(at: number): Promise<JournalSnapshot> {
+    const proc = await this.#process();
+    if (!proc) return { at, tabs: [], workspaces: [] };
+    await this.flush();
+    const answers = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: { queries: snapshotQueries(at) },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    return assembleSnapshot(at, answers);
+  }
+
+  async moments(limit: number): Promise<JournalMoment[]> {
+    const proc = await this.#process();
+    if (!proc) return [];
+    await this.flush();
+    const places = okOrThrow(
+      await proc.request({
+        op: "highest",
+        args: { attr: "ckpt/at", limit: Math.max(1, Math.min(limit, 500)) },
+      }),
+      "highest",
+    ) as JournalPlace[];
+    if (places.length === 0) return [];
+    const entities = okOrThrow(
+      await proc.request({
+        op: "get-entities",
+        args: { ids: places.map((p) => p.id) },
+      }),
+      "get-entities",
+    ) as JournalEntity[];
+    return entities.map((e) => ({
+      at: Number(e["ckpt/at"]?.[0] ?? 0),
+      reason: String(e["ckpt/reason"]?.[0] ?? "") === ":shutdown"
+        ? "shutdown"
+        : "periodic",
+      tabCount: Number(e["ckpt/tab-count"]?.[0] ?? 0),
+    }));
+  }
+
+  async visitTimes(from: number, to: number): Promise<number[]> {
+    const proc = await this.#process();
+    if (!proc) return [];
+    await this.flush();
+    const answer = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: { queries: [visitTimesQuery(from, to)] },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    return (answer[0] ?? []).map((r) => Number(r[1])).sort((a, b) => a - b);
+  }
+
+  // -- workspaces -------------------------------------------------------------
+
+  /** Workspace id → what was last written for it. */
+  #workspaces = new Map<string, string>();
+
+  /**
+   * Follows Floorp's workspace store (a pref, so one observer serves every
+   * window) and writes each workspace's name, icon and container: a restore
+   * can then bring back a workspace that is gone.
+   */
+  #observeWorkspaces = (): void => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(
+        Services.prefs.getStringPref(WORKSPACE_STORE_PREF, "{}"),
+      );
+    } catch {
+      return;
+    }
+    const data = (parsed as { data?: unknown }).data;
+    if (!Array.isArray(data)) return;
+    const now = Date.now();
+    const seen = new Set<string>();
+    for (const item of data) {
+      if (!Array.isArray(item) || typeof item[0] !== "string") continue;
+      const [id, ws] = item as [string, Record<string, unknown>];
+      seen.add(id);
+      const name = typeof ws?.name === "string" ? ws.name : "";
+      const icon = typeof ws?.icon === "string" ? ws.icon : "";
+      const userContextId = Number.isSafeInteger(ws?.userContextId)
+        ? Number(ws.userContextId)
+        : 0;
+      const written = JSON.stringify([name, icon, userContextId]);
+      if (this.#workspaces.get(id) === written) continue;
+      this.#workspaces.set(id, written);
+      this.record({
+        kind: "workspace-upsert",
+        at: now,
+        workspaceId: id,
+        name,
+        icon,
+        userContextId,
+      });
+    }
+    for (const id of [...this.#workspaces.keys()]) {
+      if (seen.has(id)) continue;
+      this.#workspaces.delete(id);
+      this.record({ kind: "workspace-remove", at: now, workspaceId: id });
+    }
+  };
+
   #startupCheckClaimed = false;
   claimStartupCheck(): boolean {
     if (this.#startupCheckClaimed) return false;
@@ -632,7 +751,7 @@ class Journal implements BrowserJournalService {
       "query-many",
     ) as unknown[][][];
     const rows: WorkspaceAtRow[] = (answer[0] ?? []).map((r) => ({
-      tabKey: Array.isArray(r[0]) ? String(r[0][1]) : String(r[0]),
+      tabKey: idOf(r[0]),
       index: Number(r[1]),
       url: String(r[2]),
       title: String(r[3]),
@@ -688,6 +807,9 @@ class Journal implements BrowserJournalService {
       console.error(LOG, "removing the journal directory", e);
     }
     this.#known.clear();
+    // Workspace names are not history: write them again for the next restore.
+    this.#workspaces.clear();
+    this.#observeWorkspaces();
   }
 
   async applyRetention(): Promise<void> {
@@ -724,11 +846,16 @@ class Journal implements BrowserJournalService {
         console.error(LOG, "words mark", e);
       });
     }
+    Services.prefs.addObserver(WORKSPACE_STORE_PREF, this.#observeWorkspaces);
+    this.#observeWorkspaces();
     const last = await this.lastCheckpoint();
     if (last) {
       // Stays of the last session were not closed at quit: end them now.
       this.#push(closeStaysBatch(last.stayKeys, last.at));
     }
+    await this.#closeLeftoverStays(last?.at ?? 0).catch((e: unknown) => {
+      console.error(LOG, "closing the last session's stays", e);
+    });
     this.#checkpointTimer = setInterval(
       () => void this.checkpoint("periodic"),
       CHECKPOINT_INTERVAL_MS,
@@ -739,9 +866,64 @@ class Journal implements BrowserJournalService {
       }), 10 * 60 * 1000);
   }
 
+  /** When this session began: stays from before it belong to the last one. */
+  readonly #sessionStart = Date.now();
+
+  /**
+   * A session that was killed (no shutdown checkpoint) leaves the stays it
+   * opened after its last checkpoint open, and its tabs would look open
+   * forever. End them just after the last thing it wrote.
+   */
+  async #closeLeftoverStays(lastCheckpointAt: number): Promise<void> {
+    const proc = await this.#process();
+    if (!proc) return;
+    await this.flush();
+    const answer = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: { queries: [leftoverStaysQuery(this.#sessionStart)] },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    const rows = answer[0] ?? [];
+    if (rows.length === 0) return;
+    // The newest page written before this session: the last sign of life.
+    const places = okOrThrow(
+      await proc.request({
+        op: "highest",
+        args: { attr: "visit/at", limit: 200 },
+      }),
+      "highest",
+    ) as JournalPlace[];
+    let lastAlive = lastCheckpointAt;
+    for (const p of places) {
+      const at = Number(p.val);
+      if (at < this.#sessionStart) {
+        lastAlive = Math.max(lastAlive, at);
+        break;
+      }
+    }
+    const ends = leftoverStayEnds(rows, lastAlive);
+    for (let i = 0; i < ends.length; i += MAX_OPS_PER_FLUSH) {
+      this.#push(
+        ends.slice(i, i + MAX_OPS_PER_FLUSH).map(([stay, at]): JournalOp => [
+          "create",
+          stay,
+          "stay/until",
+          at,
+        ]),
+      );
+    }
+    console.info(LOG, `ended ${ends.length} stays left by the last session`);
+  }
+
   async shutdown(): Promise<void> {
     // From here on an exit of hosigraph is expected, not a crash to restart.
     this.#shuttingDown = true;
+    Services.prefs.removeObserver(
+      WORKSPACE_STORE_PREF,
+      this.#observeWorkspaces,
+    );
     if (this.#checkpointTimer !== null) clearInterval(this.#checkpointTimer);
     void this.#sudachi?.stop();
     const proc = this.#proc;

@@ -110,7 +110,7 @@ const JS_WINDOW_ACTORS: {
       // The packaged settings chrome route and its about:hub alias remain
       // available for production.
       "chrome://noraneko-settings/*",
-      "about:hub*",
+      "about:*",
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },
@@ -261,6 +261,23 @@ const JS_WINDOW_ACTORS: {
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },
+  NRJournal: {
+    parent: {
+      esModuleURI: localPathToResourceURI("../actors/NRJournalParent.sys.mts"),
+    },
+    child: {
+      esModuleURI: localPathToResourceURI("../actors/NRJournalChild.sys.mts"),
+      events: {
+        DOMDocElementInserted: {},
+      },
+    },
+    matches: [
+      ...DEVELOPMENT_LOCALHOST_MATCHES,
+      "chrome://noraneko-settings/*",
+      "about:*",
+    ],
+    ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
+  },
   NRProgressiveWebApp: {
     parent: {
       esModuleURI: localPathToResourceURI(
@@ -297,7 +314,7 @@ const JS_WINDOW_ACTORS: {
     matches: [
       ...DEVELOPMENT_LOCALHOST_MATCHES,
       "chrome://noraneko-settings/*",
-      "about:hub*",
+      "about:*",
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },

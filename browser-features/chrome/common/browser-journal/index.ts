@@ -11,17 +11,21 @@
 
 import { noraComponent, NoraComponentBase } from "#features-chrome/utils/base";
 import { watchdogVerdict } from "#modules/common/journal/ops.ts";
-import type {
-  BrowserJournalService,
-  JournalTab,
-} from "#modules/common/journal/types.ts";
+import type { BrowserJournalService } from "#modules/common/journal/types.ts";
 import i18next from "i18next";
 import { onCleanup } from "solid-js";
-import { JournalRecorder } from "./recorder.ts";
-import type { JournalGBrowser, SessionStoreLike } from "./types.ts";
+import { parseLiveWorkspaces, snapshotToBackupFile } from "./backup-file.ts";
+import { JournalRecorder, TAB_KEY_VALUE } from "./recorder.ts";
+import type {
+  BrowserJournalFuncs,
+  JournalRestoreResult,
+  RestoreHow,
+  SessionStoreLike,
+} from "./types.ts";
 
 const LOG = "[BrowserJournal]";
 const NOTIFICATION_ID = "floorp-journal-restore";
+const WORKSPACE_STORE_PREF = "floorp.workspaces.v4.store";
 
 type NotificationBox = {
   PRIORITY_WARNING_MEDIUM: number;
@@ -56,7 +60,6 @@ function countBrowserTabs(): number {
 async function startupCheck(
   journal: BrowserJournalService,
   sessionStore: SessionStoreLike,
-  recorder: JournalRecorder,
 ): Promise<void> {
   try {
     // Read the last checkpoint before init() ends its stays.
@@ -83,7 +86,9 @@ async function startupCheck(
       [{
         label: t("restoreButton", "Restore"),
         callback: () => {
-          void restore(journal, last.at, recorder.openTabKeys());
+          // The whole browser as it was at the checkpoint; the backup
+          // restore keeps a copy of what is open now, so it can be undone.
+          void restoreAt(journal, sessionStore, last.at, "replace");
         },
       }],
     );
@@ -92,27 +97,78 @@ async function startupCheck(
   }
 }
 
-async function restore(
-  journal: BrowserJournalService,
-  at: number,
-  open: Set<string>,
-): Promise<void> {
-  let tabs: JournalTab[];
-  try {
-    tabs = await journal.tabsAt(at);
-  } catch (e) {
-    console.error(LOG, "reading the tabs to restore", e);
-    return;
+/** Every tab open now, in every window: its journal key and its address. */
+function openTabs(sessionStore: SessionStoreLike): {
+  keys: Set<string>;
+  urls: Set<string>;
+} {
+  const keys = new Set<string>();
+  const urls = new Set<string>();
+  for (const win of Services.wm.getEnumerator("navigator:browser")) {
+    const w = win as Window & {
+      gBrowser?: {
+        tabs: (XULElement & { linkedBrowser?: { currentURI?: nsIURI } })[];
+      };
+    };
+    for (const tab of w.gBrowser?.tabs ?? []) {
+      const key = sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+      if (key) keys.add(key);
+      const spec = tab.linkedBrowser?.currentURI?.spec;
+      if (spec) urls.add(spec);
+    }
   }
-  for (const tab of tabs) {
-    if (open.has(tab.tabKey)) continue;
-    // Lazy: nothing loads until the tab is selected, so 200 tabs are cheap.
-    (gBrowser as unknown as JournalGBrowser).addTab(tab.url, {
-      createLazyBrowser: true,
-      lazyTabTitle: tab.title,
-      triggeringPrincipal: Services.scriptSecurityManager
-        .getSystemPrincipal(),
-    });
+  return { keys, urls };
+}
+
+/**
+ * Brings a moment of the journal back through the workspace backup's restore
+ * (#3159): the journal says what was open, the backup restore opens it.
+ */
+async function restoreAt(
+  journal: BrowserJournalService,
+  sessionStore: SessionStoreLike,
+  at: number,
+  how: RestoreHow,
+  workspaceId?: string,
+): Promise<JournalRestoreResult> {
+  const funcs = (window as Window & {
+    workspacesBackupFuncs?: { restoreFile?(file: unknown): Promise<unknown> };
+  }).workspacesBackupFuncs;
+  if (typeof funcs?.restoreFile !== "function") {
+    return { success: false, error: "backup-unavailable" };
+  }
+  let snapshot;
+  try {
+    snapshot = await journal.stateAt(at);
+  } catch (e) {
+    console.error(LOG, "reading the moment to restore", e);
+    return { success: false, error: "journal-unavailable" };
+  }
+  const open = how === "add" ? openTabs(sessionStore) : null;
+  const file = snapshotToBackupFile(snapshot, {
+    how,
+    live: parseLiveWorkspaces(
+      Services.prefs.getStringPref(WORKSPACE_STORE_PREF, "{}"),
+    ),
+    workspacesEnabled: Services.prefs.getBoolPref(
+      "floorp.workspaces.enabled",
+      true,
+    ),
+    onlyWorkspaceId: workspaceId,
+    skipTab: open
+      ? (tab) =>
+        open.keys.has(tab.tabKey) ||
+        open.urls.has(tab.history[tab.history.length - 1].url)
+      : undefined,
+  });
+  if (!file) return { success: false, error: "nothing-to-restore" };
+  const tabCount = file.windows.reduce((n, w) => n + w.tabs.length, 0);
+  try {
+    const result = await funcs.restoreFile(file) as JournalRestoreResult;
+    return { ...result, tabCount };
+  } catch (e) {
+    console.error(LOG, "restore", e);
+    return { success: false, error: String(e), tabCount };
   }
 }
 
@@ -147,8 +203,16 @@ export default class BrowserJournal extends NoraComponentBase {
     recorder.start();
     onCleanup(() => recorder.stop());
 
+    // For the settings page's time machine (NRJournal actor).
+    const funcs: BrowserJournalFuncs = {
+      restoreAt: (at, how, workspaceId) =>
+        restoreAt(journal, sessionStore, at, how, workspaceId),
+    };
+    (window as Window & { browserJournalFuncs?: BrowserJournalFuncs })
+      .browserJournalFuncs = funcs;
+
     if (journal.claimStartupCheck()) {
-      void startupCheck(journal, sessionStore, recorder);
+      void startupCheck(journal, sessionStore);
     } else {
       void journal.init();
     }

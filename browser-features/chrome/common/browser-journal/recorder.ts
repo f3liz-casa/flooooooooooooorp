@@ -22,7 +22,7 @@ import {
 
 const gb = (): JournalGBrowser => gBrowser as unknown as JournalGBrowser;
 
-const TAB_KEY_VALUE = "floorpJournalTab";
+export const TAB_KEY_VALUE = "floorpJournalTab";
 const TITLE_DEBOUNCE_MS = 1000;
 const REATTACH_MS = 60_000;
 const LOG = "[BrowserJournal]";
@@ -339,6 +339,9 @@ export class JournalRecorder {
     const browser =
       (tab as XULElement & { linkedBrowser?: JournalBrowserElement })
         .linkedBrowser;
+    // An error page ("Problem loading page", a certificate warning) stands in
+    // for the page: its title is not the page's, so it is not written.
+    if (browser?.documentURI?.spec.startsWith("about:")) return;
     const title = browser?.contentTitle ?? "";
     if (!title) return;
     const pending = this.#pendingTitles.get(tab);

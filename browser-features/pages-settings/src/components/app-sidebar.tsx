@@ -12,6 +12,7 @@ import {
   House,
   Menu,
   MousePointer,
+  NotebookPen,
   Option,
   PanelLeft,
   PencilRuler,
@@ -93,6 +94,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: t("pages.backup"),
       url: "/features/backup",
       icon: DatabaseBackup,
+    },
+    {
+      title: t("pages.journal"),
+      url: "/features/journal",
+      icon: NotebookPen,
     },
     {
       title: t("pages.keyboardShortcuts"),

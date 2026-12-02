@@ -131,6 +131,8 @@ export type TabJournalEvent =
     workspaceId: string;
     name: string;
     icon: string;
+    /** The workspace's container (0: none). */
+    userContextId: number;
   }
   | { kind: "workspace-remove"; at: number; workspaceId: string };
 
@@ -170,6 +172,12 @@ export interface BrowserJournalService {
   workspaceAt(workspaceId: string, at: number): Promise<JournalTab[]>;
   /** Tabs open at time `at`, in every workspace. */
   tabsAt(at: number): Promise<JournalTab[]>;
+  /** Every tab open at `at`, with its workspace, container and pages. */
+  stateAt(at: number): Promise<JournalSnapshot>;
+  /** The newest checkpoints, newest first. */
+  moments(limit: number): Promise<JournalMoment[]>;
+  /** Visit times in [from, to): for the time machine's activity strip. */
+  visitTimes(from: number, to: number): Promise<number[]>;
   /**
    * Pages whose title has every word of `text` (Japanese by Sudachi), newest
    * first, one per URL. Empty when Sudachi is not installed.
@@ -189,6 +197,44 @@ export interface BrowserJournalService {
     maxPages?: number;
   }): Promise<JournalTopic[]>;
 }
+
+/** One page of a tab's back/forward list, oldest first. */
+export type JournalHistoryEntry = { url: string; title: string; at: number };
+
+/** A tab as it was at a point in time (snapshot.ts). */
+export type JournalSnapshotTab = {
+  tabKey: string;
+  /** Floorp workspace id, or null when the tab was in none. */
+  workspaceId: string | null;
+  windowKey: string;
+  index: number;
+  pinned: boolean;
+  userContextId: number;
+  /** Its pages up to that time, oldest first; the last is the one shown. */
+  history: JournalHistoryEntry[];
+};
+
+export type JournalSnapshotWorkspace = {
+  workspaceId: string;
+  name: string;
+  icon: string;
+  userContextId: number;
+};
+
+/** Everything open at one point in time, as the journal remembers it. */
+export type JournalSnapshot = {
+  at: number;
+  tabs: JournalSnapshotTab[];
+  /** Workspaces the journal knows by name (any time, not only at `at`). */
+  workspaces: JournalSnapshotWorkspace[];
+};
+
+/** A checkpoint as the time machine lists it. */
+export type JournalMoment = {
+  at: number;
+  reason: CheckpointReason;
+  tabCount: number;
+};
 
 /** One topic of the pages visited in a span of time (topics.ts). */
 export type JournalTopic = {

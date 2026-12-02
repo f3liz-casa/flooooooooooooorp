@@ -21,6 +21,7 @@ const Dashboard = lazy(() => import("@/app/dashboard/page.tsx"));
 const Design = lazy(() => import("@/app/design/page.tsx"));
 const PanelSidebar = lazy(() => import("@/app/sidebar/page.tsx"));
 const Backup = lazy(() => import("@/app/backup/page.tsx"));
+const Journal = lazy(() => import("@/app/journal/page.tsx"));
 const Workspaces = lazy(() => import("@/app/workspaces/page.tsx"));
 const ProgressiveWebApp = lazy(() => import("@/app/pwa/page.tsx"));
 const FloorpOS = lazy(() => import("@/app/floorp-os/page.tsx"));
@@ -106,6 +107,7 @@ function SettingsApp() {
                     element={<Workspaces />}
                   />
                   <Route path="/features/backup" element={<Backup />} />
+                  <Route path="/features/journal" element={<Journal />} />
                   <Route
                     path="/features/webapps"
                     element={<ProgressiveWebApp />}
