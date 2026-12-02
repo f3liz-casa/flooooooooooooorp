@@ -37,6 +37,12 @@ import {
   wordDiff,
   wordSearchQuery,
 } from "../../common/journal/words.ts";
+import {
+  groupByTopic,
+  pagesFromRows,
+  type TopicPageRow,
+  topicPagesQuery,
+} from "../../common/journal/topics.ts";
 import { installedSudachi, SudachiWords } from "./SudachiWords.sys.mts";
 import type {
   BrowserJournalService,
@@ -51,6 +57,7 @@ import type {
   JournalRequest,
   JournalResponse,
   JournalTab,
+  JournalTopic,
   JournalVisitHit,
   TabJournalEvent,
 } from "../../common/journal/types.ts";
@@ -384,6 +391,75 @@ class Journal implements BrowserJournalService {
       });
     }
     return [...byUrl.values()].slice(0, options.limit ?? 20);
+  }
+
+  /**
+   * Pages of a span of time grouped by topic. The grouping runs here, on the
+   * parent's main thread: about 130 ms for 575 pages (measured in Deno), so
+   * `maxPages` keeps it bounded. TODO: move it to a ChromeWorker.
+   */
+  async topics(options: {
+    from: number;
+    to: number;
+    workspaceId?: string;
+    maxPages?: number;
+  }): Promise<JournalTopic[]> {
+    const proc = await this.#process();
+    if (!proc) return [];
+    await this.flush();
+    const built = topicPagesQuery(
+      options.from,
+      options.to,
+      options.workspaceId ? journalKey.workspace(options.workspaceId) : null,
+    );
+    const answer = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: {
+          queries: [{
+            q: built.q,
+            inputs: built.inputs,
+            columns: [
+              "entity",
+              ["attr", "visit/url"],
+              ["attr", "visit/title"],
+              ["attr", "visit/at"],
+              ["attr", "visit/word"],
+              ["attr", "visit/kind"],
+            ],
+          }],
+        },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    const rows: TopicPageRow[] = (answer[0] ?? []).map((r) => ({
+      visitKey: Array.isArray(r[0]) ? String(r[0][1]) : String(r[0]),
+      url: String(r[1]),
+      title: String(r[2]),
+      at: Number(r[3]),
+      word: String(r[4]),
+      kind: String(r[5]),
+    }));
+    const pages = pagesFromRows(rows, options.maxPages ?? 1000);
+    const groups = groupByTopic(
+      pages.map((p) => ({ id: p.visitKey, words: p.words })),
+    );
+    return groups.map((g) => {
+      const kinds: Record<string, number> = {};
+      for (const i of g.members) {
+        kinds[pages[i].kind] = (kinds[pages[i].kind] ?? 0) + 1;
+      }
+      return {
+        label: g.label,
+        pages: g.members.map((i) => ({
+          visitKey: pages[i].visitKey,
+          url: pages[i].url,
+          title: pages[i].title,
+          at: pages[i].at,
+        })),
+        kinds,
+      };
+    });
   }
 
   /**
