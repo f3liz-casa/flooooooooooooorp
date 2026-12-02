@@ -166,4 +166,19 @@ export interface BrowserJournalService {
   workspaceAt(workspaceId: string, at: number): Promise<JournalTab[]>;
   /** Tabs open at time `at`, in every workspace. */
   tabsAt(at: number): Promise<JournalTab[]>;
+  /**
+   * Pages whose title has every word of `text` (Japanese by Sudachi), newest
+   * first, one per URL. Empty when Sudachi is not installed.
+   */
+  searchVisits(
+    text: string,
+    options?: { prefixLast?: boolean; limit?: number },
+  ): Promise<JournalVisitHit[]>;
 }
+
+export type JournalVisitHit = {
+  visitKey: string;
+  url: string;
+  title: string;
+  at: number;
+};

@@ -32,6 +32,12 @@ import {
   workspaceAtQuery,
   type WorkspaceAtRow,
 } from "../../common/journal/ops.ts";
+import {
+  visitWords,
+  wordDiff,
+  wordSearchQuery,
+} from "../../common/journal/words.ts";
+import { installedSudachi, SudachiWords } from "./SudachiWords.sys.mts";
 import type {
   BrowserJournalService,
   Checkpoint,
@@ -45,6 +51,7 @@ import type {
   JournalRequest,
   JournalResponse,
   JournalTab,
+  JournalVisitHit,
   TabJournalEvent,
 } from "../../common/journal/types.ts";
 
@@ -260,6 +267,11 @@ class Journal implements BrowserJournalService {
   #lastCheckpoint: Promise<Checkpoint | null> | null = null;
   #initialized = false;
 
+  /** Null when Sudachi is not installed: then no words, and no search. */
+  #sudachi: SudachiWords | null = null;
+  /** The open visits: their site and the words written for them. */
+  #visitWords = new Map<JournalId, { domain: string; words: string[] }>();
+
   get enabled(): boolean {
     return !this.#stopped &&
       Services.prefs.getBoolPref(PREF_ENABLED, false) &&
@@ -278,6 +290,113 @@ class Journal implements BrowserJournalService {
       this.#push(ensureBatchFor(id), true);
     }
     for (const batch of batches) this.#push(batch);
+    this.#indexWords(event);
+  }
+
+  // -- words ------------------------------------------------------------------
+
+  /** Titles become words off the write path: a failure costs the words only. */
+  #indexWords(event: TabJournalEvent): void {
+    if (!this.#sudachi) return;
+    let visitKey: JournalId;
+    let title: string;
+    let domain: string;
+    switch (event.kind) {
+      case "navigate":
+        if (event.prevVisitKey) this.#visitWords.delete(event.prevVisitKey);
+        visitKey = event.visitKey;
+        title = event.title;
+        domain = event.baseDomain;
+        this.#visitWords.set(visitKey, { domain, words: [] });
+        break;
+      case "title": {
+        const seen = this.#visitWords.get(event.visitKey);
+        if (!seen) return;
+        visitKey = event.visitKey;
+        title = event.title;
+        domain = seen.domain;
+        break;
+      }
+      case "tab-close":
+        if (event.visitKey) this.#visitWords.delete(event.visitKey);
+        return;
+      default:
+        return;
+    }
+    const sudachi = this.#sudachi;
+    void sudachi.words([title]).then(([titleWords]) => {
+      const seen = this.#visitWords.get(visitKey);
+      const before = seen?.words ?? [];
+      const after = visitWords(titleWords ?? [], domain);
+      const { added, removed } = wordDiff(before, after);
+      const ops: JournalOp[] = [
+        ...removed.map((w): JournalOp => ["delete", visitKey, "visit/word", w]),
+        ...added.map((w): JournalOp => ["create", visitKey, "visit/word", w]),
+      ];
+      if (seen) seen.words = after;
+      this.#push(ops);
+    }).catch((e: unknown) => {
+      console.error(LOG, "words", e);
+    });
+  }
+
+  async searchVisits(
+    text: string,
+    options: { prefixLast?: boolean; limit?: number } = {},
+  ): Promise<JournalVisitHit[]> {
+    if (!this.#sudachi) return [];
+    const [words] = await this.#sudachi.words([text]);
+    const built = wordSearchQuery(words ?? [], {
+      prefixLast: options.prefixLast ?? true,
+      limit: (options.limit ?? 20) * 3, // room for the same URL visited again
+    });
+    if (!built) return [];
+    const proc = await this.#process();
+    if (!proc) return [];
+    await this.flush();
+    const answer = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: {
+          queries: [{
+            q: built.q,
+            inputs: built.inputs,
+            columns: [
+              "entity",
+              ["attr", "visit/url"],
+              ["attr", "visit/title"],
+              ["attr", "visit/at"],
+            ],
+          }],
+        },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    const byUrl = new Map<string, JournalVisitHit>();
+    for (const r of answer[0] ?? []) {
+      const url = String(r[1]);
+      if (byUrl.has(url)) continue; // newest first: keep the first
+      byUrl.set(url, {
+        visitKey: Array.isArray(r[0]) ? String(r[0][1]) : String(r[0]),
+        url,
+        title: String(r[2]),
+        at: Number(r[3]),
+      });
+    }
+    return [...byUrl.values()].slice(0, options.limit ?? 20);
+  }
+
+  /**
+   * Keeps `meta:words` saying which tokenizer made the words. When it says
+   * another one, the words of old visits were made by other rules or another
+   * dictionary. TODO: make them again from `visit/title`, a page at a time.
+   */
+  async #checkWordsMark(): Promise<void> {
+    if (!this.#sudachi) return;
+    const mark = await this.#sudachi.mark();
+    this.#known.add(journalKey.wordsMeta);
+    this.#push(ensureBatchFor(journalKey.wordsMeta), true);
+    this.#push([["create", journalKey.wordsMeta, "meta/words-mark", mark]]);
   }
 
   #track(event: TabJournalEvent): void {
@@ -513,6 +632,13 @@ class Journal implements BrowserJournalService {
       "Floorp: write the journal's shutdown checkpoint",
       () => this.shutdown(),
     );
+    const sudachi = installedSudachi();
+    if (sudachi) {
+      this.#sudachi = new SudachiWords(sudachi, "A");
+      void this.#checkWordsMark().catch((e: unknown) => {
+        console.error(LOG, "words mark", e);
+      });
+    }
     const last = await this.lastCheckpoint();
     if (last) {
       // Stays of the last session were not closed at quit: end them now.
@@ -530,6 +656,7 @@ class Journal implements BrowserJournalService {
 
   async shutdown(): Promise<void> {
     if (this.#checkpointTimer !== null) clearInterval(this.#checkpointTimer);
+    void this.#sudachi?.stop();
     const proc = this.#proc;
     if (!proc) return;
     const work = (async () => {
