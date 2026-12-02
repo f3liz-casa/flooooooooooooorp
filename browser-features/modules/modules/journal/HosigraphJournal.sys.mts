@@ -488,7 +488,11 @@ class Journal implements BrowserJournalService {
         this.#openStays.set(event.tabKey, event.newStayKey);
         break;
       case "tab-close":
-        this.#openStays.delete(event.tabKey);
+        // A tab moved to another window opens there before it closes here:
+        // forget only the stay that ends, not the one that took its place.
+        if (this.#openStays.get(event.tabKey) === event.stayKey) {
+          this.#openStays.delete(event.tabKey);
+        }
         break;
     }
   }

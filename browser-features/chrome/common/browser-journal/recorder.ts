@@ -24,6 +24,7 @@ const gb = (): JournalGBrowser => gBrowser as unknown as JournalGBrowser;
 
 const TAB_KEY_VALUE = "floorpJournalTab";
 const TITLE_DEBOUNCE_MS = 1000;
+const REATTACH_MS = 60_000;
 const LOG = "[BrowserJournal]";
 
 function newUuid(): string {
@@ -69,7 +70,12 @@ export class JournalRecorder {
     };
     on("TabOpen", (e) => this.#onOpen(e.target as XULElement));
     on("SSTabRestoring", (e) => this.#onRestoring(e.target as XULElement));
-    on("TabClose", (e) => this.#onClose(e.target as XULElement));
+    on("TabClose", (e) => {
+      // A tab moved to another window is closed here with `adoptedBy`: it
+      // lives on there (with its key), so it is not a closed tab.
+      const detail = (e as CustomEvent<{ adoptedBy?: unknown } | null>).detail;
+      this.#onClose(e.target as XULElement, Boolean(detail?.adoptedBy));
+    });
     on("TabMove", (e) => this.#onMove(e.target as XULElement));
     on("TabPinned", (e) => this.#onPinned(e.target as XULElement, true));
     on("TabUnpinned", (e) => this.#onPinned(e.target as XULElement, false));
@@ -106,6 +112,31 @@ export class JournalRecorder {
     this.#cleanups.push(() => gb().removeTabsProgressListener(progress));
 
     for (const tab of gb().tabs) this.#onOpen(tab);
+
+    // SessionStore.setTabState (a backup's restore) replaces a tab's custom
+    // values, and gives them back to us (SSTabRestoring) only when the lazy
+    // tab is first selected. Put missing keys back now and then, and before
+    // the last session save at quit.
+    const timer = setInterval(() => this.#reattachKeys(), REATTACH_MS);
+    const quitObserver = { observe: () => this.#reattachKeys() };
+    Services.obs.addObserver(quitObserver, "quit-application-requested");
+    this.#cleanups.push(() => {
+      clearInterval(timer);
+      Services.obs.removeObserver(quitObserver, "quit-application-requested");
+    });
+  }
+
+  #reattachKeys(): void {
+    for (const tab of gb().tabs) {
+      const state = this.#tabs.get(tab);
+      if (!state) continue;
+      if (
+        this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE) !==
+          state.tabKey
+      ) {
+        this.#sessionStore.setCustomTabValue(tab, TAB_KEY_VALUE, state.tabKey);
+      }
+    }
   }
 
   stop(): void {
@@ -141,7 +172,10 @@ export class JournalRecorder {
 
   #onOpen(tab: XULElement): void {
     if (this.#tabs.has(tab)) return;
-    const stored = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+    // "Duplicate Tab" copies the custom values, key included: a key that a
+    // live tab of this window already has is not this tab's.
+    const found = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+    const stored = found && !this.#keyInUse(found, tab) ? found : "";
     const tabKey = stored || journalKey.tab(newUuid());
     if (!stored) {
       this.#sessionStore.setCustomTabValue(tab, TAB_KEY_VALUE, tabKey);
@@ -173,9 +207,26 @@ export class JournalRecorder {
    * TODO: the fresh `tab` entity stays behind with no stay; collapse this by
    * deferring TabOpen during a restore.
    */
+  #keyInUse(key: string, except: XULElement): boolean {
+    for (const other of gb().tabs) {
+      if (other !== except && this.#tabs.get(other)?.tabKey === key) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   #onRestoring(tab: XULElement): void {
-    const stored = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
     const state = this.#tabs.get(tab);
+    const found = this.#sessionStore.getCustomTabValue(tab, TAB_KEY_VALUE);
+    // SessionStore.setTabState (a backup's restore, #3159) replaces the
+    // tab's custom values: put this tab's key back. The same when what it
+    // brought is a key another live tab has.
+    if (state && (!found || this.#keyInUse(found, tab))) {
+      this.#sessionStore.setCustomTabValue(tab, TAB_KEY_VALUE, state.tabKey);
+      return;
+    }
+    const stored = found;
     if (!stored || !state || state.tabKey === stored) return;
     const at = Date.now();
     this.#record({
@@ -189,7 +240,7 @@ export class JournalRecorder {
     this.#onOpen(tab);
   }
 
-  #onClose(tab: XULElement): void {
+  #onClose(tab: XULElement, moved = false): void {
     this.#flushTitle(tab);
     const state = this.#tabs.get(tab);
     if (!state) return;
@@ -200,6 +251,7 @@ export class JournalRecorder {
       tabKey: state.tabKey,
       stayKey: state.stayKey,
       visitKey: state.visitKey,
+      moved,
     });
   }
 

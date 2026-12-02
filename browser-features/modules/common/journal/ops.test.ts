@@ -72,6 +72,22 @@ function testResumedTabWritesOnlyAStay(): void {
   );
 }
 
+function testMovedTabIsNotClosed(): void {
+  const w = eventToWrite({
+    kind: "tab-close",
+    at: 5,
+    tabKey: "tab:a",
+    stayKey: "stay:a1",
+    visitKey: "visit:1",
+    moved: true,
+  });
+  assertEquals(
+    json(w.batches),
+    json([[["create", "stay:a1", "stay/until", 5]]]),
+    "a tab moved to another window: only its stay here ends",
+  );
+}
+
 function testNavigateSkipsInternalPages(): void {
   const w = eventToWrite({
     kind: "navigate",

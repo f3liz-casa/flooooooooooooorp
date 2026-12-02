@@ -95,6 +95,8 @@ export type TabJournalEvent =
     tabKey: string;
     stayKey: string | null;
     visitKey: string | null;
+    /** Moved to another window: only its stay here ends. */
+    moved?: boolean;
   }
   | {
     kind: "tab-workspace-change";

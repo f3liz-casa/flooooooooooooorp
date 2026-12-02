@@ -218,13 +218,13 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
       return { ensure, batches };
     }
     case "tab-close": {
-      const batch: JournalOp[] = [
-        ["create", event.tabKey, "tab/closed-at", event.at],
-      ];
+      const batch: JournalOp[] = event.moved
+        ? []
+        : [["create", event.tabKey, "tab/closed-at", event.at]];
       if (event.stayKey) {
         batch.push(["create", event.stayKey, "stay/until", event.at]);
       }
-      if (event.visitKey) {
+      if (event.visitKey && !event.moved) {
         batch.push(["create", event.visitKey, "visit/until", event.at]);
       }
       return { ensure: [], batches: [batch] };
