@@ -23,6 +23,8 @@ import {
 const gb = (): JournalGBrowser => gBrowser as unknown as JournalGBrowser;
 
 export const TAB_KEY_VALUE = "floorpJournalTab";
+/** How long after a tab opens its lazy state is read (setTabState is async). */
+const PENDING_LOOK_MS = 1500;
 const TITLE_DEBOUNCE_MS = 1000;
 const REATTACH_MS = 60_000;
 const LOG = "[BrowserJournal]";
@@ -136,6 +138,8 @@ export class JournalRecorder {
       ) {
         this.#sessionStore.setCustomTabValue(tab, TAB_KEY_VALUE, state.tabKey);
       }
+      // A lazy tab whose state was not there yet when it opened.
+      this.#adoptPending(tab);
     }
   }
 
@@ -197,6 +201,61 @@ export class JournalRecorder {
       index: this.#indexOf(tab),
       pinned: Boolean((tab as XULElement & { pinned?: boolean }).pinned),
       resumed: Boolean(stored),
+    });
+    // Its state is set right after it opens (setTabState): look once it is.
+    setTimeout(() => this.#adoptPending(tab), PENDING_LOOK_MS);
+  }
+
+  /**
+   * A tab waiting to be restored (lazy: a backup's or the journal's restore,
+   * or a session restored on demand) loads nothing until it is selected, so
+   * no navigation tells us its pages. Read them from SessionStore instead, so
+   * the journal knows the tab (and can bring it back) before it is ever shown.
+   */
+  #adoptPending(tab: XULElement): void {
+    const state = this.#tabs.get(tab);
+    if (!state || state.visitKey || tab.getAttribute("pending") !== "true") {
+      return;
+    }
+    let entries: { url?: unknown; title?: unknown }[] = [];
+    let index = 0;
+    try {
+      const parsed = JSON.parse(this.#sessionStore.getTabState(tab)) as {
+        entries?: { url?: unknown; title?: unknown }[];
+        index?: unknown;
+      };
+      entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+      index = typeof parsed.index === "number" ? parsed.index : entries.length;
+    } catch {
+      return;
+    }
+    // Up to the entry shown (index is 1-based), oldest first, in order.
+    const pages = entries.slice(0, Math.max(1, index)).filter((e) =>
+      typeof e.url === "string" && shouldRecordUrl(e.url)
+    );
+    const now = Date.now();
+    pages.forEach((page, i) => {
+      const url = page.url as string;
+      let uri: nsIURI | null = null;
+      try {
+        uri = Services.io.newURI(url);
+      } catch {
+        return;
+      }
+      const visitKey = journalKey.visit(newUuid());
+      this.#record({
+        kind: "navigate",
+        at: now - (pages.length - 1 - i),
+        tabKey: state.tabKey,
+        prevVisitKey: state.visitKey,
+        visitKey,
+        url,
+        title: typeof page.title === "string" ? page.title : "",
+        baseDomain: baseDomainOf(uri),
+        userContextId:
+          (tab as XULElement & { userContextId?: number }).userContextId ?? 0,
+      });
+      state.visitKey = visitKey;
     });
   }
 

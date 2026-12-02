@@ -59,6 +59,8 @@ export const JOURNAL_SCHEMA: Record<string, AttrSchema> = {
   "tab/opened-at": { type: "long" },
   "tab/closed-at": { type: "long" },
   "tab/pinned": { type: "boolean" },
+  /** The tab was brought back from the journal: it is no longer "lost". */
+  "tab/restored-at": { type: "long" },
 
   "stay/tab": { type: "ref" },
   "stay/ws": { type: "ref" },
@@ -66,6 +68,10 @@ export const JOURNAL_SCHEMA: Record<string, AttrSchema> = {
   "stay/index": { type: "long" },
   "stay/from": { type: "long" },
   "stay/until": { type: "long" },
+  /** It ended because the tab moved to another window, not closed. */
+  "stay/moved": { type: "boolean" },
+  /** It ended because the browser quit (written at the next start). */
+  "stay/quit": { type: "boolean" },
 
   "visit/tab": { type: "ref" },
   "visit/url": { type: "string" },
@@ -224,12 +230,27 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
         : [["create", event.tabKey, "tab/closed-at", event.at]];
       if (event.stayKey) {
         batch.push(["create", event.stayKey, "stay/until", event.at]);
+        if (event.moved) {
+          batch.push(["create", event.stayKey, "stay/moved", true]);
+        }
       }
       if (event.visitKey && !event.moved) {
         batch.push(["create", event.visitKey, "visit/until", event.at]);
       }
       return { ensure: [], batches: [batch] };
     }
+    case "tabs-restored":
+      return {
+        ensure: [],
+        batches: [
+          event.tabKeys.map((tab): JournalOp => [
+            "create",
+            tab,
+            "tab/restored-at",
+            event.at,
+          ]),
+        ],
+      };
     case "tab-workspace-change": {
       const ws = journalKey.workspace(event.workspaceId);
       const batches: JournalOp[][] = [];
@@ -357,7 +378,10 @@ export function closeStaysBatch(
 ): JournalOp[] {
   // One millisecond after the checkpoint: the stays were still open at it, so
   // "what was open at the checkpoint" (the restore) finds them.
-  return stayKeys.map((s): JournalOp => ["create", s, "stay/until", at + 1]);
+  return stayKeys.flatMap((s): JournalOp[] => [
+    ["create", s, "stay/until", at + 1],
+    ["create", s, "stay/quit", true],
+  ]);
 }
 
 // ---------------------------------------------------------------------------

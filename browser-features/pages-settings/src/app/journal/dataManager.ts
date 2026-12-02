@@ -37,7 +37,35 @@ export type JournalPreview = {
   tabs: PreviewTab[];
 };
 
-export type JournalActivity = { from: number; to: number; counts: number[] };
+export type LossKind = "workspace-removed" | "closed-together" | "not-reopened";
+
+export type LossWorkspace = {
+  workspaceId: string;
+  name: string;
+  icon: string;
+  /** It exists now (by id or by name): the tabs go back into it. */
+  exists: boolean;
+  /** It was removed in this very loss. */
+  removed: boolean;
+  tabCount: number;
+};
+
+export type LossTab = {
+  tabKey: string;
+  workspaceId: string | null;
+  url: string;
+  title: string;
+  pages: number;
+};
+
+export type JournalLoss = {
+  id: string;
+  kind: LossKind;
+  start: number;
+  end: number;
+  workspaces: LossWorkspace[];
+  tabs: LossTab[];
+};
 
 export type JournalVisitHit = {
   visitKey: string;
@@ -56,6 +84,7 @@ export type JournalRestoreResult = {
   success: boolean;
   error?: string;
   skippedCount?: number;
+  restoredCount?: number;
   tabCount?: number;
 };
 
@@ -77,15 +106,27 @@ async function call<T>(op: string, args?: unknown): Promise<T> {
 
 export const journalApi = {
   status: () => call<JournalStatus>("status"),
+  losses: (days = 7) => call<JournalLoss[]>("losses", { days }),
+  dayStats: (from: number, to: number) =>
+    call<{ pages: number }>("dayStats", { from, to }),
   moments: (limit = 40) => call<JournalMoment[]>("moments", { limit }),
   stateAt: (at: number) => call<JournalPreview>("stateAt", { at }),
-  activity: (from: number, to: number, buckets: number) =>
-    call<JournalActivity>("activity", { from, to, buckets }),
-  search: (text: string) => call<JournalVisitHit[]>("search", { text }),
+  search: (text: string, from: number, to: number) =>
+    call<JournalVisitHit[]>("search", { text, from, to }),
   topics: (from: number, to: number) =>
     call<JournalTopic[]>("topics", { from, to }),
-  restoreAt: (at: number, how: "replace" | "add", workspaceId?: string) =>
-    call<JournalRestoreResult>("restoreAt", { at, how, workspaceId }),
+  /** Brings the tabs of a loss back where they were. */
+  restoreLoss: (loss: JournalLoss, tabKeys?: string[]) =>
+    call<JournalRestoreResult>("restore", {
+      at: loss.start - 1,
+      how: "add",
+      tabKeys: tabKeys ?? loss.tabs.map((t) => t.tabKey),
+    }),
+  restoreMoment: (at: number, how: "replace" | "add", workspaceId?: string) =>
+    call<JournalRestoreResult>("restore", { at, how, workspaceId }),
+  openPages: (name: string, pages: { url: string; title: string }[]) =>
+    call<JournalRestoreResult>("openPages", { name, pages }),
+  showWorkspace: (name: string) => call<boolean>("showWorkspace", { name }),
 };
 
 export async function getJournalEnabled(): Promise<boolean> {

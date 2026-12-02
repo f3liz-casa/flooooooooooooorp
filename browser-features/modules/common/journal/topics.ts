@@ -36,6 +36,11 @@ export type TopicGroup = {
 export type TopicOptions = {
   minDf: number;
   maxDfRatio: number;
+  /**
+   * A word in this many pages or fewer is never "too common": with a dozen
+   * pages, a ratio alone would drop the one word a topic shares.
+   */
+  maxDfFloor: number;
   neighbours: number;
   smoothing: number;
   /** Groups whose average cosine similarity is above this are merged. */
@@ -48,6 +53,7 @@ export type TopicOptions = {
 export const DEFAULT_TOPIC_OPTIONS: TopicOptions = {
   minDf: 2,
   maxDfRatio: 0.15,
+  maxDfFloor: 6,
   neighbours: 10,
   smoothing: 1.0,
   minSimilarity: 0.05,
@@ -57,7 +63,8 @@ export const DEFAULT_TOPIC_OPTIONS: TopicOptions = {
 
 /** Words that say nothing about a topic. Normal forms (words.ts). */
 const LIGHT_WORDS = new Set(
-  ("為る 居る 見る 言う 成る 有る 来る 作る 御 さん こと 人 年 無い 出来る " +
+  ("wikipedia ウィキペディア " +
+    "為る 居る 見る 言う 成る 有る 来る 作る 御 さん こと 人 年 無い 出来る " +
     "行く 思う 化 的 方 等 物 事 時 中 後 前 今 日 月 版 編 回 件 選 様 達 " +
     "さま ちゃん くん 話 方法 まとめ 纏め 記事 ブログ blog com jp www https " +
     "http on twitter").split(" "),
@@ -88,7 +95,7 @@ function tfidf(docs: string[][], o: TopicOptions): Sparse[] {
   for (const d of docs) {
     for (const w of new Set(d)) df.set(w, (df.get(w) ?? 0) + 1);
   }
-  const maxDf = o.maxDfRatio * n;
+  const maxDf = Math.max(o.maxDfRatio * n, o.maxDfFloor);
   const vocab = [...df.entries()]
     .filter(([, c]) => c >= o.minDf && c <= maxDf)
     .map(([w]) => w)

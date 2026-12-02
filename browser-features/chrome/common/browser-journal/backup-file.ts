@@ -37,7 +37,8 @@ const clip = (s: string, max: number): string =>
  * `replace`: the whole browser goes back to that moment (workspaces too). The
  * backup restore keeps a safety copy first, so it can be undone from the
  * backup list.
- * `add`: the tabs are added to the current workspace; nothing is closed.
+ * `add`: the tabs are added next to what is open, each into its own
+ * workspace (made again when it is gone); nothing is closed.
  */
 export function snapshotToBackupFile(
   snapshot: JournalSnapshot,
@@ -48,12 +49,15 @@ export function snapshotToBackupFile(
     workspacesEnabled: boolean;
     /** Only the tabs of this workspace (add only). */
     onlyWorkspaceId?: string;
+    /** Only these tabs (add only). */
+    onlyTabKeys?: ReadonlySet<string>;
     /** Tabs to leave out (add: the ones still open). */
     skipTab?: (tab: JournalSnapshotTab) => boolean;
   },
 ): WorkspaceBackupFile | null {
   const { live } = options;
-  const withWorkspaces = options.how === "replace" && options.workspacesEnabled;
+  const withWorkspaces = options.workspacesEnabled;
+  const replace = options.how === "replace";
 
   let tabs = snapshot.tabs.filter((tab) =>
     tab.history.length > 0 &&
@@ -61,6 +65,8 @@ export function snapshotToBackupFile(
       WORKSPACE_BACKUP_LIMITS.maxUrlLength &&
     (options.onlyWorkspaceId === undefined ||
       tab.workspaceId === options.onlyWorkspaceId) &&
+    (options.onlyTabKeys === undefined ||
+      options.onlyTabKeys.has(tab.tabKey)) &&
     !(options.skipTab?.(tab) ?? false)
   );
   tabs = tabs.slice(0, WORKSPACE_BACKUP_LIMITS.maxTotalTabs);
@@ -117,16 +123,25 @@ export function snapshotToBackupFile(
   };
   if (!withWorkspaces) return file;
 
-  // Workspaces: every one the tabs are in, and every one there is now (a
-  // workspace made after that moment stays, empty).
+  // Workspaces. Replace: every one the tabs are in, and every one there is
+  // now (a workspace made after that moment stays, empty). Add: only the ones
+  // the tabs are in; the restore finds them, or makes them again.
   const known = new Map(snapshot.workspaces.map((w) => [w.workspaceId, w]));
   const ids: TWorkspaceID[] = [];
   const add = (id: string | null) => {
     const ws = asWorkspaceId(id);
     if (ws && !ids.includes(ws)) ids.push(ws);
   };
-  for (const id of live.order) add(id);
+  if (replace) { for (const id of live.order) add(id); }
   for (const tab of tabs) add(tab.workspaceId);
+  if (ids.length === 0) {
+    // Tabs in no workspace: add them as tabs, to the current workspace.
+    for (const window of windows) {
+      for (const tab of window.tabs) delete tab.workspaceId;
+    }
+    file.mode = "tabs";
+    return file;
+  }
   const workspaces: WorkspaceBackupWorkspace[] = ids
     .slice(0, WORKSPACE_BACKUP_LIMITS.maxWorkspaces)
     .map((id) => {
@@ -200,4 +215,59 @@ export function parseLiveWorkspaces(json: string): LiveWorkspaces {
     }
   }
   return live;
+}
+
+/**
+ * Pages (a topic, search results) as a file that opens them in a workspace of
+ * their own, next to what is open.
+ */
+export function pagesToBackupFile(
+  name: string,
+  pages: { url: string; title: string }[],
+  workspacesEnabled: boolean,
+  newWorkspaceId: string,
+): WorkspaceBackupFile | null {
+  const kept = pages
+    .filter((p) => p.url.length <= WORKSPACE_BACKUP_LIMITS.maxUrlLength)
+    .slice(0, WORKSPACE_BACKUP_LIMITS.maxTabsPerWindow);
+  if (kept.length === 0) return null;
+  const id = asWorkspaceId(newWorkspaceId);
+  const withWorkspace = workspacesEnabled && id !== null;
+  const tabs: WorkspaceBackupTab[] = kept.map((p) => ({
+    state: {
+      entries: [{
+        url: p.url,
+        title: clip(p.title, WORKSPACE_BACKUP_LIMITS.maxTitleLength),
+      }],
+      index: 1,
+    },
+    title: clip(p.title, WORKSPACE_BACKUP_LIMITS.maxTitleLength),
+    url: p.url,
+    pinned: false,
+    isSelected: false,
+    userContextId: 0,
+    lastShownWorkspaceId: null,
+    ...(withWorkspace ? { workspaceId: id } : {}),
+  }));
+  const file: WorkspaceBackupFile = {
+    version: 2,
+    kind: "manual",
+    mode: withWorkspace ? "workspaces" : "tabs",
+    capturedAt: Date.now(),
+    windows: [{ isFocused: true, tabs }],
+  };
+  if (withWorkspace) {
+    file.workspaceState = {
+      workspaces: [{
+        workspaceId: id,
+        name: clip(name || "Workspace", WORKSPACE_BACKUP_LIMITS.maxNameLength),
+        userContextId: 0,
+        icon: null,
+      }],
+      order: [id],
+      defaultID: id,
+      currentWorkspaceId: id,
+    };
+  }
+  return file;
 }

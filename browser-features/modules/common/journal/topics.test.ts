@@ -69,6 +69,25 @@ function testLabels(): void {
   );
 }
 
+function testSmallCollection(): void {
+  // 16 pages: "国税庁" is in 5 (31%), above the 15% ratio, under the floor.
+  const docs = [
+    ...["医療費", "青色", "寄附", "申告", "納税"].map((w, i) => ({
+      id: `n${i}`,
+      words: ["国税庁", w, "控除"],
+    })),
+    ...Array.from({ length: 11 }, (_, i) => ({
+      id: `x${i}`,
+      words: [`word${i}`, `other${i}`],
+    })),
+  ];
+  const groups = groupByTopic(docs);
+  assert(
+    groups.some((g) => g.label.includes("国税庁")),
+    "a small day still has its topic",
+  );
+}
+
 function testTooFew(): void {
   assertEquals(
     groupByTopic([{ id: "a", words: ["猫"] }]).length,
@@ -151,6 +170,7 @@ function testQuery(): void {
 
 export async function runAllTests(): Promise<void> {
   const tests: TestCase[] = [
+    { name: "a small collection groups", fn: testSmallCollection },
     { name: "two topics come apart", fn: testTwoTopics },
     { name: "groups are named by their words", fn: testLabels },
     { name: "too few pages", fn: testTooFew },

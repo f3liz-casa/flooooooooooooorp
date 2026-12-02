@@ -43,6 +43,7 @@ import {
   type TopicPageRow,
   topicPagesQuery,
 } from "../../common/journal/topics.ts";
+import { assembleLosses, lossQueries } from "../../common/journal/losses.ts";
 import {
   assembleSnapshot,
   idOf,
@@ -59,6 +60,7 @@ import type {
   JournalEntity,
   JournalErasure,
   JournalId,
+  JournalLossView,
   JournalMoment,
   JournalOp,
   JournalPlace,
@@ -640,6 +642,47 @@ class Journal implements BrowserJournalService {
     return assembleSnapshot(at, answers);
   }
 
+  async losses(days = 7): Promise<JournalLossView[]> {
+    const proc = await this.#process();
+    if (!proc) return [];
+    await this.flush();
+    const since = Date.now() - days * 24 * 60 * 60 * 1000;
+    const answers = okOrThrow(
+      await proc.request({
+        op: "query-many",
+        args: { queries: lossQueries(since) },
+      }),
+      "query-many",
+    ) as unknown[][][];
+    const found = assembleLosses(answers, {
+      // 3: "Open previous windows and tabs".
+      sessionRestore: Services.prefs.getIntPref("browser.startup.page", 1) ===
+        3,
+    });
+    const views: JournalLossView[] = [];
+    for (const loss of found) {
+      const before = await this.stateAt(loss.start - 1);
+      const keys = new Set(loss.tabKeys);
+      const tabs = before.tabs.filter((t) =>
+        keys.has(t.tabKey) && t.history.length > 0
+      );
+      if (tabs.length === 0) continue;
+      const wanted = new Set([
+        ...tabs.map((t) => t.workspaceId).filter((w): w is string => !!w),
+        ...loss.removedWorkspaceIds,
+      ]);
+      views.push({
+        kind: loss.kind,
+        start: loss.start,
+        end: loss.end,
+        tabs,
+        workspaces: before.workspaces.filter((w) => wanted.has(w.workspaceId)),
+        removedWorkspaceIds: loss.removedWorkspaceIds,
+      });
+    }
+    return views;
+  }
+
   async moments(limit: number): Promise<JournalMoment[]> {
     const proc = await this.#process();
     if (!proc) return [];
@@ -904,13 +947,13 @@ class Journal implements BrowserJournalService {
       }
     }
     const ends = leftoverStayEnds(rows, lastAlive);
-    for (let i = 0; i < ends.length; i += MAX_OPS_PER_FLUSH) {
+    for (let i = 0; i < ends.length; i += MAX_OPS_PER_FLUSH / 2) {
       this.#push(
-        ends.slice(i, i + MAX_OPS_PER_FLUSH).map(([stay, at]): JournalOp => [
-          "create",
-          stay,
-          "stay/until",
-          at,
+        ends.slice(i, i + MAX_OPS_PER_FLUSH / 2).flatMap((
+          [stay, at],
+        ): JournalOp[] => [
+          ["create", stay, "stay/until", at],
+          ["create", stay, "stay/quit", true],
         ]),
       );
     }

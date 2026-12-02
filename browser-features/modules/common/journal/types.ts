@@ -109,6 +109,8 @@ export type TabJournalEvent =
     index: number;
   }
   | { kind: "tab-move"; at: number; stayKey: string; index: number }
+  /** These tabs were brought back from the journal. */
+  | { kind: "tabs-restored"; at: number; tabKeys: string[] }
   | { kind: "tab-pinned"; at: number; tabKey: string; pinned: boolean }
   | {
     kind: "navigate";
@@ -174,6 +176,8 @@ export interface BrowserJournalService {
   tabsAt(at: number): Promise<JournalTab[]>;
   /** Every tab open at `at`, with its workspace, container and pages. */
   stateAt(at: number): Promise<JournalSnapshot>;
+  /** Tabs lost together in the last `days` days, newest first. */
+  losses(days?: number): Promise<JournalLossView[]>;
   /** The newest checkpoints, newest first. */
   moments(limit: number): Promise<JournalMoment[]>;
   /** Visit times in [from, to): for the time machine's activity strip. */
@@ -227,6 +231,18 @@ export type JournalSnapshot = {
   tabs: JournalSnapshotTab[];
   /** Workspaces the journal knows by name (any time, not only at `at`). */
   workspaces: JournalSnapshotWorkspace[];
+};
+
+/** Tabs lost together (losses.ts), with what they were just before. */
+export type JournalLossView = {
+  kind: "workspace-removed" | "closed-together" | "not-reopened";
+  start: number;
+  end: number;
+  /** The lost tabs as they were at `start - 1`, with their pages. */
+  tabs: JournalSnapshotTab[];
+  /** The workspaces those tabs were in, by the journal's names. */
+  workspaces: JournalSnapshotWorkspace[];
+  removedWorkspaceIds: string[];
 };
 
 /** A checkpoint as the time machine lists it. */

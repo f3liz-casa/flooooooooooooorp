@@ -10,6 +10,7 @@ import { HUB_DEV_PAGES } from "#libs/shared/dev-ports/defines.ts";
 import { launchDevPorts } from "../common/dev-port-offset.ts";
 import type {
   BrowserJournalService,
+  JournalLossView,
   JournalSnapshot,
 } from "../common/journal/types.ts";
 
@@ -21,11 +22,17 @@ const DAY = 24 * 60 * 60 * 1000;
 type Answer = { ok: true; data: unknown } | { ok: false; error: string };
 
 type RestoreFuncs = {
-  restoreAt(
-    at: number,
-    how: "replace" | "add",
-    workspaceId?: string,
+  restore(request: {
+    at: number;
+    how: "replace" | "add";
+    workspaceId?: string;
+    tabKeys?: string[];
+  }): Promise<unknown>;
+  openPages(
+    name: string,
+    pages: { url: string; title: string }[],
   ): Promise<unknown>;
+  showWorkspaceNamed(name: string): boolean;
 };
 
 function journal(): BrowserJournalService {
@@ -58,6 +65,53 @@ function liveWorkspaceNames(): Map<string, { name: string; icon: string }> {
     // An unreadable store: names come from the journal alone.
   }
   return names;
+}
+
+const strings = (v: unknown, max: number): string[] =>
+  Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === "string").slice(0, max)
+    : [];
+
+/** What the page shows of a loss: titles and where they were, no history. */
+function lossView(loss: JournalLossView) {
+  const live = liveWorkspaceNames();
+  const liveNames = new Set([...live.values()].map((w) => w.name));
+  const names = new Map(loss.workspaces.map((w) => [w.workspaceId, w]));
+  const counts = new Map<string, number>();
+  for (const t of loss.tabs) {
+    if (t.workspaceId) {
+      counts.set(t.workspaceId, (counts.get(t.workspaceId) ?? 0) + 1);
+    }
+  }
+  const ids = new Set([...counts.keys(), ...loss.removedWorkspaceIds]);
+  return {
+    id: `${loss.start}-${loss.end}`,
+    kind: loss.kind,
+    start: loss.start,
+    end: loss.end,
+    workspaces: [...ids].map((id) => {
+      const name = names.get(id)?.name || live.get(id)?.name || "";
+      return {
+        workspaceId: id,
+        name,
+        icon: names.get(id)?.icon || live.get(id)?.icon || "",
+        // The restore finds a workspace by its id, then by its name.
+        exists: live.has(id) || (name !== "" && liveNames.has(name)),
+        removed: loss.removedWorkspaceIds.includes(id),
+        tabCount: counts.get(id) ?? 0,
+      };
+    }),
+    tabs: loss.tabs.map((t) => {
+      const shown = t.history[t.history.length - 1];
+      return {
+        tabKey: t.tabKey,
+        workspaceId: t.workspaceId,
+        url: shown.url,
+        title: shown.title,
+        pages: t.history.length,
+      };
+    }),
+  };
 }
 
 /** What the time machine shows of a snapshot: no history lists. */
@@ -123,26 +177,33 @@ export class NRJournalParent extends JSWindowActorParent {
             ok: true,
             data: preview(await j.stateAt(num(a.at, Date.now()))),
           };
-        case "activity": {
+        case "dayStats": {
+          const from = num(a.from, Date.now() - DAY);
           const to = num(a.to, Date.now());
-          const from = num(a.from, to - DAY);
-          const buckets = Math.max(1, Math.min(num(a.buckets, 96), 500));
-          const counts = new Array<number>(buckets).fill(0);
-          const width = (to - from) / buckets;
-          for (const at of await j.visitTimes(from, to)) {
-            const i = Math.min(buckets - 1, Math.floor((at - from) / width));
-            if (i >= 0) counts[i]++;
-          }
-          return { ok: true, data: { from, to, counts } };
-        }
-        case "search":
           return {
             ok: true,
-            data: await j.searchVisits(String(a.text ?? ""), {
-              prefixLast: true,
-              limit: num(a.limit, 30),
-            }),
+            data: { pages: (await j.visitTimes(from, to)).length },
           };
+        }
+        case "losses": {
+          const losses = await j.losses(num(a.days, 7));
+          return { ok: true, data: losses.map(lossView) };
+        }
+        case "search": {
+          const from = num(a.from, 0);
+          const to = num(a.to, Date.now());
+          const hits = await j.searchVisits(String(a.text ?? ""), {
+            prefixLast: true,
+            limit: 400,
+          });
+          return {
+            ok: true,
+            data: hits.filter((h) => h.at >= from && h.at < to).slice(
+              0,
+              num(a.limit, 50),
+            ),
+          };
+        }
         case "topics": {
           const to = num(a.to, Date.now());
           return {
@@ -150,23 +211,41 @@ export class NRJournalParent extends JSWindowActorParent {
             data: await j.topics({
               from: num(a.from, to - 7 * DAY),
               to,
-              maxPages: 600,
+              maxPages: 800,
             }),
           };
         }
-        case "restoreAt": {
-          const how = a.how === "add" ? "add" : "replace";
-          const win = this.browsingContext?.topChromeWindow as
-            | (Window & { browserJournalFuncs?: RestoreFuncs })
-            | null;
-          const funcs = win?.browserJournalFuncs;
+        case "restore": {
+          const funcs = this.#windowFuncs();
           if (!funcs) return { ok: false, error: "journal-window-unavailable" };
-          const result = await funcs.restoreAt(
-            num(a.at, Date.now()),
-            how,
-            typeof a.workspaceId === "string" ? a.workspaceId : undefined,
-          );
+          const tabKeys = strings(a.tabKeys, 5000);
+          const result = await funcs.restore({
+            at: num(a.at, Date.now()),
+            how: a.how === "replace" ? "replace" : "add",
+            workspaceId: typeof a.workspaceId === "string"
+              ? a.workspaceId
+              : undefined,
+            tabKeys: tabKeys.length > 0 ? tabKeys : undefined,
+          });
           return { ok: true, data: JSON.parse(JSON.stringify(result)) };
+        }
+        case "openPages": {
+          const funcs = this.#windowFuncs();
+          if (!funcs) return { ok: false, error: "journal-window-unavailable" };
+          const pages = (Array.isArray(a.pages) ? a.pages : [])
+            .filter((p): p is { url: string; title: string } =>
+              typeof p?.url === "string" && typeof p?.title === "string"
+            )
+            .slice(0, 500);
+          const result = await funcs.openPages(String(a.name ?? ""), pages);
+          return { ok: true, data: JSON.parse(JSON.stringify(result)) };
+        }
+        case "showWorkspace": {
+          const funcs = this.#windowFuncs();
+          return {
+            ok: true,
+            data: funcs?.showWorkspaceNamed(String(a.name ?? "")) ?? false,
+          };
         }
         default:
           return { ok: false, error: "unknown-op" };
@@ -175,6 +254,13 @@ export class NRJournalParent extends JSWindowActorParent {
       console.error(LOG, op, e);
       return { ok: false, error: String(e) };
     }
+  }
+
+  #windowFuncs(): RestoreFuncs | null {
+    const win = this.browsingContext?.topChromeWindow as
+      | (Window & { browserJournalFuncs?: RestoreFuncs })
+      | null;
+    return win?.browserJournalFuncs ?? null;
   }
 
   #trusted(): boolean {

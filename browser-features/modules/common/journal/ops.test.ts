@@ -83,7 +83,10 @@ function testMovedTabIsNotClosed(): void {
   });
   assertEquals(
     json(w.batches),
-    json([[["create", "stay:a1", "stay/until", 5]]]),
+    json([[
+      ["create", "stay:a1", "stay/until", 5],
+      ["create", "stay:a1", "stay/moved", true],
+    ]]),
     "a tab moved to another window: only its stay here ends",
   );
 }
@@ -157,7 +160,10 @@ function testCheckpointCountsStays(): void {
 function testStaysEndAfterTheCheckpoint(): void {
   assertEquals(
     json(closeStaysBatch(["stay:a"], 1000)),
-    json([["create", "stay:a", "stay/until", 1001]]),
+    json([
+      ["create", "stay:a", "stay/until", 1001],
+      ["create", "stay:a", "stay/quit", true],
+    ]),
     "still open at the checkpoint, so the restore finds them",
   );
 }
@@ -249,6 +255,7 @@ export async function runAllTests(): Promise<void> {
       name: "a resumed tab writes only a stay",
       fn: testResumedTabWritesOnlyAStay,
     },
+    { name: "a moved tab is not closed", fn: testMovedTabIsNotClosed },
     {
       name: "internal pages are not written",
       fn: testNavigateSkipsInternalPages,

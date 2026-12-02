@@ -9,7 +9,11 @@ import {
 } from "../../../test/utils/test_harness.ts";
 import type { JournalSnapshot } from "#modules/common/journal/types.ts";
 import { isWorkspaceBackupFile } from "../../workspaces/utils/workspaces-backup-helpers.ts";
-import { parseLiveWorkspaces, snapshotToBackupFile } from "../backup-file.ts";
+import {
+  pagesToBackupFile,
+  parseLiveWorkspaces,
+  snapshotToBackupFile,
+} from "../backup-file.ts";
 
 const json = (v: unknown): string => JSON.stringify(v);
 const WORK = "0b9c4a4e-5f1a-4c55-9d6e-2a7c0f6c1e11";
@@ -96,7 +100,7 @@ function testHistoryAndSelection(): void {
   assertEquals(b.userContextId, 2, "its container");
 }
 
-function testAddIsATabsFile(): void {
+function testAddKeepsEachTabsWorkspace(): void {
   const file = snapshotToBackupFile(snapshot, {
     how: "add",
     live,
@@ -104,13 +108,39 @@ function testAddIsATabsFile(): void {
     skipTab: (t) => t.tabKey === "tab:a",
   });
   assert(isWorkspaceBackupFile(file), "valid");
-  assertEquals(file!.mode, "tabs", "tabs mode: added, nothing replaced");
   assertEquals(file!.windows[0].tabs.length, 1, "tabs still open are skipped");
   assertEquals(
     file!.windows[0].tabs[0].workspaceId,
-    undefined,
-    "no workspace data in a tabs file",
+    WORK,
+    "the tab goes back to its own workspace",
   );
+  assertEquals(
+    json(file!.workspaceState!.order),
+    json([WORK]),
+    "only the workspaces the tabs are in: nothing else is touched",
+  );
+}
+
+function testAddWithoutWorkspacesIsATabsFile(): void {
+  const file = snapshotToBackupFile(snapshot, {
+    how: "add",
+    live,
+    workspacesEnabled: false,
+  });
+  assert(isWorkspaceBackupFile(file), "valid");
+  assertEquals(file!.mode, "tabs", "workspaces are off");
+}
+
+function testPagesAsANewWorkspace(): void {
+  const file = pagesToBackupFile(
+    "京都・紅葉",
+    [{ url: "https://a/", title: "A" }, { url: "https://b/", title: "B" }],
+    true,
+    NEW,
+  );
+  assert(isWorkspaceBackupFile(file), "valid");
+  assertEquals(file!.workspaceState!.workspaces[0].name, "京都・紅葉", "named");
+  assertEquals(file!.windows[0].tabs.length, 2, "both pages");
 }
 
 function testOnlyOneWorkspace(): void {
@@ -140,7 +170,15 @@ export async function runAllTests(): Promise<void> {
       fn: testReplaceIsAValidWorkspacesFile,
     },
     { name: "history and the selected tab", fn: testHistoryAndSelection },
-    { name: "add is a tabs file", fn: testAddIsATabsFile },
+    {
+      name: "add keeps each tab's workspace",
+      fn: testAddKeepsEachTabsWorkspace,
+    },
+    {
+      name: "add without workspaces is a tabs file",
+      fn: testAddWithoutWorkspacesIsATabsFile,
+    },
+    { name: "pages as a new workspace", fn: testPagesAsANewWorkspace },
     { name: "only one workspace", fn: testOnlyOneWorkspace },
     { name: "nothing to restore", fn: testNothingToRestore },
   ];

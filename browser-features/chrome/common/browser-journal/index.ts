@@ -14,12 +14,16 @@ import { watchdogVerdict } from "#modules/common/journal/ops.ts";
 import type { BrowserJournalService } from "#modules/common/journal/types.ts";
 import i18next from "i18next";
 import { onCleanup } from "solid-js";
-import { parseLiveWorkspaces, snapshotToBackupFile } from "./backup-file.ts";
+import {
+  pagesToBackupFile,
+  parseLiveWorkspaces,
+  snapshotToBackupFile,
+} from "./backup-file.ts";
 import { JournalRecorder, TAB_KEY_VALUE } from "./recorder.ts";
 import type {
   BrowserJournalFuncs,
   JournalRestoreResult,
-  RestoreHow,
+  RestoreRequest,
   SessionStoreLike,
 } from "./types.ts";
 
@@ -66,6 +70,9 @@ async function startupCheck(
     const last = await journal.lastCheckpoint();
     await journal.init();
     if (!last) return;
+    // Only a browser that reopens the last session can fail to: one that
+    // starts fresh lets the old tabs go on purpose.
+    if (Services.prefs.getIntPref("browser.startup.page", 1) !== 3) return;
     await sessionStore.promiseAllWindowsRestored;
     const verdict = watchdogVerdict(last.tabCount, countBrowserTabs());
     if (verdict.kind !== "offer-restore") return;
@@ -86,9 +93,12 @@ async function startupCheck(
       [{
         label: t("restoreButton", "Restore"),
         callback: () => {
-          // The whole browser as it was at the checkpoint; the backup
-          // restore keeps a copy of what is open now, so it can be undone.
-          void restoreAt(journal, sessionStore, last.at, "replace");
+          // The tabs that did not come back, into their own workspaces,
+          // next to the ones that did. Nothing is closed.
+          void restoreFromJournal(journal, sessionStore, {
+            at: last.at,
+            how: "add",
+          });
         },
       }],
     );
@@ -120,41 +130,54 @@ function openTabs(sessionStore: SessionStoreLike): {
   return { keys, urls };
 }
 
+type RestoreFileFunc = (
+  file: unknown,
+  options?: { additive?: boolean },
+) => Promise<unknown>;
+
+function restoreFileFunc(): RestoreFileFunc | null {
+  const funcs = (window as Window & {
+    workspacesBackupFuncs?: { restoreFile?: RestoreFileFunc };
+  }).workspacesBackupFuncs;
+  return typeof funcs?.restoreFile === "function"
+    ? funcs.restoreFile.bind(funcs)
+    : null;
+}
+
+const workspacesEnabled = (): boolean =>
+  Services.prefs.getBoolPref("floorp.workspaces.enabled", true);
+
 /**
- * Brings a moment of the journal back through the workspace backup's restore
+ * Brings tabs of the journal back through the workspace backup's restore
  * (#3159): the journal says what was open, the backup restore opens it.
+ * `add` puts them next to what is open, each into its own workspace; tabs
+ * whose page is open already are left out. `replace` makes the browser what
+ * it was at `at` (the backup restore keeps a copy of what is open first).
  */
-async function restoreAt(
+async function restoreFromJournal(
   journal: BrowserJournalService,
   sessionStore: SessionStoreLike,
-  at: number,
-  how: RestoreHow,
-  workspaceId?: string,
+  request: RestoreRequest,
 ): Promise<JournalRestoreResult> {
-  const funcs = (window as Window & {
-    workspacesBackupFuncs?: { restoreFile?(file: unknown): Promise<unknown> };
-  }).workspacesBackupFuncs;
-  if (typeof funcs?.restoreFile !== "function") {
-    return { success: false, error: "backup-unavailable" };
-  }
+  const restoreFile = restoreFileFunc();
+  if (!restoreFile) return { success: false, error: "backup-unavailable" };
   let snapshot;
   try {
-    snapshot = await journal.stateAt(at);
+    snapshot = await journal.stateAt(request.at);
   } catch (e) {
     console.error(LOG, "reading the moment to restore", e);
     return { success: false, error: "journal-unavailable" };
   }
-  const open = how === "add" ? openTabs(sessionStore) : null;
+  const add = request.how === "add";
+  const open = add ? openTabs(sessionStore) : null;
   const file = snapshotToBackupFile(snapshot, {
-    how,
+    how: request.how,
     live: parseLiveWorkspaces(
       Services.prefs.getStringPref(WORKSPACE_STORE_PREF, "{}"),
     ),
-    workspacesEnabled: Services.prefs.getBoolPref(
-      "floorp.workspaces.enabled",
-      true,
-    ),
-    onlyWorkspaceId: workspaceId,
+    workspacesEnabled: workspacesEnabled(),
+    onlyWorkspaceId: request.workspaceId,
+    onlyTabKeys: request.tabKeys ? new Set(request.tabKeys) : undefined,
     skipTab: open
       ? (tab) =>
         open.keys.has(tab.tabKey) ||
@@ -163,12 +186,65 @@ async function restoreAt(
   });
   if (!file) return { success: false, error: "nothing-to-restore" };
   const tabCount = file.windows.reduce((n, w) => n + w.tabs.length, 0);
+  let result: JournalRestoreResult;
   try {
-    const result = await funcs.restoreFile(file) as JournalRestoreResult;
-    return { ...result, tabCount };
+    result = await restoreFile(file, { additive: add }) as JournalRestoreResult;
   } catch (e) {
     console.error(LOG, "restore", e);
     return { success: false, error: String(e), tabCount };
+  }
+  if (result.success && request.tabKeys) {
+    // Brought back: no longer listed among the lost tabs.
+    journal.record({
+      kind: "tabs-restored",
+      at: Date.now(),
+      tabKeys: request.tabKeys,
+    });
+  }
+  return { ...result, tabCount };
+}
+
+/** Opens pages (a topic, search results) in a new workspace of their own. */
+async function openPages(
+  name: string,
+  pages: { url: string; title: string }[],
+): Promise<JournalRestoreResult> {
+  const restoreFile = restoreFileFunc();
+  if (!restoreFile) return { success: false, error: "backup-unavailable" };
+  const file = pagesToBackupFile(
+    name,
+    pages,
+    workspacesEnabled(),
+    Services.uuid.generateUUID().toString().slice(1, -1),
+  );
+  if (!file) return { success: false, error: "nothing-to-restore" };
+  try {
+    const result = await restoreFile(file, {
+      additive: true,
+    }) as JournalRestoreResult;
+    return { ...result, tabCount: pages.length };
+  } catch (e) {
+    console.error(LOG, "open pages", e);
+    return { success: false, error: String(e) };
+  }
+}
+
+/** Shows a workspace (after a restore, from the page's "open" link). */
+function showWorkspaceNamed(name: string): boolean {
+  try {
+    const store = JSON.parse(
+      Services.prefs.getStringPref(WORKSPACE_STORE_PREF, "{}"),
+    ) as { data?: [string, { name?: string }][] };
+    const hit = store.data?.find(([, ws]) => ws?.name === name);
+    const funcs = (window as Window & {
+      workspacesFuncs?: { changeWorkspace(id: string): void };
+    }).workspacesFuncs;
+    if (!hit || !funcs) return false;
+    funcs.changeWorkspace(hit[0]);
+    return true;
+  } catch (e) {
+    console.error(LOG, "show workspace", e);
+    return false;
   }
 }
 
@@ -205,8 +281,9 @@ export default class BrowserJournal extends NoraComponentBase {
 
     // For the settings page's time machine (NRJournal actor).
     const funcs: BrowserJournalFuncs = {
-      restoreAt: (at, how, workspaceId) =>
-        restoreAt(journal, sessionStore, at, how, workspaceId),
+      restore: (request) => restoreFromJournal(journal, sessionStore, request),
+      openPages,
+      showWorkspaceNamed,
     };
     (window as Window & { browserJournalFuncs?: BrowserJournalFuncs })
       .browserJournalFuncs = funcs;

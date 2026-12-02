@@ -14,6 +14,8 @@ export type JournalTabState = {
 export interface SessionStoreLike {
   getCustomTabValue(tab: XULElement, key: string): string;
   setCustomTabValue(tab: XULElement, key: string, value: string): void;
+  /** The tab's state as JSON: its back/forward entries, even while lazy. */
+  getTabState(tab: XULElement): string;
   readonly promiseAllWindowsRestored: Promise<void>;
 }
 
@@ -73,15 +75,28 @@ export type JournalRestoreResult = {
   success: boolean;
   error?: string;
   skippedCount?: number;
+  restoredCount?: number;
   /** Tabs in the file handed to the backup restore. */
   tabCount?: number;
 };
 
+/** What to bring back from the journal. */
+export type RestoreRequest = {
+  /** The moment: its tabs are read as they were then. */
+  at: number;
+  how: RestoreHow;
+  /** Only the tabs of this workspace. */
+  workspaceId?: string;
+  /** Only these tabs (a loss); they are then marked as brought back. */
+  tabKeys?: string[];
+};
+
 /** On the browser window, for the settings page (NRJournal actor). */
 export interface BrowserJournalFuncs {
-  restoreAt(
-    at: number,
-    how: RestoreHow,
-    workspaceId?: string,
+  restore(request: RestoreRequest): Promise<JournalRestoreResult>;
+  openPages(
+    name: string,
+    pages: { url: string; title: string }[],
   ): Promise<JournalRestoreResult>;
+  showWorkspaceNamed(name: string): boolean;
 }
