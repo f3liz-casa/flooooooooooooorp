@@ -9,6 +9,7 @@
  * DRAFT: see docs in the design doc "hosigraph for Floorp: 技術設計（草案）".
  */
 
+import { siteKindKeyword, siteKindOf } from "./site-kinds.ts";
 import type {
   CheckpointReason,
   JournalErasure,
@@ -72,6 +73,8 @@ export const JOURNAL_SCHEMA: Record<string, AttrSchema> = {
   "visit/container": { type: "ref" },
   "visit/at": { type: "long" },
   "visit/until": { type: "long" },
+  /** The rough kind of the site, by host (site-kinds.ts): `:site.kind/hibi`, … */
+  "visit/kind": { type: "keyword" },
   /** The words of the title (Sudachi, see words.ts) and the site's name. */
   "visit/word": { type: "string", card: "many" },
 
@@ -171,6 +174,14 @@ function setAttrs(id: JournalId, attrs: [string, JournalOp[3]][]): JournalOp[] {
   return attrs.map(([a, v]): JournalOp => ["create", id, a, v]);
 }
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+}
+
 /** Only pages a person would want back: no about:, chrome:, moz-extension:, data:, blob:. */
 export function shouldRecordUrl(url: string): boolean {
   return /^(https?|file):/i.test(url);
@@ -250,6 +261,10 @@ export function eventToWrite(event: TabJournalEvent): EventWrite {
         ["visit/url", event.url],
         ["visit/title", event.title],
         ["visit/at", event.at],
+        [
+          "visit/kind",
+          siteKindKeyword(siteKindOf(hostOf(event.url), event.baseDomain)),
+        ],
       ];
       if (event.baseDomain) {
         const site = journalKey.site(event.baseDomain);

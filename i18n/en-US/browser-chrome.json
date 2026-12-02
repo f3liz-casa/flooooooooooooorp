@@ -663,6 +663,21 @@
   "commandPaletteReadings": {},
   "browserJournal": {
     "restoreOffer": "Only {{restored}} of {{expected}} tabs came back. Restore the rest?",
-    "restoreButton": "Restore"
+    "restoreButton": "Restore",
+    "siteKind": {
+      "hibi": "Daily life",
+      "hito-no-kiroku": "Blogs & diaries",
+      "idobata": "Social & forums",
+      "kawaraban": "News",
+      "matsurigoto": "Government & public",
+      "manabiya": "Reference & learning",
+      "kobo": "Tech & development",
+      "choba": "Work tools",
+      "ichiba": "Shopping",
+      "ryogaeya": "Money",
+      "tabiji": "Travel & outings",
+      "asobiba": "Video & entertainment",
+      "nora": "Other"
+    }
   }
 }

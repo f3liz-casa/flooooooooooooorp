@@ -663,6 +663,21 @@
   "commandPaletteReadings": {},
   "browserJournal": {
     "restoreOffer": "{{expected}} 個のうち {{restored}} 個しか戻りませんでした。残りも戻しますか？",
-    "restoreButton": "戻す"
+    "restoreButton": "戻す",
+    "siteKind": {
+      "hibi": "暮らし",
+      "hito-no-kiroku": "ブログ・日記",
+      "idobata": "SNS・掲示板",
+      "kawaraban": "ニュース",
+      "matsurigoto": "行政・公共",
+      "manabiya": "調べもの・学び",
+      "kobo": "技術・開発",
+      "choba": "仕事の道具",
+      "ichiba": "買い物",
+      "ryogaeya": "お金",
+      "tabiji": "旅行・お出かけ",
+      "asobiba": "動画・エンタメ",
+      "nora": "そのほか"
+    }
   }
 }
