@@ -9,8 +9,8 @@
  */
 
 import type {
-  NamespaceBuilder,
   Context as RouterContext,
+  NamespaceBuilder,
   StreamResult,
 } from "../router.sys.mts";
 import type {

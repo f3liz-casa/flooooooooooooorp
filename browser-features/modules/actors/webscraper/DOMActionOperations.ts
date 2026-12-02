@@ -146,23 +146,25 @@ export class DOMActionOperations {
           return current.length === 1 && current[0] === el &&
             (force || (this.checkActionability(el) &&
               this.sameRect(rect, el.getBoundingClientRect()) &&
-              this.receivesPointerEvents(el, rect))) && now() < deadline;
+              this.receivesPointerEvents(el, rect))) &&
+            now() < deadline;
         };
         if (!recheck()) {
           anchor = null;
           await this.delay(Math.min(25, Math.max(0, deadline - now())));
           continue;
         }
-        const sent = this.deps.highlightManager.withControlOverlaySuspended(() =>
-          this.performMouseClick(
-            mouseWindow,
-            rect.x + rect.width / 2,
-            rect.y + rect.height / 2,
-            button,
-            clickCount,
-            recheck,
-            result,
-          )
+        const sent = this.deps.highlightManager.withControlOverlaySuspended(
+          () =>
+            this.performMouseClick(
+              mouseWindow,
+              rect.x + rect.width / 2,
+              rect.y + rect.height / 2,
+              button,
+              clickCount,
+              recheck,
+              result,
+            ),
         );
         if (sent.ok) {
           void (async () => {
@@ -494,8 +496,8 @@ export class DOMActionOperations {
       const rawWin = unwrapWindow(win);
       const activeRaw = active
         ? unwrapElement(
-            active as HTMLElement & Partial<{ wrappedJSObject: HTMLElement }>,
-          )
+          active as HTMLElement & Partial<{ wrappedJSObject: HTMLElement }>,
+        )
         : null;
       if (!rawWin) return false;
 
@@ -508,16 +510,26 @@ export class DOMActionOperations {
           if (upper >= "A" && upper <= "Z") return `Key${upper}`;
           if (k >= "0" && k <= "9") return `Digit${k}`;
           const special: Record<string, string> = {
-            " ": "Space", ",": "Comma", ".": "Period", "/": "Slash",
-            ";": "Semicolon", "'": "Quote", "[": "BracketLeft",
-            "]": "BracketRight", "\\": "Backslash", "-": "Minus",
-            "=": "Equal", "`": "Backquote",
+            " ": "Space",
+            ",": "Comma",
+            ".": "Period",
+            "/": "Slash",
+            ";": "Semicolon",
+            "'": "Quote",
+            "[": "BracketLeft",
+            "]": "BracketRight",
+            "\\": "Backslash",
+            "-": "Minus",
+            "=": "Equal",
+            "`": "Backquote",
           };
           return special[k] ?? k;
         }
         const multi: Record<string, string> = {
-          Control: "ControlLeft", Shift: "ShiftLeft",
-          Alt: "AltLeft", Meta: "MetaLeft",
+          Control: "ControlLeft",
+          Shift: "ShiftLeft",
+          Alt: "AltLeft",
+          Meta: "MetaLeft",
         };
         return multi[k] ?? k;
       };
@@ -547,15 +559,40 @@ export class DOMActionOperations {
       };
 
       for (const mod of modifiers) {
-        dispatch("keydown", { key: mod, code: keyToCode(mod), bubbles: true, ...modifierFlags });
+        dispatch("keydown", {
+          key: mod,
+          code: keyToCode(mod),
+          bubbles: true,
+          ...modifierFlags,
+        });
       }
 
-      dispatch("keydown", { key, code: keyToCode(key), bubbles: true, ...modifierFlags });
-      dispatch("keypress", { key, code: keyToCode(key), bubbles: true, ...modifierFlags });
-      dispatch("keyup", { key, code: keyToCode(key), bubbles: true, ...modifierFlags });
+      dispatch("keydown", {
+        key,
+        code: keyToCode(key),
+        bubbles: true,
+        ...modifierFlags,
+      });
+      dispatch("keypress", {
+        key,
+        code: keyToCode(key),
+        bubbles: true,
+        ...modifierFlags,
+      });
+      dispatch("keyup", {
+        key,
+        code: keyToCode(key),
+        bubbles: true,
+        ...modifierFlags,
+      });
 
       for (const mod of [...modifiers].reverse()) {
-        dispatch("keyup", { key: mod, code: keyToCode(mod), bubbles: true, ...modifierFlags });
+        dispatch("keyup", {
+          key: mod,
+          code: keyToCode(mod),
+          bubbles: true,
+          ...modifierFlags,
+        });
       }
 
       await Promise.resolve();

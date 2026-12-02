@@ -74,7 +74,7 @@ export class FormOperations {
               fieldCount,
               0,
               fieldCount,
-            ),
+            )
           )
           .catch(() => {});
       }
@@ -176,10 +176,9 @@ export class FormOperations {
           continue;
         }
 
-        const currentValue =
-          win && element instanceof win.HTMLSelectElement
-            ? element.value
-            : (element.value ?? "");
+        const currentValue = win && element instanceof win.HTMLSelectElement
+          ? element.value
+          : (element.value ?? "");
 
         if (currentValue === expectedValue) {
           continue;
@@ -191,8 +190,9 @@ export class FormOperations {
             const selectOptions = Array.from(
               selectEl.options,
             ) as HTMLOptionElement[];
-            const targetOpt =
-              selectOptions.find((opt) => opt.value === expectedValue) ?? null;
+            const targetOpt = selectOptions.find((opt) =>
+              opt.value === expectedValue
+            ) ?? null;
             if (targetOpt) {
               selectEl.value = targetOpt.value;
             } else {
@@ -232,15 +232,14 @@ export class FormOperations {
   async submit(selector: string): Promise<boolean> {
     try {
       const root = this.deepQuery(selector) as Element | null;
-      const form =
-        (root as HTMLFormElement | null)?.tagName === "FORM"
-          ? (root as HTMLFormElement)
-          : (root?.closest?.("form") as HTMLFormElement | null);
+      const form = (root as HTMLFormElement | null)?.tagName === "FORM"
+        ? (root as HTMLFormElement)
+        : (root?.closest?.("form") as HTMLFormElement | null);
 
       if (!form) return false;
 
-      const formName =
-        form.getAttribute("name") || form.getAttribute("id") || "form";
+      const formName = form.getAttribute("name") || form.getAttribute("id") ||
+        "form";
       const highlightManager = this.domOps.getHighlightManager();
       const translationHelper = this.domOps.getTranslationHelper();
       const elementInfo = await translationHelper.translate("submitForm", {

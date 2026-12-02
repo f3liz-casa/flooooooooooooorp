@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 // @colocated-env browser
 
-import { findScrollableElement, VALID_SCROLL_DIRECTIONS } from "./NRMouseGestureScrollUtils.ts";
+import {
+  findScrollableElement,
+  VALID_SCROLL_DIRECTIONS,
+} from "./NRMouseGestureScrollUtils.ts";
 import {
   assert,
   assertEquals,
@@ -46,7 +49,11 @@ function testReturnsDocumentElementWhenNoScrollableContainer(): void {
 
     const result = findScrollableElement(window, false);
     const expected = doc.scrollingElement || doc.documentElement;
-    assertEquals(result, expected, "should return document element when no scrollable container exists");
+    assertEquals(
+      result,
+      expected,
+      "should return document element when no scrollable container exists",
+    );
   });
 }
 
@@ -72,7 +79,11 @@ function testFindsHorizontallyScrollableContainer(): void {
     inner.focus();
 
     const result = findScrollableElement(window, true);
-    assertEquals(result, inner, "should find horizontally scrollable container");
+    assertEquals(
+      result,
+      inner,
+      "should find horizontally scrollable container",
+    );
   });
 }
 
@@ -169,7 +180,11 @@ function testPrefersCloserScrollableAncestor(): void {
 }
 
 function testValidScrollDirections(): void {
-  assertEquals(VALID_SCROLL_DIRECTIONS.length, 8, "should have exactly 8 directions");
+  assertEquals(
+    VALID_SCROLL_DIRECTIONS.length,
+    8,
+    "should have exactly 8 directions",
+  );
   const expected: readonly string[] = [
     "lineUp",
     "lineDown",
@@ -190,12 +205,31 @@ function testValidScrollDirections(): void {
 
 export async function runAllTests(): Promise<void> {
   const tests: TestCase[] = [
-    { name: "findScrollableElement returns document element when no scrollable container exists", fn: testReturnsDocumentElementWhenNoScrollableContainer },
-    { name: "findScrollableElement finds horizontally scrollable container", fn: testFindsHorizontallyScrollableContainer },
-    { name: "findScrollableElement finds vertically scrollable container", fn: testFindsVerticallyScrollableContainer },
-    { name: "findScrollableElement ignores non-scrollable overflow visible", fn: testIgnoresNonScrollableOverflowVisible },
-    { name: "findScrollableElement prefers closer scrollable ancestor", fn: testPrefersCloserScrollableAncestor },
-    { name: "VALID_SCROLL_DIRECTIONS contains all expected directions", fn: testValidScrollDirections },
+    {
+      name:
+        "findScrollableElement returns document element when no scrollable container exists",
+      fn: testReturnsDocumentElementWhenNoScrollableContainer,
+    },
+    {
+      name: "findScrollableElement finds horizontally scrollable container",
+      fn: testFindsHorizontallyScrollableContainer,
+    },
+    {
+      name: "findScrollableElement finds vertically scrollable container",
+      fn: testFindsVerticallyScrollableContainer,
+    },
+    {
+      name: "findScrollableElement ignores non-scrollable overflow visible",
+      fn: testIgnoresNonScrollableOverflowVisible,
+    },
+    {
+      name: "findScrollableElement prefers closer scrollable ancestor",
+      fn: testPrefersCloserScrollableAncestor,
+    },
+    {
+      name: "VALID_SCROLL_DIRECTIONS contains all expected directions",
+      fn: testValidScrollDirections,
+    },
   ];
   await runTests("NRMouseGestureScrollUtils.test.ts", tests);
 }

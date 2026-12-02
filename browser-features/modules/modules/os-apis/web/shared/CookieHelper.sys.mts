@@ -34,8 +34,8 @@ export class CookieHelper {
       if (!uri) return [];
 
       const host = uri.host;
-      const principal =
-        browser.browsingContext?.currentWindowGlobal?.documentPrincipal;
+      const principal = browser.browsingContext?.currentWindowGlobal
+        ?.documentPrincipal;
       const originAttributes = principal?.originAttributes ?? {};
 
       const cookies: CookieData[] = [];
@@ -89,8 +89,8 @@ export class CookieHelper {
         Strict: 2,
       };
 
-      const principal =
-        browser.browsingContext?.currentWindowGlobal?.documentPrincipal;
+      const principal = browser.browsingContext?.currentWindowGlobal
+        ?.documentPrincipal;
       const originAttributes = principal?.originAttributes ?? {};
 
       const isSecure = cookie.secure ?? uri.schemeIs("https");
@@ -102,8 +102,8 @@ export class CookieHelper {
       const schemeMap = isSecure
         ? Ci.nsICookie.SCHEME_HTTPS
         : uri.schemeIs("http")
-          ? Ci.nsICookie.SCHEME_HTTP
-          : 0; // SCHEME_UNKNOWN
+        ? Ci.nsICookie.SCHEME_HTTP
+        : 0; // SCHEME_UNKNOWN
 
       const attrsList = [originAttributes];
       if (Object.keys(originAttributes).length > 0) {

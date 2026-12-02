@@ -2,21 +2,21 @@
 // @colocated-env browser
 
 import {
-  createTempFile,
-  createUniqueTempFile,
-  safeRemoveFile,
-  safeRemoveFiles,
-  fileExists,
-  getFileSize,
-  ensureFileRemoved,
-  writeArrayBufferToFile,
-  readFileToArrayBuffer,
-  writeArrayBufferToFileAsync,
-  readFileToArrayBufferAsync,
   createInputStream,
   createInputStreamFromString,
+  createTempFile,
+  createUniqueTempFile,
+  ensureFileRemoved,
+  fileExists,
+  getFileSize,
+  readFileToArrayBuffer,
+  readFileToArrayBufferAsync,
   readInputStream,
   readInputStreamToBuffer,
+  safeRemoveFile,
+  safeRemoveFiles,
+  writeArrayBufferToFile,
+  writeArrayBufferToFileAsync,
 } from "../FileUtils.sys.mts";
 import {
   assert,
@@ -203,7 +203,8 @@ const tests: TestCase[] = [
 
   // --- createInputStream & readInputStream ---
   {
-    name: "createInputStream + readInputStream round-trips string via readInputStreamToBuffer",
+    name:
+      "createInputStream + readInputStream round-trips string via readInputStreamToBuffer",
     fn() {
       const text = "Hello, Floorp!";
       const bytes = new TextEncoder().encode(text);

@@ -16,7 +16,10 @@ export const VALID_SCROLL_DIRECTIONS = [
 
 export type ScrollDirection = (typeof VALID_SCROLL_DIRECTIONS)[number];
 
-export function findScrollableElement(win: Window, horizontal: boolean): Element | null {
+export function findScrollableElement(
+  win: Window,
+  horizontal: boolean,
+): Element | null {
   const doc = win.document;
   let el = doc.activeElement || doc.body;
   if (!el) return doc.scrollingElement || doc.documentElement;

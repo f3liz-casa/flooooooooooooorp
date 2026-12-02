@@ -240,7 +240,9 @@ class ExternalBrowserManager {
           // Return the first found application path
           const appPath = paths[0];
           // Construct the executable path
-          const execPath = `${appPath}/Contents/MacOS/${appPath.split("/").pop()?.replace(".app", "")}`;
+          const execPath = `${appPath}/Contents/MacOS/${
+            appPath.split("/").pop()?.replace(".app", "")
+          }`;
           if (await this.fileExists(execPath)) {
             return execPath;
           }
@@ -267,7 +269,7 @@ class ExternalBrowserManager {
     switch (this.platform) {
       case "win":
         paths = (config.windowsPaths || []).map((p) =>
-          this.expandWindowsPath(p),
+          this.expandWindowsPath(p)
         );
         break;
       case "macosx":
@@ -436,8 +438,9 @@ class ExternalBrowserManager {
 
       return { success: true };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error
+        ? error.message
+        : String(error);
       console.error(`[ExternalBrowser] Failed to open URL:`, error);
       return {
         success: false,
@@ -477,8 +480,9 @@ class ExternalBrowserManager {
 
       return { success: true };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error
+        ? error.message
+        : String(error);
       console.error(`[ExternalBrowser] Failed to open with macOS open:`, error);
       return {
         success: false,
@@ -501,8 +505,9 @@ class ExternalBrowserManager {
 
       return { success: true };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error
+        ? error.message
+        : String(error);
       console.error(
         `[ExternalBrowser] Failed to open with system default:`,
         error,

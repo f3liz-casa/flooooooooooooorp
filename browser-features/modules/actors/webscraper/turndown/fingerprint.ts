@@ -66,7 +66,10 @@ const HIGHLIGHT_OVERLAY_CLASS_PREFIX = "nr-webscraper-";
  */
 function isHighlightOverlay(element: Element): boolean {
   const className = element.className;
-  if (typeof className === "string" && className.startsWith(HIGHLIGHT_OVERLAY_CLASS_PREFIX)) {
+  if (
+    typeof className === "string" &&
+    className.startsWith(HIGHLIGHT_OVERLAY_CLASS_PREFIX)
+  ) {
     return true;
   }
   // Also check the element's id for the style element
@@ -81,7 +84,8 @@ function isHighlightOverlay(element: Element): boolean {
  * Excludes both structural tags (script/style/noscript) and highlight overlays.
  */
 function isExcludedElement(element: Element): boolean {
-  return STRUCTURAL_EXCLUDED_TAGS.has(element.nodeName) || isHighlightOverlay(element);
+  return STRUCTURAL_EXCLUDED_TAGS.has(element.nodeName) ||
+    isHighlightOverlay(element);
 }
 
 /**
@@ -166,7 +170,10 @@ function isExcludedAttribute(attrName: string, excluded: string[]): boolean {
   }
   // Check prefix matches (e.g., "data-*")
   for (const excludedAttr of excluded) {
-    if (excludedAttr.endsWith("*") && attrName.startsWith(excludedAttr.slice(0, -1))) {
+    if (
+      excludedAttr.endsWith("*") &&
+      attrName.startsWith(excludedAttr.slice(0, -1))
+    ) {
       return true;
     }
   }
@@ -271,8 +278,8 @@ export function generateFingerprint(
   const textContent = textCache
     ? textCache.getTextContent(element, opts.textContentLength)
     : getFilteredTextContent(element)
-        .replace(/\s+/g, "")
-        .slice(0, opts.textContentLength);
+      .replace(/\s+/g, "")
+      .slice(0, opts.textContentLength);
   if (textContent) {
     components.push(textContent);
   }
@@ -292,7 +299,10 @@ export function generateFingerprint(
       break;
     }
 
-    if (opts.includeSiblingIndex && current.parentElement && current.parentElement.children) {
+    if (
+      opts.includeSiblingIndex && current.parentElement &&
+      current.parentElement.children
+    ) {
       // Exclude script/style/noscript and highlight overlays from sibling
       // counting so fingerprints are consistent between the original DOM
       // and the clone used for Markdown conversion.
@@ -333,7 +343,8 @@ export function generateFingerprint(
 
   return {
     short: toBase36(primaryHash).slice(0, 8).padStart(8, "0"),
-    full: (toBase36(primaryHash) + toBase36(secondaryHash)).slice(0, 16).padStart(16, "0"),
+    full: (toBase36(primaryHash) + toBase36(secondaryHash)).slice(0, 16)
+      .padStart(16, "0"),
     path: path.join("/"),
   };
 }
@@ -343,7 +354,9 @@ export function generateFingerprint(
  * @param fingerprint The fingerprint to format
  * @returns HTML comment string like "<!--fp:abc12345-->"
  */
-export function formatFingerprintComment(fingerprint: ElementFingerprint): string {
+export function formatFingerprintComment(
+  fingerprint: ElementFingerprint,
+): string {
   return `<!--fp:${fingerprint.short}-->`;
 }
 
@@ -391,7 +404,9 @@ export interface ParsedFingerprint {
  * @param markdown Markdown content with embedded fingerprints
  * @returns Array of parsed fingerprints with their positions
  */
-export function parseFingerprintsFromMarkdown(markdown: string): ParsedFingerprint[] {
+export function parseFingerprintsFromMarkdown(
+  markdown: string,
+): ParsedFingerprint[] {
   const regex = /<!--fp:([a-z0-9]{8})-->/g;
   const results: ParsedFingerprint[] = [];
   let match: RegExpExecArray | null;
@@ -627,7 +642,11 @@ export function resolveElementLocator(
   }
 
   if (locator.fingerprint && document.body) {
-    return findElementByFingerprint(document.body, locator.fingerprint, options);
+    return findElementByFingerprint(
+      document.body,
+      locator.fingerprint,
+      options,
+    );
   }
 
   return null;

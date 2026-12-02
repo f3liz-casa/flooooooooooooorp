@@ -10,8 +10,8 @@
  */
 
 import type {
-  NamespaceBuilder,
   Context as RouterContext,
+  NamespaceBuilder,
 } from "../router.sys.mts";
 import type { ErrorResponse } from "../_os-plugin/api-spec/types.ts";
 import type { TabManagerAPI } from "./types.ts";
@@ -100,18 +100,24 @@ export function registerTabRoutes(api: NamespaceBuilder): void {
     });
 
     // Destroy instance (async cleanup, does not close the tab)
-    t.delete<unknown, ActionResponse>("/instances/:id", safeRoute(async (ctx: RouterContext) => {
-      const { TabManagerServices } = TabManagerModule();
-      await TabManagerServices.destroyInstance(ctx.params.id);
-      return { status: 200, body: { ok: true } };
-    }));
+    t.delete<unknown, ActionResponse>(
+      "/instances/:id",
+      safeRoute(async (ctx: RouterContext) => {
+        const { TabManagerServices } = TabManagerModule();
+        await TabManagerServices.destroyInstance(ctx.params.id);
+        return { status: 200, body: { ok: true } };
+      }),
+    );
 
     // Close tab (destroys instance AND closes the actual browser tab)
-    t.post<unknown, ActionResponse>("/instances/:id/close", safeRoute(async (ctx: RouterContext) => {
-      const { TabManagerServices } = TabManagerModule();
-      await TabManagerServices.closeTab(ctx.params.id);
-      return { status: 200, body: { ok: true } };
-    }));
+    t.post<unknown, ActionResponse>(
+      "/instances/:id/close",
+      safeRoute(async (ctx: RouterContext) => {
+        const { TabManagerServices } = TabManagerModule();
+        await TabManagerServices.closeTab(ctx.params.id);
+        return { status: 200, body: { ok: true } };
+      }),
+    );
 
     // -- Common automation routes --
     registerCommonAutomationRoutes(

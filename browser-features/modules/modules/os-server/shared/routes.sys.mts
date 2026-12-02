@@ -13,8 +13,8 @@
  */
 
 import type {
-  NamespaceBuilder,
   Context as RouterContext,
+  NamespaceBuilder,
 } from "../router.sys.mts";
 import type {
   ErrorResponse,
@@ -64,7 +64,9 @@ function clampTimeout(value: number | undefined, fallback: number): number {
  * Wraps a route handler with try/catch to prevent service exceptions
  * from propagating as unhandled rejections.
  */
-export function safeRoute<F extends (...args: never[]) => unknown | Promise<unknown>>(handler: F): F {
+export function safeRoute<
+  F extends (...args: never[]) => unknown | Promise<unknown>,
+>(handler: F): F {
   return (async (...args: unknown[]) => {
     try {
       return await handler(...(args as Parameters<F>));
@@ -197,70 +199,112 @@ export function registerCommonAutomationRoutes(
   );
 
   // Get current URI
-  ns.get("/instances/:id/uri", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const uri = await service.getURI(ctx.params.id);
-    return { status: 200, body: uri != null ? { uri } : { uri: null } };
-  }));
+  ns.get(
+    "/instances/:id/uri",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const uri = await service.getURI(ctx.params.id);
+      return { status: 200, body: uri != null ? { uri } : { uri: null } };
+    }),
+  );
 
   // Get page HTML (optional scoped by selector query param)
-  ns.get("/instances/:id/html", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const selector = ctx.searchParams.get("selector") || undefined;
-    const html = await service.getHTML(ctx.params.id, selector ? { selector } : undefined);
-    return { status: 200, body: { html } };
-  }));
+  ns.get(
+    "/instances/:id/html",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const selector = ctx.searchParams.get("selector") || undefined;
+      const html = await service.getHTML(
+        ctx.params.id,
+        selector ? { selector } : undefined,
+      );
+      return { status: 200, body: { html } };
+    }),
+  );
 
   // Get visible text content (as Markdown with element fingerprints) - legacy GET
-  ns.get("/instances/:id/text", safeRoute(async (ctx: RouterContext) => {
-    const includeSelectorMap =
-      ctx.searchParams.get("includeSelectorMap") === "true";
-    const service = getService();
-    const text = await service.getText(ctx.params.id, includeSelectorMap);
-    return { status: 200, body: text != null ? { text } : {} };
-  }));
+  ns.get(
+    "/instances/:id/text",
+    safeRoute(async (ctx: RouterContext) => {
+      const includeSelectorMap =
+        ctx.searchParams.get("includeSelectorMap") === "true";
+      const service = getService();
+      const text = await service.getText(ctx.params.id, includeSelectorMap);
+      return { status: 200, body: text != null ? { text } : {} };
+    }),
+  );
 
   // Get text content with full options (mode, selector, etc.)
-  ns.post("/instances/:id/text", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const body = ctx.json() as Record<string, unknown> | null;
-    const rawMode = body?.mode as string | undefined;
-    const mode = (rawMode === "scoped" || rawMode === "visible") ? rawMode : "full";
-    const options = {
-      mode: mode as "full" | "scoped" | "visible",
-      selector: body?.selector as string | undefined,
-      viewportMargin: typeof body?.viewportMargin === "number" ? body.viewportMargin : undefined,
-      enableFingerprints: typeof body?.enableFingerprints === "boolean" ? body.enableFingerprints : undefined,
-      includeSelectorMap: typeof body?.includeSelectorMap === "boolean" ? body.includeSelectorMap : undefined,
-    };
-    const text = await service.getText(ctx.params.id, options);
-    return { status: 200, body: text != null ? { text } : {} };
-  }));
+  ns.post(
+    "/instances/:id/text",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const body = ctx.json() as Record<string, unknown> | null;
+      const rawMode = body?.mode as string | undefined;
+      const mode = (rawMode === "scoped" || rawMode === "visible")
+        ? rawMode
+        : "full";
+      const options = {
+        mode: mode as "full" | "scoped" | "visible",
+        selector: body?.selector as string | undefined,
+        viewportMargin: typeof body?.viewportMargin === "number"
+          ? body.viewportMargin
+          : undefined,
+        enableFingerprints: typeof body?.enableFingerprints === "boolean"
+          ? body.enableFingerprints
+          : undefined,
+        includeSelectorMap: typeof body?.includeSelectorMap === "boolean"
+          ? body.includeSelectorMap
+          : undefined,
+      };
+      const text = await service.getText(ctx.params.id, options);
+      return { status: 200, body: text != null ? { text } : {} };
+    }),
+  );
 
   // Get accessibility tree
-  ns.get("/instances/:id/ax-tree", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    if (!service.getAccessibilityTree) {
-      return { status: 501, body: { error: "getAccessibilityTree not supported" } as Record<string, unknown> };
-    }
-    const interestingOnly = ctx.searchParams.get("interestingOnly") !== "false";
-    const root = ctx.searchParams.get("root") || undefined;
-    const tree = await service.getAccessibilityTree(ctx.params.id, {
-      interestingOnly,
-      root,
-    });
-    return { status: 200, body: (tree != null ? { tree } : {}) as Record<string, unknown> };
-  }));
+  ns.get(
+    "/instances/:id/ax-tree",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      if (!service.getAccessibilityTree) {
+        return {
+          status: 501,
+          body: { error: "getAccessibilityTree not supported" } as Record<
+            string,
+            unknown
+          >,
+        };
+      }
+      const interestingOnly =
+        ctx.searchParams.get("interestingOnly") !== "false";
+      const root = ctx.searchParams.get("root") || undefined;
+      const tree = await service.getAccessibilityTree(ctx.params.id, {
+        interestingOnly,
+        root,
+      });
+      return {
+        status: 200,
+        body: (tree != null ? { tree } : {}) as Record<string, unknown>,
+      };
+    }),
+  );
 
   // Get article (Readability extraction)
-  ns.get("/instances/:id/article", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    if (!service.getArticle) {
-      return { status: 501, body: { error: "getArticle not supported" } };
-    }
-    const article = await service.getArticle(ctx.params.id);
-    return { status: 200, body: article ?? { error: "Could not extract article" } };
-  }));
+  ns.get(
+    "/instances/:id/article",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      if (!service.getArticle) {
+        return { status: 501, body: { error: "getArticle not supported" } };
+      }
+      const article = await service.getArticle(ctx.params.id);
+      return {
+        status: 200,
+        body: article ?? { error: "Could not extract article" },
+      };
+    }),
+  );
 
   // Get element by selector or fingerprint (optional - only Tab exposes this)
   if (options.includeGetElement) {
@@ -416,7 +460,8 @@ export function registerCommonAutomationRoutes(
 
   // Click element (selector or fingerprint, with optional click options)
   ns.post<
-    { selector?: string; fingerprint?: string; includeResult?: boolean } & ClickElementOptions,
+    & { selector?: string; fingerprint?: string; includeResult?: boolean }
+    & ClickElementOptions,
     { ok: boolean } | ClickElementResult | ErrorResponse
   >(
     "/instances/:id/click",
@@ -466,7 +511,10 @@ export function registerCommonAutomationRoutes(
       };
       if (json?.includeResult) {
         if (!service.clickElementWithResult) {
-          return { status: 501, body: { error: "click diagnostics not supported" } };
+          return {
+            status: 501,
+            body: { error: "click diagnostics not supported" },
+          };
         }
         const result = await service.clickElementWithResult(
           ctx.params.id,
@@ -486,7 +534,11 @@ export function registerCommonAutomationRoutes(
           },
         };
       }
-      const okClicked = await service.clickElement(ctx.params.id, resolved.selector, options);
+      const okClicked = await service.clickElement(
+        ctx.params.id,
+        resolved.selector,
+        options,
+      );
       return { status: 200, body: { ok: okClicked ?? false } };
     }),
   );
@@ -495,55 +547,61 @@ export function registerCommonAutomationRoutes(
   ns.post<
     { fingerprint: string; timeout?: number; state?: WaitForElementState },
     { ok: boolean; found: boolean } | ErrorResponse
-  >("/instances/:id/waitForElement", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint: string;
-      timeout?: number;
-      state?: WaitForElementState;
-    } | null;
-    const state = json?.state ?? "attached";
+  >(
+    "/instances/:id/waitForElement",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint: string;
+        timeout?: number;
+        state?: WaitForElementState;
+      } | null;
+      const state = json?.state ?? "attached";
 
-    // Fingerprint resolution requires the element to already exist in the DOM.
-    // Waiting for "attached" state with a fingerprint is contradictory since
-    // we cannot resolve a fingerprint for an element that doesn't exist yet.
-    if (!json?.selector && json?.fingerprint && state === "attached") {
-      return {
-        status: 400,
-        body: {
-          error:
-            'waitForElement with fingerprint does not support state "attached". ' +
-            "Fingerprints can only be resolved for elements already in the DOM. " +
-            'Use a CSS selector for "attached" state, or use "visible"/"hidden"/"detached" with a fingerprint.',
-        },
-      };
-    }
+      // Fingerprint resolution requires the element to already exist in the DOM.
+      // Waiting for "attached" state with a fingerprint is contradictory since
+      // we cannot resolve a fingerprint for an element that doesn't exist yet.
+      if (!json?.selector && json?.fingerprint && state === "attached") {
+        return {
+          status: 400,
+          body: {
+            error:
+              'waitForElement with fingerprint does not support state "attached". ' +
+              "Fingerprints can only be resolved for elements already in the DOM. " +
+              'Use a CSS selector for "attached" state, or use "visible"/"hidden"/"detached" with a fingerprint.',
+          },
+        };
+      }
 
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const to = clampTimeout(json?.timeout, 5000);
-    const found = await service.waitForElement(
-      ctx.params.id,
-      resolved.selector,
-      to,
-      state,
-    );
-    const result = found ?? false;
-    return { status: 200, body: { ok: result, found: result } };
-  }));
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const to = clampTimeout(json?.timeout, 5000);
+      const found = await service.waitForElement(
+        ctx.params.id,
+        resolved.selector,
+        to,
+        state,
+      );
+      const result = found ?? false;
+      return { status: 200, body: { ok: result, found: result } };
+    }),
+  );
 
   // Take viewport screenshot
-  ns.get("/instances/:id/screenshot", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const image = await service.takeScreenshot(ctx.params.id);
-    return { status: 200, body: { image } };
-  }));
+  ns.get(
+    "/instances/:id/screenshot",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const image = await service.takeScreenshot(ctx.params.id);
+      return { status: 200, body: { image } };
+    }),
+  );
 
   // Take element screenshot by selector or fingerprint
   ns.get<unknown, { image?: string; error?: string }>(
@@ -568,19 +626,28 @@ export function registerCommonAutomationRoutes(
   );
 
   // Take full page screenshot
-  ns.get("/instances/:id/fullPageScreenshot", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const image = await service.takeFullPageScreenshot(ctx.params.id);
-    return { status: 200, body: { image } };
-  }));
+  ns.get(
+    "/instances/:id/fullPageScreenshot",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const image = await service.takeFullPageScreenshot(ctx.params.id);
+      return { status: 200, body: { image } };
+    }),
+  );
 
   // Take region screenshot
-  ns.post("/instances/:id/regionScreenshot", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as { rect?: ScreenshotRect } | null;
-    const service = getService();
-    const image = await service.takeRegionScreenshot(ctx.params.id, json?.rect);
-    return { status: 200, body: { image } };
-  }));
+  ns.post(
+    "/instances/:id/regionScreenshot",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as { rect?: ScreenshotRect } | null;
+      const service = getService();
+      const image = await service.takeRegionScreenshot(
+        ctx.params.id,
+        json?.rect,
+      );
+      return { status: 200, body: { image } };
+    }),
+  );
 
   // Fill form fields (selector keys, or fingerprint keys when resolvable)
   ns.post<
@@ -590,52 +657,61 @@ export function registerCommonAutomationRoutes(
       typingDelayMs?: number;
     },
     OkResponse | ErrorResponse
-  >("/instances/:id/fillForm", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      formData?: Record<string, string>;
-      typingMode?: boolean;
-      typingDelayMs?: number;
-    } | null;
+  >(
+    "/instances/:id/fillForm",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        formData?: Record<string, string>;
+        typingMode?: boolean;
+        typingDelayMs?: number;
+      } | null;
 
-    const service = getService();
-    const formData = json?.formData ?? {};
+      const service = getService();
+      const formData = json?.formData ?? {};
 
-    // Resolve fingerprint-like keys to selectors when possible.
-    // Fallback to selector key for backward compatibility.
-    const resolvedFormData: Record<string, string> = {};
-    for (const [selectorOrFingerprint, value] of Object.entries(formData)) {
-      const key = selectorOrFingerprint.trim();
-      if (!key) {
-        return {
-          status: 400,
-          body: { error: "selector or fingerprint required" },
-        };
+      // Resolve fingerprint-like keys to selectors when possible.
+      // Fallback to selector key for backward compatibility.
+      const resolvedFormData: Record<string, string> = {};
+      for (const [selectorOrFingerprint, value] of Object.entries(formData)) {
+        const key = selectorOrFingerprint.trim();
+        if (!key) {
+          return {
+            status: 400,
+            body: { error: "selector or fingerprint required" },
+          };
+        }
+
+        if (FINGERPRINT_REGEX.test(key)) {
+          if (!service.resolveFingerprint) {
+            return {
+              status: 501,
+              body: { error: "fingerprint resolution not supported" },
+            };
+          }
+          const resolvedSelector = await service.resolveFingerprint(
+            ctx.params.id,
+            key,
+          );
+          if (!resolvedSelector) {
+            return {
+              status: 404,
+              body: { error: `Fingerprint '${key}' not found` },
+            };
+          }
+          resolvedFormData[resolvedSelector] = value;
+          continue;
+        }
+
+        resolvedFormData[key] = value;
       }
 
-      if (FINGERPRINT_REGEX.test(key)) {
-        if (!service.resolveFingerprint) {
-          return { status: 501, body: { error: "fingerprint resolution not supported" } };
-        }
-        const resolvedSelector = await service.resolveFingerprint(
-          ctx.params.id,
-          key,
-        );
-        if (!resolvedSelector) {
-          return { status: 404, body: { error: `Fingerprint '${key}' not found` } };
-        }
-        resolvedFormData[resolvedSelector] = value;
-        continue;
-      }
-
-      resolvedFormData[key] = value;
-    }
-
-    const okFilled = await service.fillForm(ctx.params.id, resolvedFormData, {
-      typingMode: json?.typingMode,
-      typingDelayMs: json?.typingDelayMs,
-    });
-    return { status: 200, body: { ok: okFilled ?? false } };
-  }));
+      const okFilled = await service.fillForm(ctx.params.id, resolvedFormData, {
+        typingMode: json?.typingMode,
+        typingDelayMs: json?.typingDelayMs,
+      });
+      return { status: 200, body: { ok: okFilled ?? false } };
+    }),
+  );
 
   // Get input value by selector or fingerprint
   ns.get<unknown, ValueResponse>(
@@ -770,55 +846,61 @@ export function registerCommonAutomationRoutes(
   ns.post<
     { fingerprint: string; value?: string },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/selectOption", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint?: string;
-      value?: string;
-    } | null;
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const value = json?.value ?? "";
-    const ok = await service.selectOption(
-      ctx.params.id,
-      resolved.selector,
-      value,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/selectOption",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint?: string;
+        value?: string;
+      } | null;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const value = json?.value ?? "";
+      const ok = await service.selectOption(
+        ctx.params.id,
+        resolved.selector,
+        value,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Set checked state of checkbox/radio (selector or fingerprint)
   ns.post<
     { fingerprint: string; checked?: boolean },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/setChecked", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint?: string;
-      checked?: boolean;
-    } | null;
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const checked = json?.checked ?? false;
-    const ok = await service.setChecked(
-      ctx.params.id,
-      resolved.selector,
-      checked,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/setChecked",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint?: string;
+        checked?: boolean;
+      } | null;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const checked = json?.checked ?? false;
+      const ok = await service.setChecked(
+        ctx.params.id,
+        resolved.selector,
+        checked,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Hover over element (selector or fingerprint)
   ns.post<{ fingerprint?: string }, { ok: boolean } | ErrorResponse>(
@@ -866,11 +948,14 @@ export function registerCommonAutomationRoutes(
   );
 
   // Get page title
-  ns.get("/instances/:id/title", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const title = await service.getPageTitle(ctx.params.id);
-    return { status: 200, body: title != null ? { title } : { title: null } };
-  }));
+  ns.get(
+    "/instances/:id/title",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const title = await service.getPageTitle(ctx.params.id);
+      return { status: 200, body: title != null ? { title } : { title: null } };
+    }),
+  );
 
   // Double click element (selector or fingerprint)
   ns.post<{ fingerprint: string }, { ok?: boolean; error?: string }>(
@@ -948,42 +1033,48 @@ export function registerCommonAutomationRoutes(
   ns.post<
     { sourceFingerprint: string; targetFingerprint: string },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/dragAndDrop", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      sourceSelector?: string;
-      sourceFingerprint?: string;
-      targetSelector?: string;
-      targetFingerprint?: string;
-    } | null;
-    const service = getService();
-    const source = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.sourceSelector,
-      json?.sourceFingerprint,
-    );
-    if (!source.ok) return source.error;
-    const target = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.targetSelector,
-      json?.targetFingerprint,
-    );
-    if (!target.ok) return target.error;
-    const ok = await service.dragAndDrop(
-      ctx.params.id,
-      source.selector,
-      target.selector,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/dragAndDrop",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        sourceSelector?: string;
+        sourceFingerprint?: string;
+        targetSelector?: string;
+        targetFingerprint?: string;
+      } | null;
+      const service = getService();
+      const source = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.sourceSelector,
+        json?.sourceFingerprint,
+      );
+      if (!source.ok) return source.error;
+      const target = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.targetSelector,
+        json?.targetFingerprint,
+      );
+      if (!target.ok) return target.error;
+      const ok = await service.dragAndDrop(
+        ctx.params.id,
+        source.selector,
+        target.selector,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Get cookies
-  ns.get("/instances/:id/cookies", safeRoute(async (ctx: RouterContext) => {
-    const service = getService();
-    const cookies = await service.getCookies(ctx.params.id);
-    return { status: 200, body: { cookies } };
-  }));
+  ns.get(
+    "/instances/:id/cookies",
+    safeRoute(async (ctx: RouterContext) => {
+      const service = getService();
+      const cookies = await service.getCookies(ctx.params.id);
+      return { status: 200, body: { cookies } };
+    }),
+  );
 
   // Set cookie
   ns.post<
@@ -998,36 +1089,39 @@ export function registerCommonAutomationRoutes(
       expirationDate?: number;
     },
     OkResponse | ErrorResponse
-  >("/instances/:id/cookie", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      name?: string;
-      value?: string;
-      domain?: string;
-      path?: string;
-      secure?: boolean;
-      httpOnly?: boolean;
-      sameSite?: "Strict" | "Lax" | "None";
-      expirationDate?: number;
-    } | null;
-    if (!json?.name || !json?.value) {
-      return { status: 400, body: { error: "name and value required" } };
-    }
-    const service = getService();
-    const ok = await service.setCookie(ctx.params.id, {
-      name: json.name,
-      value: json.value,
-      domain: json.domain,
-      path: json.path,
-      secure: json.secure,
-      httpOnly: json.httpOnly,
-      sameSite: json.sameSite,
-      expirationDate: json.expirationDate,
-    });
-    if (!ok) {
-      return { status: 500, body: { error: "failed to set cookie" } };
-    }
-    return { status: 200, body: { ok: true } };
-  }));
+  >(
+    "/instances/:id/cookie",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        name?: string;
+        value?: string;
+        domain?: string;
+        path?: string;
+        secure?: boolean;
+        httpOnly?: boolean;
+        sameSite?: "Strict" | "Lax" | "None";
+        expirationDate?: number;
+      } | null;
+      if (!json?.name || !json?.value) {
+        return { status: 400, body: { error: "name and value required" } };
+      }
+      const service = getService();
+      const ok = await service.setCookie(ctx.params.id, {
+        name: json.name,
+        value: json.value,
+        domain: json.domain,
+        path: json.path,
+        secure: json.secure,
+        httpOnly: json.httpOnly,
+        sameSite: json.sameSite,
+        expirationDate: json.expirationDate,
+      });
+      if (!ok) {
+        return { status: 500, body: { error: "failed to set cookie" } };
+      }
+      return { status: 200, body: { ok: true } };
+    }),
+  );
 
   // Accept alert
   ns.post<unknown, { ok?: boolean; error?: string }>(
@@ -1074,76 +1168,91 @@ export function registerCommonAutomationRoutes(
       }
       const ok = await service.waitForNetworkIdle(ctx.params.id, {
         timeout: clampTimeout(json?.timeout, 5000),
-        maxInflight: typeof json?.maxInflight === "number" ? json.maxInflight : undefined,
-        idleDuration: typeof json?.idleDuration === "number" ? json.idleDuration : undefined,
-        ignorePatterns: Array.isArray(json?.ignorePatterns) ? json.ignorePatterns : undefined,
+        maxInflight: typeof json?.maxInflight === "number"
+          ? json.maxInflight
+          : undefined,
+        idleDuration: typeof json?.idleDuration === "number"
+          ? json.idleDuration
+          : undefined,
+        ignorePatterns: Array.isArray(json?.ignorePatterns)
+          ? json.ignorePatterns
+          : undefined,
       });
       return { status: 200, body: { ok: ok ?? false } };
     }),
   );
 
   // Wait for document ready (DOMContentLoaded)
-  ns.post("/instances/:id/waitForReady", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as { timeout?: number } | null;
-    const timeout = clampTimeout(json?.timeout, 15000);
-    const service = getService();
-    const ok = await service.waitForReady(ctx.params.id, timeout);
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  ns.post(
+    "/instances/:id/waitForReady",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as { timeout?: number } | null;
+      const timeout = clampTimeout(json?.timeout, 15000);
+      const service = getService();
+      const ok = await service.waitForReady(ctx.params.id, timeout);
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Set innerHTML (for contenteditable elements, selector or fingerprint)
   ns.post<
     { fingerprint: string; html?: string },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/setInnerHTML", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint?: string;
-      html?: string;
-    } | null;
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const html = json?.html ?? "";
-    const ok = await service.setInnerHTML(
-      ctx.params.id,
-      resolved.selector,
-      html,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/setInnerHTML",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint?: string;
+        html?: string;
+      } | null;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const html = json?.html ?? "";
+      const ok = await service.setInnerHTML(
+        ctx.params.id,
+        resolved.selector,
+        html,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Set textContent (for contenteditable elements, selector or fingerprint)
   ns.post<
     { fingerprint: string; text?: string },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/setTextContent", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint?: string;
-      text?: string;
-    } | null;
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const text = json?.text ?? "";
-    const ok = await service.setTextContent(
-      ctx.params.id,
-      resolved.selector,
-      text,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/setTextContent",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint?: string;
+        text?: string;
+      } | null;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const text = json?.text ?? "";
+      const ok = await service.setTextContent(
+        ctx.params.id,
+        resolved.selector,
+        text,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Dispatch event on element (selector or fingerprint)
   ns.post<
@@ -1154,33 +1263,36 @@ export function registerCommonAutomationRoutes(
       options?: { bubbles?: boolean; cancelable?: boolean };
     },
     { ok: boolean } | ErrorResponse
-  >("/instances/:id/dispatchEvent", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint: string;
-      eventType?: string;
-      options?: { bubbles?: boolean; cancelable?: boolean };
-    } | null;
-    if (!json?.eventType) {
-      return { status: 400, body: { error: "eventType required" } };
-    }
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
-    const options = json?.options;
-    const ok = await service.dispatchEvent(
-      ctx.params.id,
-      resolved.selector,
-      json.eventType,
-      options,
-    );
-    return { status: 200, body: { ok: ok ?? false } };
-  }));
+  >(
+    "/instances/:id/dispatchEvent",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint: string;
+        eventType?: string;
+        options?: { bubbles?: boolean; cancelable?: boolean };
+      } | null;
+      if (!json?.eventType) {
+        return { status: 400, body: { error: "eventType required" } };
+      }
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
+      const options = json?.options;
+      const ok = await service.dispatchEvent(
+        ctx.params.id,
+        resolved.selector,
+        json.eventType,
+        options,
+      );
+      return { status: 200, body: { ok: ok ?? false } };
+    }),
+  );
 
   // Type into an element (optional typing mode, selector or fingerprint)
   ns.post<
@@ -1192,41 +1304,44 @@ export function registerCommonAutomationRoutes(
       typingDelayMs?: number;
     },
     OkResponse | ErrorResponse
-  >("/instances/:id/input", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint: string;
-      value?: string;
-      typingMode?: boolean;
-      typingDelayMs?: number;
-    } | null;
+  >(
+    "/instances/:id/input",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint: string;
+        value?: string;
+        typingMode?: boolean;
+        typingDelayMs?: number;
+      } | null;
 
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
 
-    if (json?.value === undefined) {
-      return { status: 400, body: { error: "value required" } };
-    }
-    if (!service.inputElement) {
-      return { status: 501, body: { error: "inputElement not supported" } };
-    }
-    const ok = await service.inputElement(
-      ctx.params.id,
-      resolved.selector,
-      json.value,
-      {
-        typingMode: json.typingMode,
-        typingDelayMs: json.typingDelayMs,
-      },
-    );
-    return { status: 200, body: { ok: !!ok } };
-  }));
+      if (json?.value === undefined) {
+        return { status: 400, body: { error: "value required" } };
+      }
+      if (!service.inputElement) {
+        return { status: 501, body: { error: "inputElement not supported" } };
+      }
+      const ok = await service.inputElement(
+        ctx.params.id,
+        resolved.selector,
+        json.value,
+        {
+          typingMode: json.typingMode,
+          typingDelayMs: json.typingDelayMs,
+        },
+      );
+      return { status: 200, body: { ok: !!ok } };
+    }),
+  );
 
   // Press key or key combination
   ns.post<{ key?: string }, OkResponse | ErrorResponse>(
@@ -1249,34 +1364,37 @@ export function registerCommonAutomationRoutes(
   ns.post<
     { fingerprint: string; filePath?: string },
     OkResponse | ErrorResponse
-  >("/instances/:id/uploadFile", safeRoute(async (ctx: RouterContext) => {
-    const json = ctx.json() as {
-      selector?: string;
-      fingerprint?: string;
-      filePath?: string;
-    } | null;
-    const service = getService();
-    const resolved = await resolveSelectorOrFingerprint(
-      service,
-      ctx.params.id,
-      json?.selector,
-      json?.fingerprint,
-    );
-    if (!resolved.ok) return resolved.error;
+  >(
+    "/instances/:id/uploadFile",
+    safeRoute(async (ctx: RouterContext) => {
+      const json = ctx.json() as {
+        selector?: string;
+        fingerprint?: string;
+        filePath?: string;
+      } | null;
+      const service = getService();
+      const resolved = await resolveSelectorOrFingerprint(
+        service,
+        ctx.params.id,
+        json?.selector,
+        json?.fingerprint,
+      );
+      if (!resolved.ok) return resolved.error;
 
-    if (!json?.filePath) {
-      return { status: 400, body: { error: "filePath required" } };
-    }
-    if (!service.uploadFile) {
-      return { status: 501, body: { error: "uploadFile not supported" } };
-    }
-    const ok = await service.uploadFile(
-      ctx.params.id,
-      resolved.selector,
-      json.filePath,
-    );
-    return { status: 200, body: { ok: !!ok } };
-  }));
+      if (!json?.filePath) {
+        return { status: 400, body: { error: "filePath required" } };
+      }
+      if (!service.uploadFile) {
+        return { status: 501, body: { error: "uploadFile not supported" } };
+      }
+      const ok = await service.uploadFile(
+        ctx.params.id,
+        resolved.selector,
+        json.filePath,
+      );
+      return { status: 200, body: { ok: !!ok } };
+    }),
+  );
 
   // Dispatch text input event (for rich text editors, selector or fingerprint)
   ns.post<{ fingerprint: string; text?: string }, OkResponse | ErrorResponse>(

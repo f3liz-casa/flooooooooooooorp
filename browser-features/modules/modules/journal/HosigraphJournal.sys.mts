@@ -369,7 +369,7 @@ class Journal implements BrowserJournalService {
             q: built.q,
             inputs: built.inputs,
             columns: [
-              "entity",
+              ["entity"],
               ["attr", "visit/url"],
               ["attr", "visit/title"],
               ["attr", "visit/at"],
@@ -420,7 +420,7 @@ class Journal implements BrowserJournalService {
             q: built.q,
             inputs: built.inputs,
             columns: [
-              "entity",
+              ["entity"],
               ["attr", "visit/url"],
               ["attr", "visit/title"],
               ["attr", "visit/at"],

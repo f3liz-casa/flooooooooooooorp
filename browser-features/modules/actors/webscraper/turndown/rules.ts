@@ -13,7 +13,10 @@
 import type { ExtendedNode } from "./node";
 
 export interface Rule {
-  filter: string | string[] | ((node: ExtendedNode, options?: TurndownOptions) => boolean);
+  filter:
+    | string
+    | string[]
+    | ((node: ExtendedNode, options?: TurndownOptions) => boolean);
   replacement: (
     content: string,
     node: ExtendedNode,
@@ -46,8 +49,15 @@ export interface TurndownOptions {
 }
 
 interface ReplacementRule {
-  filter?: string | string[] | ((node: ExtendedNode, options?: TurndownOptions) => boolean);
-  replacement: (content: string, node: ExtendedNode, options: TurndownOptions) => string;
+  filter?:
+    | string
+    | string[]
+    | ((node: ExtendedNode, options?: TurndownOptions) => boolean);
+  replacement: (
+    content: string,
+    node: ExtendedNode,
+    options: TurndownOptions,
+  ) => string;
   append?: (options: TurndownOptions) => string;
 }
 

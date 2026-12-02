@@ -230,7 +230,8 @@ export class NRSearchEngineParent extends JSWindowActorParent {
             searchUrl: this._ensureSearchUrlHasQueryParam(
               defaultPrivateEngine.getSubmission("", "text/html").uri.spec,
             ),
-            identifier: defaultPrivateEngine.id || defaultPrivateEngine.identifier,
+            identifier: defaultPrivateEngine.id ||
+              defaultPrivateEngine.identifier,
             id: defaultPrivateEngine.id || defaultPrivateEngine.identifier,
             telemetryId: defaultPrivateEngine.telemetryId || "",
             description: defaultPrivateEngine.description || "",

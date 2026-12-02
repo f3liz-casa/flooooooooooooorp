@@ -7,10 +7,9 @@ import type { Manifest } from "#features-chrome/common/pwa/type.ts";
 import { isPwaUrlEligible } from "#libs/pwa/urlPolicy.ts";
 import { NativeAppRuntime } from "./NativeAppRuntime.sys.mts";
 
-const { setTimeout: moduleSetTimeout } =
-  ChromeUtils.importESModule(
-    "resource://gre/modules/Timer.sys.mjs",
-  );
+const { setTimeout: moduleSetTimeout } = ChromeUtils.importESModule(
+  "resource://gre/modules/Timer.sys.mjs",
+);
 const { AppConstants } = ChromeUtils.importESModule(
   "resource://gre/modules/AppConstants.sys.mjs",
 );

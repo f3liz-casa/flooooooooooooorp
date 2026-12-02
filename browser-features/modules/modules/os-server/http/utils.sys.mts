@@ -138,8 +138,7 @@ export function jsonResponse(
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     ...extraHeaders,
   };
-  const head =
-    `HTTP/1.1 ${status} ${statusText(status)}\r\n` +
+  const head = `HTTP/1.1 ${status} ${statusText(status)}\r\n` +
     Object.entries(headers)
       .map(([k, v]) => `${k}: ${v}`)
       .join("\r\n") +
@@ -192,8 +191,7 @@ export function corsPreflight(): string {
     "Content-Length": "0",
     Connection: "close",
   };
-  const head =
-    `HTTP/1.1 204 No Content\r\n` +
+  const head = `HTTP/1.1 204 No Content\r\n` +
     Object.entries(headers)
       .map(([k, v]) => `${k}: ${v}`)
       .join("\r\n") +

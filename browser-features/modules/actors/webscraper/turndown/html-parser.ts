@@ -21,8 +21,8 @@ class HTMLParser {
     // DOM parsers arrange elements in the <head> and <body>.
     // Wrapping in a custom element ensures elements are reliably arranged in
     // a single element.
-    const wrappedHtml =
-      '<x-turndown id="turndown-root">' + html + "</x-turndown>";
+    const wrappedHtml = '<x-turndown id="turndown-root">' + html +
+      "</x-turndown>";
     return this.domParser.parseFromString(wrappedHtml, "text/html");
   }
 }

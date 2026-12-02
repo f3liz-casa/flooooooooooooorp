@@ -359,16 +359,16 @@ async function runAllTests(): Promise<void> {
 // =============================================================================
 
 export {
-  testGenerateAndParseRoundTrip,
-  testParseInvalidDocumentId,
-  testIsValidDocumentId,
-  testDocumentIdsToTargets,
-  testUniqueDocumentIds,
+  runAllTests,
   testCachePruning,
+  testDocumentIdsToTargets,
+  testGenerateAndParseRoundTrip,
+  testIsValidDocumentId,
+  testParseInvalidDocumentId,
+  testPassThroughWithoutDocumentId,
+  testUniqueDocumentIds,
   testWrapScriptingAPI,
   testWrapScriptingRejectsInvalidDocumentIds,
   testWrapTabsAPI,
   testWrapTabsRejectsInvalidDocumentId,
-  testPassThroughWithoutDocumentId,
-  runAllTests,
 };

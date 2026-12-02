@@ -265,7 +265,7 @@ class i18nUtils {
       await Promise.race([
         p,
         new Promise((_, rej) =>
-          setTimeout(() => rej(new Error("timeout")), timeoutMs),
+          setTimeout(() => rej(new Error("timeout")), timeoutMs)
         ),
       ]);
     } catch {

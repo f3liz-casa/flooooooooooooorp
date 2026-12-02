@@ -95,8 +95,9 @@ function getWorkspaceData(): {
       WORKSPACE_DATA_PREF_NAME,
       "{}",
     );
-    const parsed = JSON.parse(prefValue, (k, v) =>
-      k === "data" ? new Map(v) : v,
+    const parsed = JSON.parse(
+      prefValue,
+      (k, v) => k === "data" ? new Map(v) : v,
     );
     if (parsed && parsed.data) {
       return parsed;
@@ -144,7 +145,9 @@ export const WorkspacesApiService: WorkspacesApiServiceType = {
     for (const id of wsData.order) {
       const ws = wsData.data.get(id);
       if (ws) {
-        workspaces.push(buildWorkspaceInfo(id, ws, wsData.defaultID, currentId));
+        workspaces.push(
+          buildWorkspaceInfo(id, ws, wsData.defaultID, currentId),
+        );
       }
     }
 

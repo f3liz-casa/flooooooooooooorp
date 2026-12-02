@@ -53,7 +53,9 @@ class OSGlue {
         console.error(`[Floorp OS] Failed to load module: ${module}`, e);
       }
     }
-    console.info(`[Floorp OS] Loaded ${loaded}/${this.modules.length} OS API modules.`);
+    console.info(
+      `[Floorp OS] Loaded ${loaded}/${this.modules.length} OS API modules.`,
+    );
   }
 }
 

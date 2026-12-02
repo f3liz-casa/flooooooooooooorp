@@ -231,19 +231,26 @@ export class DocumentIdPolyfill implements DocumentIdAPI {
  * Wrap chrome.scripting.executeScript to handle documentIds
  */
 // deno-lint-ignore no-explicit-any
-export function wrapScriptingAPI(polyfill: DocumentIdPolyfill, originalScripting: any): any {
+export function wrapScriptingAPI(
+  polyfill: DocumentIdPolyfill,
+  originalScripting: any,
+): any {
   if (!originalScripting) {
     return originalScripting;
   }
 
-  const originalExecuteScript = originalScripting.executeScript?.bind(originalScripting);
+  const originalExecuteScript = originalScripting.executeScript?.bind(
+    originalScripting,
+  );
   if (!originalExecuteScript) {
     return originalScripting;
   }
 
   // deno-lint-ignore no-explicit-any
   const wrappedExecuteScript = async (details: any) => {
-    if (details.target?.documentIds && Array.isArray(details.target.documentIds)) {
+    if (
+      details.target?.documentIds && Array.isArray(details.target.documentIds)
+    ) {
       const targets = polyfill.documentIdsToTargets(details.target.documentIds);
 
       if (targets.length === 0) {
@@ -282,7 +289,10 @@ export function wrapScriptingAPI(polyfill: DocumentIdPolyfill, originalScripting
  * Wrap chrome.tabs.sendMessage to handle documentId option
  */
 // deno-lint-ignore no-explicit-any
-export function wrapTabsAPI(polyfill: DocumentIdPolyfill, originalTabs: any): any {
+export function wrapTabsAPI(
+  polyfill: DocumentIdPolyfill,
+  originalTabs: any,
+): any {
   if (!originalTabs) {
     return originalTabs;
   }
@@ -346,7 +356,10 @@ export function installDocumentIdPolyfill(
   if (typeof browser !== "undefined") {
     if (browser.scripting) {
       // deno-lint-ignore no-explicit-any
-      (browser as any).scripting = wrapScriptingAPI(polyfill, browser.scripting);
+      (browser as any).scripting = wrapScriptingAPI(
+        polyfill,
+        browser.scripting,
+      );
     }
     if (browser.tabs) {
       // deno-lint-ignore no-explicit-any
@@ -385,4 +398,3 @@ declare global {
   };
 }
 /* eslint-enable no-var */
-

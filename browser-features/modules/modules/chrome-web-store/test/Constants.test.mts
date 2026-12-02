@@ -2,12 +2,12 @@
 // @colocated-env browser
 
 import {
-  isChromeWebStoreUrl,
+  EXTENSION_ID_SUFFIX,
   extractExtensionId,
   generateFirefoxId,
-  isPermissionSupported,
+  isChromeWebStoreUrl,
   isOptionalPermissionAllowed,
-  EXTENSION_ID_SUFFIX,
+  isPermissionSupported,
 } from "../Constants.sys.mts";
 
 import {

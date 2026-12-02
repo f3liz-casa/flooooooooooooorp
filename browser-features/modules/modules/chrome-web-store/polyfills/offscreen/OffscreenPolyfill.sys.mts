@@ -441,8 +441,7 @@ if (
   window.__FLOORP_OFFSCREEN_MODULE__ = true;
 
   // Auto-install with debug mode based on environment
-  const debugMode =
-    typeof Services !== "undefined" &&
+  const debugMode = typeof Services !== "undefined" &&
     Services.prefs?.getBoolPref(DEBUG_PREF_KEY, false);
 
   installOffscreenPolyfill({ debug: debugMode });

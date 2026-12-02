@@ -35,8 +35,9 @@ export class NetworkIdleHelper {
     options?: number | NetworkIdleOptions,
   ): Promise<boolean> {
     // Backward compatibility: bare number → { timeout }
-    const opts: NetworkIdleOptions =
-      typeof options === "number" ? { timeout: options } : options ?? {};
+    const opts: NetworkIdleOptions = typeof options === "number"
+      ? { timeout: options }
+      : options ?? {};
     const {
       timeout = AutomationConstants.NETWORK_IDLE_TIMEOUT_MS,
       maxInflight = 0,
@@ -71,7 +72,7 @@ export class NetworkIdleHelper {
         if (ignoreRegexps.length > 0 && activeCount > 0) {
           const activeUrls = GlobalHTTPTracker.getActiveURLs?.(bcid) ?? [];
           const ignored = activeUrls.filter((url: string) =>
-            ignoreRegexps.some((re) => re.test(url)),
+            ignoreRegexps.some((re) => re.test(url))
           );
           activeCount = Math.max(0, activeCount - ignored.length);
         }

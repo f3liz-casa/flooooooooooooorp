@@ -13,10 +13,10 @@
  */
 
 import {
-  OffscreenPolyfill,
   installOffscreenPolyfill,
   type OffscreenAPI,
   type OffscreenDocumentOptions,
+  OffscreenPolyfill,
 } from "../../../polyfills/offscreen/OffscreenPolyfill.sys.mts";
 import {
   assert,
@@ -59,9 +59,11 @@ function clearOffscreenFrames(): void {
     return;
   }
 
-  for (const frame of doc.querySelectorAll(
-    "iframe[data-floorp-offscreen='true']",
-  )) {
+  for (
+    const frame of doc.querySelectorAll(
+      "iframe[data-floorp-offscreen='true']",
+    )
+  ) {
     frame.remove();
   }
 }
@@ -112,14 +114,12 @@ async function withMockExtensionGlobals<T>(
     },
   };
 
-  const nextChrome =
-    prevChrome && typeof prevChrome === "object"
-      ? { ...(prevChrome as Record<string, unknown>) }
-      : {};
-  const nextBrowser =
-    prevBrowser && typeof prevBrowser === "object"
-      ? { ...(prevBrowser as Record<string, unknown>) }
-      : {};
+  const nextChrome = prevChrome && typeof prevChrome === "object"
+    ? { ...(prevChrome as Record<string, unknown>) }
+    : {};
+  const nextBrowser = prevBrowser && typeof prevBrowser === "object"
+    ? { ...(prevBrowser as Record<string, unknown>) }
+    : {};
 
   nextChrome.runtime = identityRuntime;
   nextBrowser.runtime = identityRuntime;
@@ -468,18 +468,18 @@ async function runAllTests(): Promise<void> {
 // =============================================================================
 
 export {
-  testCreateDocument,
-  testSingleDocumentConstraint,
+  runAllTests,
+  testChromeAPIIntegration,
   testCloseDocument,
   testCloseNonExistentDocument,
+  testCreateDocument,
+  testForceReinstall,
   testHasDocument,
+  testInstallation,
+  testMultipleReasons,
+  testNoReinstall,
+  testRequireJustification,
   testRequireReason,
   testRequireURL,
-  testRequireJustification,
-  testInstallation,
-  testNoReinstall,
-  testForceReinstall,
-  testChromeAPIIntegration,
-  testMultipleReasons,
-  runAllTests,
+  testSingleDocumentConstraint,
 };

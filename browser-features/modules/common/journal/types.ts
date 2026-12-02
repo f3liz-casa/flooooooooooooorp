@@ -33,7 +33,7 @@ export type JournalInput =
   | ["scalar", unknown]
   | ["coll", unknown[]];
 
-export type JournalColumn = "raw" | "entity" | ["attr", string];
+export type JournalColumn = ["raw"] | ["entity"] | ["attr", string];
 
 export type JournalQuery = {
   q: string;

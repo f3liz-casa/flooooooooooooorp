@@ -151,8 +151,9 @@ function testDeepQuerySelectorDepthLimit(): void {
 function testXrayUnwrapHelpers(): void {
   const doc = requireDocument();
   const rawWindow = window;
-  const wrappedWindow = { wrappedJSObject: rawWindow } as unknown as Window &
-    typeof globalThis;
+  const wrappedWindow = { wrappedJSObject: rawWindow } as unknown as
+    & Window
+    & typeof globalThis;
   assertEquals(
     unwrapWindow(wrappedWindow),
     rawWindow,
@@ -174,8 +175,9 @@ function testXrayUnwrapHelpers(): void {
     "unwrapElement should return raw wrapped object",
   );
 
-  const wrappedDocument = doc as Document &
-    Partial<{ wrappedJSObject: Document }>;
+  const wrappedDocument = doc as
+    & Document
+    & Partial<{ wrappedJSObject: Document }>;
   wrappedDocument.wrappedJSObject = doc;
   assertEquals(
     unwrapDocument(wrappedDocument),

@@ -87,37 +87,45 @@ export interface CookieData {
  */
 export interface BrowserAutomationService {
   // Fingerprint resolution (converts fingerprint to CSS selector)
-  resolveFingerprint?(instanceId: string, fingerprint: string): Promise<string | null>;
+  resolveFingerprint?(
+    instanceId: string,
+    fingerprint: string,
+  ): Promise<string | null>;
 
   // Navigation
   navigate(instanceId: string, url: string): Promise<void>;
   getURI(instanceId: string): Promise<string | null>;
 
   // Content retrieval
-  getHTML(instanceId: string, options?: { selector?: string }): Promise<string | null>;
+  getHTML(
+    instanceId: string,
+    options?: { selector?: string },
+  ): Promise<string | null>;
   getText(
     instanceId: string,
     options?:
       | boolean
       | {
-          mode?: "full" | "scoped" | "visible";
-          selector?: string;
-          viewportMargin?: number;
-          enableFingerprints?: boolean;
-          includeSelectorMap?: boolean;
-        },
+        mode?: "full" | "scoped" | "visible";
+        selector?: string;
+        viewportMargin?: number;
+        enableFingerprints?: boolean;
+        includeSelectorMap?: boolean;
+      },
   ): Promise<string | null>;
   getPageTitle(instanceId: string): Promise<string | null>;
   getAccessibilityTree?(
     instanceId: string,
     options?: { interestingOnly?: boolean; root?: string },
   ): Promise<unknown>;
-  getArticle?(instanceId: string): Promise<{
-    title: string;
-    byline: string;
-    markdown: string;
-    length: number;
-  } | null>;
+  getArticle?(instanceId: string): Promise<
+    {
+      title: string;
+      byline: string;
+      markdown: string;
+      length: number;
+    } | null
+  >;
 
   // Element queries
   getElement?(instanceId: string, selector: string): Promise<string | null>;
@@ -153,7 +161,10 @@ export interface BrowserAutomationService {
   doubleClick?(instanceId: string, selector: string): Promise<boolean | null>;
   rightClick?(instanceId: string, selector: string): Promise<boolean | null>;
   hoverElement(instanceId: string, selector: string): Promise<boolean | null>;
-  scrollToElement(instanceId: string, selector: string): Promise<boolean | null>;
+  scrollToElement(
+    instanceId: string,
+    selector: string,
+  ): Promise<boolean | null>;
   focusElement?(instanceId: string, selector: string): Promise<boolean | null>;
 
   // Form operations
@@ -170,8 +181,16 @@ export interface BrowserAutomationService {
   ): Promise<boolean | null>;
   clearInput(instanceId: string, selector: string): Promise<boolean | null>;
   submit(instanceId: string, selector: string): Promise<boolean | null>;
-  selectOption(instanceId: string, selector: string, value: string): Promise<boolean | null>;
-  setChecked(instanceId: string, selector: string, checked: boolean): Promise<boolean | null>;
+  selectOption(
+    instanceId: string,
+    selector: string,
+    value: string,
+  ): Promise<boolean | null>;
+  setChecked(
+    instanceId: string,
+    selector: string,
+    checked: boolean,
+  ): Promise<boolean | null>;
 
   // Waiting
   waitForElement(
@@ -186,26 +205,40 @@ export interface BrowserAutomationService {
     options?:
       | number
       | {
-          timeout?: number;
-          maxInflight?: number;
-          idleDuration?: number;
-          ignorePatterns?: string[];
-        },
+        timeout?: number;
+        maxInflight?: number;
+        idleDuration?: number;
+        ignorePatterns?: string[];
+      },
   ): Promise<boolean | null>;
 
   // Screenshots
   takeScreenshot(instanceId: string): Promise<string | null>;
-  takeElementScreenshot(instanceId: string, selector: string): Promise<string | null>;
+  takeElementScreenshot(
+    instanceId: string,
+    selector: string,
+  ): Promise<string | null>;
   takeFullPageScreenshot(instanceId: string): Promise<string | null>;
-  takeRegionScreenshot(instanceId: string, rect?: ScreenshotRect): Promise<string | null>;
+  takeRegionScreenshot(
+    instanceId: string,
+    rect?: ScreenshotRect,
+  ): Promise<string | null>;
 
   // Cookie management
   getCookies(instanceId: string): Promise<CookieData[]>;
   setCookie(instanceId: string, cookie: CookieData): Promise<boolean | null>;
 
   // Advanced operations
-  setInnerHTML(instanceId: string, selector: string, html: string): Promise<boolean | null>;
-  setTextContent(instanceId: string, selector: string, text: string): Promise<boolean | null>;
+  setInnerHTML(
+    instanceId: string,
+    selector: string,
+    html: string,
+  ): Promise<boolean | null>;
+  setTextContent(
+    instanceId: string,
+    selector: string,
+    text: string,
+  ): Promise<boolean | null>;
   dispatchEvent(
     instanceId: string,
     selector: string,
@@ -213,15 +246,27 @@ export interface BrowserAutomationService {
     options?: { bubbles?: boolean; cancelable?: boolean },
   ): Promise<boolean | null>;
   pressKey?(instanceId: string, key: string): Promise<boolean | null>;
-  uploadFile?(instanceId: string, selector: string, filePath: string): Promise<boolean | null>;
-  dispatchTextInput(instanceId: string, selector: string, text: string): Promise<boolean | null>;
+  uploadFile?(
+    instanceId: string,
+    selector: string,
+    filePath: string,
+  ): Promise<boolean | null>;
+  dispatchTextInput(
+    instanceId: string,
+    selector: string,
+    text: string,
+  ): Promise<boolean | null>;
 
   // Dialogs
   acceptAlert?(instanceId: string): Promise<boolean | null>;
   dismissAlert?(instanceId: string): Promise<boolean | null>;
 
   // Drag and drop
-  dragAndDrop(instanceId: string, sourceSelector: string, targetSelector: string): Promise<boolean | null>;
+  dragAndDrop(
+    instanceId: string,
+    sourceSelector: string,
+    targetSelector: string,
+  ): Promise<boolean | null>;
 
   // Visual effects
   clearEffects?(instanceId: string): Promise<boolean>;

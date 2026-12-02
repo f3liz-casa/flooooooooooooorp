@@ -576,7 +576,8 @@ export async function runAllTests(): Promise<void> {
       fn: testSingleDeliveryIgnoresPreventDefaultReturn,
     },
     {
-      name: "deferred click highlight cannot focus scroll or deliver more input",
+      name:
+        "deferred click highlight cannot focus scroll or deliver more input",
       fn: testDeferredHighlightPreservesPageInteraction,
     },
     {

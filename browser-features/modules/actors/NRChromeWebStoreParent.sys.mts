@@ -15,12 +15,12 @@
  */
 
 import type {
+  AddonInstallListener,
+  CRXConverterModule,
   ExtensionMetadata,
+  GeckoAddonManager,
   InstallRequest,
   InstallResult,
-  AddonInstallListener,
-  GeckoAddonManager,
-  CRXConverterModule,
   nsIFile,
 } from "../modules/chrome-web-store/types.ts";
 
@@ -28,9 +28,9 @@ import {
   CRX_DOWNLOAD_URLS,
   CRX_MAGIC,
   CRX_VERSIONS,
-  INSTALL_ERROR_MESSAGE_KEYS,
   CWS_I18N_KEYS,
   generateFirefoxId,
+  INSTALL_ERROR_MESSAGE_KEYS,
 } from "../modules/chrome-web-store/Constants.sys.mts";
 
 import type { TranslationProvider } from "../modules/i18n/I18n-Utils.sys.mts";
@@ -217,10 +217,9 @@ export class NRChromeWebStoreParent extends JSWindowActorParent {
       try {
         xpiData = await this.convertCRXtoXPI(crxData, extensionId, metadata);
       } catch (conversionError) {
-        const errorMsg =
-          conversionError instanceof Error
-            ? conversionError.message
-            : String(conversionError);
+        const errorMsg = conversionError instanceof Error
+          ? conversionError.message
+          : String(conversionError);
         return {
           success: false,
           error: t(CWS_I18N_KEYS.error.conversionFailed, {
@@ -241,8 +240,9 @@ export class NRChromeWebStoreParent extends JSWindowActorParent {
 
       return installResult;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error
+        ? error.message
+        : String(error);
       return {
         success: false,
         error: t(CWS_I18N_KEYS.error.installError, { error: errorMessage }),
@@ -567,8 +567,9 @@ export class NRChromeWebStoreParent extends JSWindowActorParent {
         }
       });
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error
+        ? error.message
+        : String(error);
       return {
         success: false,
         error: t(CWS_I18N_KEYS.error.xpiInstallError, { error: errorMessage }),

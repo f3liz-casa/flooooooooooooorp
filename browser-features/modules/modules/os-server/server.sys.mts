@@ -188,8 +188,7 @@ class LocalHttpServer implements nsIServerSocketListener {
         err(`Error name: ${e.name}`);
 
         // Known error codes for port issues
-        const isPortError =
-          e.result === Cr.NS_ERROR_CONNECTION_REFUSED ||
+        const isPortError = e.result === Cr.NS_ERROR_CONNECTION_REFUSED ||
           e.result === Cr.NS_ERROR_SOCKET_ADDRESS_IN_USE ||
           e.result === Cr.NS_ERROR_SOCKET_ADDRESS_NOT_SUPPORTED ||
           e.result === Cr.NS_ERROR_NET_RESET ||
@@ -250,7 +249,9 @@ class LocalHttpServer implements nsIServerSocketListener {
       prefName === PREF_TOKEN
     ) {
       this._updateFromPrefs();
-    } else if (prefName === "nora.startup.mode" || prefName === PROFILE_TOKEN_PREF) {
+    } else if (
+      prefName === "nora.startup.mode" || prefName === PROFILE_TOKEN_PREF
+    ) {
       if (this._server) this.writeTokenFile(this._token);
     }
   }
@@ -575,8 +576,7 @@ class LocalHttpServer implements nsIServerSocketListener {
       if ("isStream" in result && result.isStream) {
         const streamResult = result as StreamResult;
 
-        const headers =
-          "HTTP/1.1 200 OK\r\n" +
+        const headers = "HTTP/1.1 200 OK\r\n" +
           "Content-Type: text/event-stream\r\n" +
           "Cache-Control: no-cache\r\n" +
           "Connection: keep-alive\r\n" +

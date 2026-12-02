@@ -2,9 +2,9 @@
 // @colocated-env browser
 
 import {
-  FingerprintTextCache,
   findElementByFingerprint,
   findElementsByFingerprint,
+  FingerprintTextCache,
   generateFingerprint,
   resolveElementLocator,
 } from "./fingerprint.ts";

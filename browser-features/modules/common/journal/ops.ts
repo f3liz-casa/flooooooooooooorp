@@ -432,15 +432,16 @@ export function sessionAtQuery(at: number): JournalQuery {
   return stayAtQuery(at, null);
 }
 
+/** "Not ended yet": a stay with no `stay/until` reads as ending at the far future. */
+const OPEN_END = Number.MAX_SAFE_INTEGER;
+
 function stayAtQuery(at: number, workspaceKey: JournalId | null): JournalQuery {
   const ws = workspaceKey !== null;
   return {
     q: `[:find ?tab ?idx ?url ?title ?vat
  :in $ ${ws ? "?ws " : ""}?t
  :where ${ws ? "[?s :stay/ws ?ws] " : ""}[?s :stay/from ?f] [(<= ?f ?t)]
-        (or-join [?s ?t]
-          [(missing? $ ?s :stay/until)]
-          (and [?s :stay/until ?u] [(> ?u ?t)]))
+        [(get-else $ ?s :stay/until ${OPEN_END}) ?u] [(> ?u ?t)]
         [?s :stay/tab ?tab] [?s :stay/index ?idx]
         [?v :visit/tab ?tab] [?v :visit/at ?vat] [(<= ?vat ?t)]
         [?v :visit/url ?url]
@@ -449,7 +450,7 @@ function stayAtQuery(at: number, workspaceKey: JournalId | null): JournalQuery {
       ? [["scalar", ["hosi/ref", workspaceKey]], ["scalar", at]]
       : [["scalar", at]],
     columns: [
-      "entity",
+      ["entity"],
       ["attr", "stay/index"],
       ["attr", "visit/url"],
       ["attr", "visit/title"],

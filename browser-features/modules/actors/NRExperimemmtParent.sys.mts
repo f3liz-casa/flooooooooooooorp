@@ -20,40 +20,36 @@ export class NRExperimemmtParent extends JSWindowActorParent {
         return Experiments.getAllExperiments();
       }
       case "disableExperiment": {
-        const experimentId =
-          data && typeof data.experimentId === "string"
-            ? data.experimentId
-            : null;
+        const experimentId = data && typeof data.experimentId === "string"
+          ? data.experimentId
+          : null;
         if (!experimentId) {
           return { success: false, error: "Invalid experimentId" };
         }
         return Experiments.disableExperiment(experimentId);
       }
       case "enableExperiment": {
-        const experimentId =
-          data && typeof data.experimentId === "string"
-            ? data.experimentId
-            : null;
+        const experimentId = data && typeof data.experimentId === "string"
+          ? data.experimentId
+          : null;
         if (!experimentId) {
           return { success: false, error: "Invalid experimentId" };
         }
         return Experiments.enableExperiment(experimentId);
       }
       case "forceEnrollExperiment": {
-        const experimentId =
-          data && typeof data.experimentId === "string"
-            ? data.experimentId
-            : null;
+        const experimentId = data && typeof data.experimentId === "string"
+          ? data.experimentId
+          : null;
         if (!experimentId) {
           return { success: false, error: "Invalid experimentId" };
         }
         return Experiments.forceEnrollExperiment(experimentId);
       }
       case "removeForceEnrollment": {
-        const experimentId =
-          data && typeof data.experimentId === "string"
-            ? data.experimentId
-            : null;
+        const experimentId = data && typeof data.experimentId === "string"
+          ? data.experimentId
+          : null;
         if (!experimentId) {
           return { success: false, error: "Invalid experimentId" };
         }

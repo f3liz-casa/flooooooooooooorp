@@ -2,13 +2,13 @@
 // @colocated-env browser
 
 import {
+  checkCompatibility,
+  extractApiPermissions,
+  extractHostPermissions,
+  getFirefoxExtensionId,
   transformManifest,
   transformManifestFull,
   validateManifest,
-  checkCompatibility,
-  getFirefoxExtensionId,
-  extractHostPermissions,
-  extractApiPermissions,
 } from "../ManifestTransformer.sys.mts";
 import { EXTENSION_ID_SUFFIX, GECKO_MIN_VERSION } from "../Constants.sys.mts";
 import type { ChromeManifest } from "../types.ts";
@@ -27,7 +27,9 @@ function assertDeepEquals(
 ): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(
-      `${message}\nexpected: ${JSON.stringify(expected)}\nactual:   ${JSON.stringify(actual)}`,
+      `${message}\nexpected: ${JSON.stringify(expected)}\nactual:   ${
+        JSON.stringify(actual)
+      }`,
     );
   }
 }
@@ -177,7 +179,7 @@ function testTransformOffscreenPolyfillInjected(): void {
   const result = transformManifest(manifest, TEST_ID);
   assert(
     result.background?.scripts?.some((s: string) =>
-      s.includes("OffscreenPolyfill"),
+      s.includes("OffscreenPolyfill")
     ),
     "Offscreen polyfill should be injected",
   );
@@ -191,7 +193,7 @@ function testTransformScriptingDocumentIdPolyfill(): void {
   const result = transformManifest(manifest, TEST_ID);
   assert(
     result.background?.scripts?.some((s: string) =>
-      s.includes("DocumentIdPolyfill"),
+      s.includes("DocumentIdPolyfill")
     ),
     "DocumentId polyfill should be injected",
   );

@@ -20,40 +20,40 @@
 // =============================================================================
 
 export type {
-  // Core types
-  CRXHeader,
+  ActionDefinition,
+  AddonInstall,
+  // AddonManager types
+  AddonInstallListener,
+  BrowserSpecificSettings,
   ChromeManifest,
-  ExtensionMetadata,
-  MutableExtensionMetadata,
-  InstallResult,
-  InstallRequest,
-  ConversionResult,
-  ConversionOptions,
-  TransformOptions,
   // Manifest types
   ChromeManifestBackground,
   ChromeManifestContentScript,
-  WebAccessibleResourceEntry,
-  BrowserSpecificSettings,
-  GeckoSpecificSettings,
-  ActionDefinition,
+  ConversionOptions,
+  ConversionResult,
+  CRXConverterModule,
+  // Core types
+  CRXHeader,
   DeclarativeNetRequestConfig,
   // DNR types
   DNRRule,
   DNRRuleAction,
   DNRRuleCondition,
+  ExtensionMetadata,
+  GeckoAddonManager,
+  GeckoSpecificSettings,
+  InstallRequest,
+  InstallResult,
+  MutableExtensionMetadata,
+  nsIFile,
+  TransformOptions,
+  ValidationError,
   // Validation types
   ValidationResult,
-  ValidationError,
   ValidationWarning,
+  WebAccessibleResourceEntry,
   // Internal types
   ZipEntry,
-  // AddonManager types
-  AddonInstallListener,
-  AddonInstall,
-  GeckoAddonManager,
-  CRXConverterModule,
-  nsIFile,
 } from "./types.ts";
 
 // Error types
@@ -64,40 +64,40 @@ export { CWSError, CWSErrorCode } from "./types.ts";
 // =============================================================================
 
 export {
-  // CRX format constants
-  CRX_MAGIC,
-  CRX2_VERSION,
-  CRX3_VERSION,
-  CRX_VERSIONS,
-  ZIP_SIGNATURE,
-  // Gecko compatibility
-  GECKO_MIN_VERSION,
-  EXTENSION_ID_SUFFIX,
-  // Download URLs
-  CRX_DOWNLOAD_URLS,
-  // Permissions
-  UNSUPPORTED_PERMISSIONS,
-  UNSUPPORTED_OPTIONAL_PERMISSIONS,
-  // URL patterns
-  CWS_URL_PATTERNS,
-  CWS_BASE_URLS,
   // HTTP
   CHROME_USER_AGENT,
+  CRX2_VERSION,
+  CRX3_VERSION,
   CRX_ACCEPT_HEADER,
-  // Validation
-  UNSUPPORTED_CODE_PATTERNS,
+  // Download URLs
+  CRX_DOWNLOAD_URLS,
+  // CRX format constants
+  CRX_MAGIC,
+  CRX_VERSIONS,
+  CWS_BASE_URLS,
+  // URL patterns
+  CWS_URL_PATTERNS,
+  DOWNLOAD_TIMEOUT_MS,
+  EXTENSION_ID_SUFFIX,
+  extractExtensionId,
+  // Gecko compatibility
+  GECKO_MIN_VERSION,
+  generateFirefoxId,
+  INSTALL_TIMEOUT_MS, // Utility functions
+  isChromeWebStoreUrl,
+  isOptionalPermissionAllowed,
+  isPermissionSupported,
   // Limits
   MAX_CRX_SIZE,
   MAX_FILE_SIZE,
-  DOWNLOAD_TIMEOUT_MS,
-  INSTALL_TIMEOUT_MS, // Utility functions
-  isChromeWebStoreUrl,
-  extractExtensionId,
-  generateFirefoxId,
-  isPermissionSupported,
-  isOptionalPermissionAllowed,
+  // Validation
+  UNSUPPORTED_CODE_PATTERNS,
+  UNSUPPORTED_OPTIONAL_PERMISSIONS,
+  // Permissions
+  UNSUPPORTED_PERMISSIONS,
   // Types
   type UnsupportedCodePattern,
+  ZIP_SIGNATURE,
 } from "./Constants.sys.mts";
 
 // =============================================================================
@@ -105,9 +105,9 @@ export {
 // =============================================================================
 
 export {
-  parseCRXHeader,
   extractZipFromCRX,
   isValidCRX,
+  parseCRXHeader,
 } from "./CRXParser.sys.mts";
 
 // =============================================================================
@@ -121,13 +121,13 @@ export { CRXConverter, CRXConverterClass } from "./CRXConverter.sys.mts";
 // =============================================================================
 
 export {
+  checkCompatibility,
+  extractApiPermissions,
+  extractHostPermissions,
+  getFirefoxExtensionId,
   transformManifest,
   transformManifestFull,
   validateManifest,
-  checkCompatibility,
-  getFirefoxExtensionId,
-  extractHostPermissions,
-  extractApiPermissions,
 } from "./ManifestTransformer.sys.mts";
 
 // =============================================================================
@@ -135,12 +135,12 @@ export {
 // =============================================================================
 
 export {
-  validateSourceCode,
-  validateSourceCodeFull,
-  validateMultipleFiles,
+  getValidationSummary,
   isJavaScriptFile,
   mightContainUnsupportedPatterns,
-  getValidationSummary,
+  validateMultipleFiles,
+  validateSourceCode,
+  validateSourceCodeFull,
 } from "./CodeValidator.sys.mts";
 
 // =============================================================================
@@ -148,9 +148,9 @@ export {
 // =============================================================================
 
 export {
+  countInvalidDomains,
   sanitizeDNRRules,
   validateDNRRule,
-  countInvalidDomains,
 } from "./DNRTransformer.sys.mts";
 
 // =============================================================================
@@ -158,21 +158,21 @@ export {
 // =============================================================================
 
 export {
-  writeArrayBufferToFile,
-  writeArrayBufferToFileAsync,
-  readFileToArrayBuffer,
-  readFileToArrayBufferAsync,
-  readInputStream,
-  readInputStreamToBuffer,
   createInputStream,
   createInputStreamFromString,
   createTempFile,
   createUniqueTempFile,
-  safeRemoveFile,
-  safeRemoveFiles,
+  ensureFileRemoved,
   fileExists,
   getFileSize,
-  ensureFileRemoved,
+  readFileToArrayBuffer,
+  readFileToArrayBufferAsync,
+  readInputStream,
+  readInputStreamToBuffer,
+  safeRemoveFile,
+  safeRemoveFiles,
+  writeArrayBufferToFile,
+  writeArrayBufferToFileAsync,
 } from "./FileUtils.sys.mts";
 
 // =============================================================================
@@ -180,22 +180,22 @@ export {
 // =============================================================================
 
 export {
-  // Reading
-  openZipReader,
-  openZipReaderFromBuffer,
-  readManifestFromZip,
-  listZipEntries,
-  zipHasEntry,
-  readAllZipEntries,
+  addZipEntry,
+  addZipEntryFromJSON,
+  addZipEntryFromString,
   // Writing
   createXpiFromCrx,
   createZipWriter,
-  writeManifestToZip,
-  addZipEntry,
-  addZipEntryFromString,
-  addZipEntryFromJSON,
   // Utilities
   getEntryExtension,
   isJavaScriptEntry,
   isJSONEntry,
+  listZipEntries,
+  // Reading
+  openZipReader,
+  openZipReaderFromBuffer,
+  readAllZipEntries,
+  readManifestFromZip,
+  writeManifestToZip,
+  zipHasEntry,
 } from "./ZipUtils.sys.mts";

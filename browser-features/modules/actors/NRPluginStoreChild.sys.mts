@@ -92,7 +92,7 @@ export class NRPluginStoreChild extends JSWindowActorChild {
     this.sendQuery("PluginStore:Install", { pluginId, metadata })
       .then((result) => callback(JSON.stringify(result)))
       .catch((error) =>
-        callback(JSON.stringify({ success: false, error: String(error) })),
+        callback(JSON.stringify({ success: false, error: String(error) }))
       );
   }
 
@@ -103,7 +103,7 @@ export class NRPluginStoreChild extends JSWindowActorChild {
     this.sendQuery("PluginStore:Uninstall", { pluginId })
       .then((result) => callback(JSON.stringify(result)))
       .catch((error) =>
-        callback(JSON.stringify({ success: false, error: String(error) })),
+        callback(JSON.stringify({ success: false, error: String(error) }))
       );
   }
 
@@ -114,7 +114,7 @@ export class NRPluginStoreChild extends JSWindowActorChild {
     this.sendQuery("PluginStore:IsInstalled", { pluginId })
       .then((result) => callback(JSON.stringify(result)))
       .catch((error) =>
-        callback(JSON.stringify({ installed: false, error: String(error) })),
+        callback(JSON.stringify({ installed: false, error: String(error) }))
       );
   }
 

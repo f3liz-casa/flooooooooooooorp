@@ -250,10 +250,9 @@ export class EventDispatcher {
       ? Object.getOwnPropertyDescriptor(HTMLTextAreaProto, "value")?.set
       : undefined;
 
-    const setter =
-      rawElement instanceof rawWin.HTMLInputElement
-        ? nativeInputValueSetter
-        : nativeTextAreaValueSetter;
+    const setter = rawElement instanceof rawWin.HTMLInputElement
+      ? nativeInputValueSetter
+      : nativeTextAreaValueSetter;
 
     if (setter) {
       return (value: string) => setter.call(rawElement, value);

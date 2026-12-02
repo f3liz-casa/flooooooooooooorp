@@ -193,7 +193,9 @@ export class FloorpNotesPrefsEngine extends NativePrefsEngine {
     } finally {
       this.notesUpload = null;
       if (FloorpNotesStorage.getSnapshot().epoch === expected) {
-        for (const [id, timestamp] of deferred) this._modified.set(id, timestamp);
+        for (const [id, timestamp] of deferred) {
+          this._modified.set(id, timestamp);
+        }
         if (deferred.size) this._tracker.modified = true;
       }
     }
