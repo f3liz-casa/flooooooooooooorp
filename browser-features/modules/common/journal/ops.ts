@@ -34,6 +34,7 @@ export const journalKey = {
   site: (baseDomain: string): JournalId => `site:${baseDomain.toLowerCase()}`,
   container: (userContextId: number): JournalId => `ctr:${userContextId}`,
   checkpoint: (uuid: string): JournalId => `ckpt:${uuid}`,
+  wordsMeta: "meta:words" as JournalId,
 };
 
 // ---------------------------------------------------------------------------
@@ -71,6 +72,11 @@ export const JOURNAL_SCHEMA: Record<string, AttrSchema> = {
   "visit/container": { type: "ref" },
   "visit/at": { type: "long" },
   "visit/until": { type: "long" },
+  /** The words of the title (Sudachi, see words.ts) and the site's name. */
+  "visit/word": { type: "string", card: "many" },
+
+  /** `meta:words`: which tokenizer made the `visit/word`s. */
+  "meta/words-mark": { type: "string" },
 
   "site/host": { type: "string" },
   "ctr/id": { type: "long" },
