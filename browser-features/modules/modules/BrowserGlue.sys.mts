@@ -110,7 +110,7 @@ const JS_WINDOW_ACTORS: {
       // The packaged settings chrome route and its about:hub alias remain
       // available for production.
       "chrome://noraneko-settings/*",
-      "about:*",
+      "about:hub*",
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },
@@ -274,7 +274,7 @@ const JS_WINDOW_ACTORS: {
     matches: [
       ...DEVELOPMENT_LOCALHOST_MATCHES,
       "chrome://noraneko-settings/*",
-      "about:*",
+      "about:hub*",
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },
@@ -314,7 +314,7 @@ const JS_WINDOW_ACTORS: {
     matches: [
       ...DEVELOPMENT_LOCALHOST_MATCHES,
       "chrome://noraneko-settings/*",
-      "about:*",
+      "about:hub*",
     ],
     ...DEVELOPMENT_WEB_ACTOR_OPTIONS,
   },
