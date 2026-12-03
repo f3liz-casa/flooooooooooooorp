@@ -58,21 +58,6 @@
 
 /* page header: one line of today under the description --------------------- */
 
-.today {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 0;
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--floorp-muted);
-  font-variant-numeric: tabular-nums;
-}
-.today > * + *::before {
-  content: "·";
-  margin: 0 8px;
-}
-
 /* sections ------------------------------------------------------------------ */
 
 .sectionBody {
@@ -133,11 +118,6 @@
   border: 1px solid var(--floorp-control-border);
   border-top: 4px solid var(--floorp-brand);
   background: var(--floorp-surface);
-}
-.carefulHead {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
 }
 /* A few short facts, one per line: lines to read, not a paragraph to
    skip. */
@@ -348,18 +328,6 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.backBadge {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 20px;
-  padding: 0 6px;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--floorp-muted);
-  background: var(--floorp-subtle);
 }
 .more {
   padding-left: 30px;
@@ -625,25 +593,6 @@
 .faviconStackItem:first-child {
   margin-left: 0;
 }
-.kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 6px;
-  font-size: 12px;
-  line-height: 1;
-  background: var(--floorp-subtle);
-  color: var(--floorp-muted);
-}
-.kindCount {
-  font-weight: 700;
-}
 .topicFoot {
   display: flex;
   flex-wrap: wrap;
@@ -683,11 +632,6 @@
 .nameInput:focus-visible {
   outline: 2px solid var(--floorp-focus);
   outline-offset: 2px;
-}
-.ownName {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--floorp-muted);
 }
 .nameForm {
   display: flex;

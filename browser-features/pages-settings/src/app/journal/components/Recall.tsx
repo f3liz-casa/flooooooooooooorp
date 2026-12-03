@@ -219,8 +219,6 @@ function TopicCard(
     ? ""
     : autoName;
   const times = topic.pages.map((p) => p.at);
-  const kinds = Object.entries(topic.kinds).sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
   const id = `topic-${topic.pages[0]?.visitKey ?? label}`;
   return (
     <article
@@ -243,11 +241,6 @@ function TopicCard(
           </button>
         )}
       </header>
-      {own !== null && !editing && (
-        <p className={styles.ownName}>
-          {t("journal.topicName.yours", { auto: autoName })}
-        </p>
-      )}
       {editing && (
         <TopicNameForm
           topic={{ ...topic, name: own }}
@@ -262,19 +255,8 @@ function TopicCard(
         />
       )}
       <p className={styles.meta}>
-        {t("journal.pagesCount", { count: topic.pages.length })} ·{" "}
         {fmt.span(Math.min(...times), Math.max(...times))}
       </p>
-      <div className={styles.kinds}>
-        {kinds.map(([kind, n]) => (
-          <span key={kind} className={styles.kind}>
-            {t(`journal.siteKind.${kind.split("/").pop()}`, {
-              defaultValue: kind.split("/").pop(),
-            })}
-            <span className={styles.kindCount}>{n}</span>
-          </span>
-        ))}
-      </div>
       <ul className={styles.pageList}>
         {topic.pages.slice(0, open ? 30 : 3).map((p) => (
           <PageLink key={p.visitKey} hit={p} suffix={suffix} />
@@ -350,7 +332,6 @@ export function Recall({ enabled }: { enabled: boolean }) {
     <Section
       id="recall"
       title={t("journal.recallTitle")}
-      lead={t("journal.recallLead")}
     >
       <div className={styles.recallControls}>
         <label className={styles.searchField}>

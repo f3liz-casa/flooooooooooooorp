@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import sections from "@/components/common/settings-sections.module.css";
-import { PageHeader } from "./components/PageHeader.tsx";
 import {
   getJournalEnabled,
   getJournalRetentionDays,
@@ -29,11 +28,10 @@ import styles from "./journal.module.css";
  * asks nothing.
  */
 export default function Page() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [enabled, setEnabled] = React.useState<boolean | null>(null);
   const [running, setRunning] = React.useState(false);
   const [retentionDays, setRetentionDays] = React.useState(30);
-  const [lossCount, setLossCount] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     void getJournalEnabled().then(setEnabled);
@@ -65,10 +63,16 @@ export default function Page() {
       className={`floorp-settings-page ${sections.page} ${styles.page}`}
       lang={i18n.language || undefined}
     >
-      <PageHeader enabled={active} lossCount={lossCount} />
+      {
+        /* No description: the section headings below already say what the
+          page is for, and a line saying it again teaches the eye to skip. */
+      }
+      <div className="floorp-page-header">
+        <h1 className="floorp-page-heading">{t("pages.journal")}</h1>
+      </div>
       <div className={sections.sections}>
         {careful && record}
-        <Losses enabled={active} onCount={setLossCount} />
+        <Losses enabled={active} />
         <Recall enabled={active} />
         <Moment enabled={active} />
         {!careful && record}

@@ -99,7 +99,6 @@ export function Moment({ enabled }: { enabled: boolean }) {
     <Section
       id="moment"
       title={t("journal.momentTitle")}
-      lead={t("journal.momentLead")}
     >
       <details
         className={styles.disclosure}
@@ -239,7 +238,6 @@ export function Moment({ enabled }: { enabled: boolean }) {
               <dt>{t("journal.replaceOpens")}</dt>
               <dd>
                 {t("journal.replaceOpensCount", {
-                  time: fmt.full(at),
                   count: preview?.tabs.length ?? 0,
                 })}
               </dd>

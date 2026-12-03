@@ -113,8 +113,6 @@ async function call<T>(op: string, args?: unknown): Promise<T> {
 export const journalApi = {
   status: () => call<JournalStatus>("status"),
   losses: (days = 7) => call<JournalLoss[]>("losses", { days }),
-  dayStats: (from: number, to: number) =>
-    call<{ pages: number }>("dayStats", { from, to }),
   moments: (limit = 40) => call<JournalMoment[]>("moments", { limit }),
   stateAt: (at: number) => call<JournalPreview>("stateAt", { at }),
   search: (text: string, from: number, to: number) =>

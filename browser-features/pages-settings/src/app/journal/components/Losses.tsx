@@ -8,7 +8,6 @@ import {
   ListChecks,
   RotateCcw,
   ShieldCheck,
-  Undo2,
 } from "lucide-react";
 import {
   journalApi,
@@ -46,10 +45,9 @@ function useRestoreMessage() {
 }
 
 function LossCard(
-  { loss, featured, onDone }: {
+  { loss, featured }: {
     loss: JournalLoss;
     featured: boolean;
-    onDone: () => void;
   },
 ) {
   const { t } = useTranslation();
@@ -85,7 +83,6 @@ function LossCard(
     try {
       const r = await journalApi.restoreLoss(loss, keys);
       setResult(r);
-      if (r.success) onDone();
     } catch (e) {
       setResult({ success: false, error: String(e) });
     } finally {
@@ -96,6 +93,8 @@ function LossCard(
   const shownTabs = loss.tabs.slice(0, featured ? 5 : 3);
   const done = result?.success === true;
   const targets = loss.workspaces.filter((w) => w.tabCount > 0);
+  const others = targets.filter((w) => !w.removed);
+  const recreate = !done && removed.some((w) => !w.exists);
 
   return (
     <article
@@ -117,10 +116,15 @@ function LossCard(
         {fmt.relative(loss.end)}
       </time>
       <div className={styles.lossBody}>
-        {targets.length > 0 && (
+        {
+          /* The removed workspace is already named in the headline: list
+            only the other places, and say once that it is made again. */
+        }
+        {recreate && <p className={styles.meta}>{t("journal.willRecreate")}</p>}
+        {others.length > 0 && (
           <div className={styles.wsRow}>
             <span className={styles.wsRowLabel}>{t("journal.backTo")}</span>
-            {targets.map((w) => (
+            {others.map((w) => (
               <WorkspaceChip
                 key={w.workspaceId}
                 name={w.name || t("journal.unnamed")}
@@ -143,15 +147,6 @@ function LossCard(
                   </span>
                   <span className={styles.tabHost}>{hostOf(tab.url)}</span>
                 </span>
-                {tab.pages > 1 && (
-                  <span
-                    className={styles.backBadge}
-                    title={t("journal.backHint")}
-                  >
-                    <Undo2 size={12} aria-hidden="true" />
-                    {tab.pages - 1}
-                  </span>
-                )}
               </li>
             ))}
             {loss.tabs.length > shownTabs.length && (
@@ -279,19 +274,11 @@ function LossCard(
 }
 
 export function Losses(
-  { enabled, onCount }: {
-    enabled: boolean;
-    onCount?: (count: number) => void;
-  },
+  { enabled }: { enabled: boolean },
 ) {
   const { t } = useTranslation();
   const [losses, setLosses] = React.useState<JournalLoss[] | null>(null);
   const [failed, setFailed] = React.useState(false);
-  const [restored, setRestored] = React.useState<Set<string>>(new Set());
-
-  React.useEffect(() => {
-    if (losses) onCount?.(losses.filter((l) => !restored.has(l.id)).length);
-  }, [losses, restored, onCount]);
 
   const load = React.useCallback(() => {
     journalApi.losses(7).then((l) => {
@@ -343,8 +330,6 @@ export function Losses(
               key={loss.id}
               loss={loss}
               featured={i === 0}
-              onDone={() =>
-                setRestored((r) => new Set([...r, loss.id]))}
             />
           ))}
         </div>

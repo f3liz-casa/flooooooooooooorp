@@ -70,7 +70,6 @@ export function RecordSettings(
       lead={t("journal.recordIntro")}
     >
       <div className={styles.careful}>
-        <p className={styles.carefulHead}>{t("journal.readBeforeDeciding")}</p>
         <ul id="record-facts" className={styles.facts}>
           {FACTS.map((fact) => (
             <li key={fact}>
