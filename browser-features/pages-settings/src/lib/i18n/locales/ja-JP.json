@@ -1127,7 +1127,7 @@
         }
     },
     "journal": {
-        "pageDescription": "閉じたタブを戻す、前に見たページを探す。記録はこのパソコンの中だけです。",
+        "pageDescription": "閉じたタブを戻す、前に見たページを探す。",
         "lossesTitle": "戻せるタブ",
         "lossesLead": "元の場所に戻します。いま開いているタブはそのままです。",
         "loss": {
@@ -1201,7 +1201,7 @@
         "replaceConfirmTitle": "{{time}} の状態に置き換えますか？",
         "cancel": "キャンセル",
         "enabled": "ブラウザ日記に記録する",
-        "recordDescription": "タブの開け閉め、ワークスペース、見たページの題名を記録します。履歴を消すと、日記からも消えます。",
+        "recordDescription": "タブの開け閉め、ワークスペース、見たページの題名とアドレスを記録しています。オフにしても、それまでの記録は残ります。",
         "restartToStart": "次に Floorp を起動したときから記録を始めます。",
         "turnOnFirst": "ブラウザ日記の記録が始まると使えます。",
         "errors": {
@@ -1227,32 +1227,13 @@
             "nora": "そのほか"
         },
         "todayLabel": "今日のようす",
-        "todayPages_one": "今日見たページ {{count}}",
-        "todayPages_other": "今日見たページ {{count}}",
+        "todayPages_one": "今日 {{count}} 回ページを開きました",
+        "todayPages_other": "今日 {{count}} 回ページを開きました",
         "lostCount_one": "戻せるもの {{count}} 件",
         "lostCount_other": "戻せるもの {{count}} 件",
         "nothingLost": "戻すものはありません",
-        "recordIntro": "閉じたタブを戻す、前に見たページを探すための記録です。いまは何も記録していません。",
+        "recordIntro": "閉じたタブを戻したり、前に見たページを探したりするための記録です。プライベートウィンドウは記録しません。",
         "startsNext": "有効にすると、次に Floorp を起動したときから記録を始めます。",
-        "facts": {
-            "records": {
-                "term": "記録するもの",
-                "desc": "タブの開け閉め、ワークスペース、ページの題名とアドレス。検索した言葉が入ったアドレスも含みます。"
-            },
-            "skips": {
-                "term": "記録しないもの",
-                "desc": "プライベートウィンドウ、ページの中身。履歴を残さない設定なら、何も記録しません。"
-            },
-            "erase": {
-                "term": "消えるとき",
-                "desc_one": "{{count}} 日で自動で消えます。履歴を消すと、同じ範囲が消えます。",
-                "desc_other": "{{count}} 日で自動で消えます。履歴を消すと、同じ範囲が消えます。"
-            },
-            "where": {
-                "term": "置き場所",
-                "desc": "このパソコンの中だけ。同じプロファイルを使う人には見えます。"
-            }
-        },
         "topicName": {
             "edit": "「{{name}}」の名前を変える",
             "label": "話題の名前",
@@ -1276,9 +1257,16 @@
         "replaceOpensCount_one": "{{time}} に開いていた {{count}} 個のタブ",
         "replaceOpensCount_other": "{{time}} に開いていた {{count}} 個のタブ",
         "replaceUndo": "元に戻すには",
-        "replaceUndoHow": "置き換える前の状態は「バックアップ」に自動で保存されます。そこから戻せます。",
+        "replaceUndoHow": "置き換える前の状態は、設定の「バックアップ」に自動で保存されます。そこから戻せます。",
         "replaceAlternative": "足りないタブを足すだけなら、「足りないタブを元の場所に足す」で何も閉じずに済みます。",
         "replaceConfirmButton_one": "{{count}} 個のタブを閉じて置き換える",
-        "replaceConfirmButton_other": "{{count}} 個のタブを閉じて置き換える"
+        "replaceConfirmButton_other": "{{count}} 個のタブを閉じて置き換える",
+        "careful": {
+            "searchWords": "検索した言葉も記録されます。検索結果のページのアドレスに入っているためです。",
+            "keeping_one": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
+            "keeping_other": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
+            "visible": "記録はこのパソコンの中だけにあり、同じプロファイルを使う人には見えます。"
+        },
+        "historyNote": "Floorp の履歴を消すと、日記の同じ範囲も消すようにしています（動作はまだ確認中です）。"
     }
 }

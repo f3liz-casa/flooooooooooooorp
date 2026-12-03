@@ -139,25 +139,34 @@
   font-weight: 700;
   line-height: 1.5;
 }
-/* Term on the left, the fact on the right: four short lines to read, not a
-   paragraph to skip. */
-.facts,
+/* A few short facts, one per line: lines to read, not a paragraph to
+   skip. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  line-height: 1.6;
+}
+.facts li::marker {
+  color: var(--floorp-brand);
+}
+/* What replacing does: the term on the left, the fact on the right. */
 .consequences {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 10px 20px;
   margin: 0;
 }
-.facts > div,
 .consequences > div {
   display: contents;
 }
-.facts dt,
 .consequences dt {
   font-weight: 650;
   line-height: 1.6;
 }
-.facts dd,
 .consequences dd {
   margin: 0;
   line-height: 1.6;
@@ -167,12 +176,10 @@
   border-top: 1px solid var(--floorp-line);
 }
 @container (max-width: 560px) {
-  .facts,
   .consequences {
     grid-template-columns: 1fr;
     gap: 2px;
   }
-  .facts dd,
   .consequences dd {
     margin-bottom: 8px;
   }

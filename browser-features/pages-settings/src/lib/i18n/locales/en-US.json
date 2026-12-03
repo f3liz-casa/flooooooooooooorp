@@ -1131,7 +1131,7 @@
         }
     },
     "journal": {
-        "pageDescription": "Bring closed tabs back. Find pages you saw. The journal stays on this computer.",
+        "pageDescription": "Bring closed tabs back. Find pages you saw.",
         "lossesTitle": "Tabs you can bring back",
         "lossesLead": "They go back where they were. Your open tabs stay as they are.",
         "loss": {
@@ -1205,7 +1205,7 @@
         "replaceConfirmTitle": "Replace everything with {{time}}?",
         "cancel": "Cancel",
         "enabled": "Record the browser journal",
-        "recordDescription": "Records tabs opening and closing, workspaces, and the titles of pages you visit. Clearing history clears it from the journal too.",
+        "recordDescription": "Recording tab openings and closings, workspaces, and the titles and addresses of pages you visit. Turning it off keeps what was recorded.",
         "restartToStart": "Recording starts the next time Floorp starts.",
         "turnOnFirst": "Available once the browser journal is recording.",
         "errors": {
@@ -1231,32 +1231,13 @@
             "nora": "Other"
         },
         "todayLabel": "Today",
-        "todayPages_one": "{{count}} page today",
-        "todayPages_other": "{{count}} pages today",
+        "todayPages_one": "{{count}} page visit today",
+        "todayPages_other": "{{count}} page visits today",
         "lostCount_one": "{{count}} thing to bring back",
         "lostCount_other": "{{count}} things to bring back",
         "nothingLost": "Nothing to bring back",
-        "recordIntro": "A record for bringing closed tabs back and finding pages you saw. Nothing is recorded now.",
+        "recordIntro": "A record for bringing closed tabs back and finding pages you saw. Private windows are not recorded.",
         "startsNext": "Once on, it starts recording the next time Floorp starts.",
-        "facts": {
-            "records": {
-                "term": "What it keeps",
-                "desc": "Tabs opening and closing, workspaces, page titles and addresses. Addresses with your search words, too."
-            },
-            "skips": {
-                "term": "What it does not keep",
-                "desc": "Private windows, page contents. Nothing at all while history is off."
-            },
-            "erase": {
-                "term": "When it goes away",
-                "desc_one": "After {{count}} day, on its own. Clearing history clears the same range.",
-                "desc_other": "After {{count}} days, on its own. Clearing history clears the same range."
-            },
-            "where": {
-                "term": "Where it stays",
-                "desc": "Only on this computer. People on the same profile can see it."
-            }
-        },
         "topicName": {
             "edit": "Rename “{{name}}”",
             "label": "Topic name",
@@ -1280,9 +1261,16 @@
         "replaceOpensCount_one": "The {{count}} tab open at {{time}}",
         "replaceOpensCount_other": "The {{count}} tabs open at {{time}}",
         "replaceUndo": "To undo",
-        "replaceUndoHow": "What is open now is saved to Backups first, and can be restored from there.",
+        "replaceUndoHow": "What is open now is saved first to Backups in Settings, and can be restored from there.",
         "replaceAlternative": "To only add the missing tabs, use “Add the missing tabs where they were”: nothing closes.",
         "replaceConfirmButton_one": "Close {{count}} tab and replace",
-        "replaceConfirmButton_other": "Close {{count}} tabs and replace"
+        "replaceConfirmButton_other": "Close {{count}} tabs and replace",
+        "careful": {
+            "searchWords": "What you search for is recorded too: it is in the address of the results page.",
+            "keeping_one": "While recording, anything older than {{count}} day is cleared. Turning it off keeps what was recorded until then.",
+            "keeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
+            "visible": "It stays on this computer, and anyone using the same profile can see it."
+        },
+        "historyNote": "Clearing Floorp's history is meant to clear the same range from the journal (this is still being checked)."
     }
 }

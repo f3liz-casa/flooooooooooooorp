@@ -3,16 +3,22 @@ import { Switch } from "@/components/common/switch.tsx";
 import { Section } from "./Section.tsx";
 import styles from "../journal.module.css";
 
-const FACTS = ["records", "skips", "erase", "where"] as const;
+/**
+ * Only what a reader would guess wrong if it were not said. What they would
+ * guess right (private windows are not recorded, page contents are not)
+ * is left to the section's lead: said once, where skimming is fine, so it
+ * does not teach the eye that this panel holds nothing new.
+ */
+const FACTS = ["searchWords", "keeping", "visible"] as const;
 
 /**
  * Whether the journal records.
  *
  * Before it does, this is the one place on the page to read closely, and it
  * is built for that, not only told so: it is the only framed panel on an
- * otherwise unframed page, it comes first, what it keeps is laid out as a
- * short list of plain facts, and the switch comes after them, so the eye
- * meets the facts on its way to the decision.
+ * otherwise unframed page, it comes first, it holds three short facts, and
+ * the switch comes after them, so the eye meets the facts on its way to the
+ * decision.
  *
  * Once recording, it is an ordinary settings row at the bottom.
  */
@@ -48,6 +54,7 @@ export function RecordSettings(
               {t("journal.enabled")}
             </p>
             <p className={styles.muted}>{t("journal.recordDescription")}</p>
+            <p className={styles.muted}>{t("journal.historyNote")}</p>
             {note}
           </div>
           {toggle}
@@ -64,16 +71,13 @@ export function RecordSettings(
     >
       <div className={styles.careful}>
         <p className={styles.carefulHead}>{t("journal.readBeforeDeciding")}</p>
-        <dl id="record-facts" className={styles.facts}>
+        <ul id="record-facts" className={styles.facts}>
           {FACTS.map((fact) => (
-            <div key={fact}>
-              <dt>{t(`journal.facts.${fact}.term`)}</dt>
-              <dd>
-                {t(`journal.facts.${fact}.desc`, { count: retentionDays })}
-              </dd>
-            </div>
+            <li key={fact}>
+              {t(`journal.careful.${fact}`, { count: retentionDays })}
+            </li>
           ))}
-        </dl>
+        </ul>
         <div className={styles.carefulDecision}>
           <div>
             <p id="record-switch-label" className={styles.settingLabel}>
