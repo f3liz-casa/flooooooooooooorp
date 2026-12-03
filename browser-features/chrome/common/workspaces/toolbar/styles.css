@@ -406,6 +406,11 @@
   width: 100%;
 }
 
+/* Deleted workspaces (browser journal), after the archived ones. */
+.workspaceRestoreTitle ~ .workspaceRestoreTitle {
+  margin-top: 8px;
+}
+
 .workspaceRestoreStatus {
   width: 100%;
   text-align: start;

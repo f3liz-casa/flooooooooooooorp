@@ -109,7 +109,12 @@
       "restore-time-hours": "{{hours}} 時間前",
       "restore-time-hours_plural": "{{hours}} 時間前",
       "restore-time-days": "{{days}} 日前",
-      "restore-time-days_plural": "{{days}} 日前"
+      "restore-time-days_plural": "{{days}} 日前",
+      "removed-title": "消したワークスペース",
+      "removed-unnamed": "名前のないワークスペース",
+      "removed-item": "「{{name}}」をタブごと開き直す",
+      "removed-error": "ワークスペースを開き直せませんでした。",
+      "removed-all-open": "このワークスペースのタブは、すべてほかの場所で開いています。"
     },
     "menu": {
       "moveTabToAnotherWorkspace": "タブを他のワークスペースに移動",

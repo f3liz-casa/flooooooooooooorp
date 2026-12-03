@@ -20,9 +20,11 @@ import {
   snapshotToBackupFile,
 } from "./backup-file.ts";
 import { JournalRecorder, TAB_KEY_VALUE } from "./recorder.ts";
+import { removedWorkspaces } from "./removed-workspaces.ts";
 import type {
   BrowserJournalFuncs,
   JournalRestoreResult,
+  RemovedWorkspace,
   RestoreRequest,
   SessionStoreLike,
 } from "./types.ts";
@@ -248,6 +250,25 @@ function showWorkspaceNamed(name: string): boolean {
   }
 }
 
+/** Deleted workspaces for the workspace panel; [] when they cannot be read. */
+async function listRemovedWorkspaces(
+  journal: BrowserJournalService,
+  hiddenIds: string[],
+): Promise<RemovedWorkspace[]> {
+  try {
+    return removedWorkspaces(
+      await journal.losses(7),
+      parseLiveWorkspaces(
+        Services.prefs.getStringPref(WORKSPACE_STORE_PREF, "{}"),
+      ),
+      new Set(hiddenIds),
+    );
+  } catch (e) {
+    console.error(LOG, "deleted workspaces", e);
+    return [];
+  }
+}
+
 @noraComponent(import.meta.hot)
 export default class BrowserJournal extends NoraComponentBase {
   init(): void {
@@ -279,11 +300,14 @@ export default class BrowserJournal extends NoraComponentBase {
     recorder.start();
     onCleanup(() => recorder.stop());
 
-    // For the settings page's time machine (NRJournal actor).
+    // For the settings page's time machine (NRJournal actor), and the
+    // workspace panel's list of deleted workspaces.
     const funcs: BrowserJournalFuncs = {
       restore: (request) => restoreFromJournal(journal, sessionStore, request),
       openPages,
       showWorkspaceNamed,
+      removedWorkspaces: (hiddenIds) =>
+        listRemovedWorkspaces(journal, hiddenIds),
     };
     (window as Window & { browserJournalFuncs?: BrowserJournalFuncs })
       .browserJournalFuncs = funcs;

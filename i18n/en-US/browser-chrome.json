@@ -109,7 +109,12 @@
       "restore-time-hours": "{{hours}} hour ago",
       "restore-time-hours_plural": "{{hours}} hours ago",
       "restore-time-days": "{{days}} day ago",
-      "restore-time-days_plural": "{{days}} days ago"
+      "restore-time-days_plural": "{{days}} days ago",
+      "removed-title": "Deleted workspaces",
+      "removed-unnamed": "Unnamed workspace",
+      "removed-item": "Reopen “{{name}}” with its tabs",
+      "removed-error": "Could not reopen the workspace.",
+      "removed-all-open": "Every tab of this workspace is already open somewhere else."
     },
     "menu": {
       "moveTabToAnotherWorkspace": "Move Tab to Another Workspace",

@@ -99,4 +99,24 @@ export interface BrowserJournalFuncs {
     pages: { url: string; title: string }[],
   ): Promise<JournalRestoreResult>;
   showWorkspaceNamed(name: string): boolean;
+  /**
+   * Workspaces deleted in the last week whose tabs the journal has, newest
+   * first, leaving out the ids in `hiddenIds` (archived ones).
+   */
+  removedWorkspaces(hiddenIds: string[]): Promise<RemovedWorkspace[]>;
 }
+
+/** A deleted workspace the journal can bring back (removed-workspaces.ts). */
+export type RemovedWorkspace = {
+  /** The id it had. */
+  workspaceId: string;
+  /** Its name, by the journal; "" when it never had one recorded. */
+  name: string;
+  icon: string;
+  tabCount: number;
+  /** When it was deleted. */
+  removedAt: number;
+  /** A moment that still has its tabs: just before it was deleted. */
+  at: number;
+  tabKeys: string[];
+};

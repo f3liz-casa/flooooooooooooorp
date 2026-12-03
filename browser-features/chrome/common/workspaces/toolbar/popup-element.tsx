@@ -11,6 +11,10 @@ import { selectedWorkspaceID, workspacesDataStore } from "../data/data.ts";
 import i18next from "i18next";
 import { addI18nObserver } from "#i18n/config-browser-chrome.ts";
 import type { WorkspaceArchiveSummary } from "../utils/archive-types.ts";
+import type {
+  BrowserJournalFuncs,
+  RemovedWorkspace,
+} from "../../browser-journal/types.ts";
 
 const translationKeys = {
   createNew: "workspaces.popup.create-new",
@@ -29,7 +33,20 @@ const translationKeys = {
   restoreTimeMinutes: "workspaces.popup.restore-time-minutes",
   restoreTimeHours: "workspaces.popup.restore-time-hours",
   restoreTimeDays: "workspaces.popup.restore-time-days",
+  removedTitle: "workspaces.popup.removed-title",
+  removedUnnamed: "workspaces.popup.removed-unnamed",
+  removedItem: "workspaces.popup.removed-item",
+  removedError: "workspaces.popup.removed-error",
+  removedAllOpen: "workspaces.popup.removed-all-open",
 };
+
+/**
+ * The browser journal, when it records: it knows the tabs of deleted
+ * workspaces. Unset otherwise, and the panel lists archives only.
+ */
+const journalFuncs = (): BrowserJournalFuncs | null =>
+  (window as Window & { browserJournalFuncs?: BrowserJournalFuncs })
+    .browserJournalFuncs ?? null;
 
 const translate = (
   key: string,
@@ -58,6 +75,12 @@ const getTranslations = () => ({
     translate(translationKeys.restoreTimeHours, { hours }),
   restoreTimeDays: (days: number) =>
     translate(translationKeys.restoreTimeDays, { days }),
+  removedTitle: translate(translationKeys.removedTitle),
+  removedUnnamed: translate(translationKeys.removedUnnamed),
+  removedItem: (name: string) =>
+    translate(translationKeys.removedItem, { name }),
+  removedError: translate(translationKeys.removedError),
+  removedAllOpen: translate(translationKeys.removedAllOpen),
 });
 
 export function PopupElement(props: { ctx: WorkspacesService }) {
@@ -66,6 +89,9 @@ export function PopupElement(props: { ctx: WorkspacesService }) {
   const [archivedWorkspaces, setArchivedWorkspaces] = createSignal<
     WorkspaceArchiveSummary[]
   >([]);
+  const [removedWorkspaces, setRemovedWorkspaces] = createSignal<
+    RemovedWorkspace[]
+  >([]);
   const [isLoadingRestore, setIsLoadingRestore] = createSignal(false);
   const [restoreError, setRestoreError] = createSignal<string | null>(null);
 
@@ -73,6 +99,7 @@ export function PopupElement(props: { ctx: WorkspacesService }) {
     setIsRestoreMode(false);
     setRestoreError(null);
     setArchivedWorkspaces([]);
+    setRemovedWorkspaces([]);
     setIsLoadingRestore(false);
   };
 
@@ -120,6 +147,12 @@ export function PopupElement(props: { ctx: WorkspacesService }) {
     try {
       const list = await props.ctx.listArchivedWorkspaces();
       setArchivedWorkspaces(list);
+      // An archived workspace was deleted too: the archive lists it already.
+      setRemovedWorkspaces(
+        await journalFuncs()?.removedWorkspaces(
+          list.map((item) => item.workspaceId),
+        ) ?? [],
+      );
     } catch (error) {
       console.error("WorkspacesPopup: failed to load archives", error);
       setRestoreError(texts().restoreError);
@@ -153,6 +186,43 @@ export function PopupElement(props: { ctx: WorkspacesService }) {
       console.error("WorkspacesPopup: failed to restore workspace", error);
       await loadArchivedWorkspaces();
       setRestoreError(texts().restoreError);
+    }
+  };
+
+  /** Opens a deleted workspace again from the journal, and shows it. */
+  const handleReopen = async (item: RemovedWorkspace) => {
+    const funcs = journalFuncs();
+    if (!funcs) return;
+    setIsLoadingRestore(true);
+    setRestoreError(null);
+    try {
+      const result = await funcs.restore({
+        at: item.at,
+        how: "add",
+        workspaceId: item.workspaceId,
+        tabKeys: item.tabKeys,
+      });
+      if (!result.success) {
+        setRestoreError(
+          result.error === "nothing-to-restore"
+            ? texts().removedAllOpen
+            : texts().removedError,
+        );
+        return;
+      }
+      // The restore makes it again under a new id, with its name.
+      const id = item.name
+        ? workspacesDataStore.order.find((wsId) =>
+          props.ctx.getRawWorkspace(wsId)?.name === item.name
+        )
+        : undefined;
+      if (id) props.ctx.changeWorkspace(id);
+      resetRestoreState();
+    } catch (error) {
+      console.error("WorkspacesPopup: failed to reopen workspace", error);
+      setRestoreError(texts().removedError);
+    } finally {
+      setIsLoadingRestore(false);
     }
   };
 
@@ -276,6 +346,57 @@ export function PopupElement(props: { ctx: WorkspacesService }) {
                                   void handleDelete(item.archiveId, event);
                                 }}
                               />
+                            </xul:hbox>
+                          );
+                        }}
+                      </For>
+                    </Show>
+                    <Show when={removedWorkspaces().length > 0}>
+                      <xul:label class="workspaceRestoreTitle">
+                        {texts().removedTitle}
+                      </xul:label>
+                      <For each={removedWorkspaces()}>
+                        {(item) => {
+                          const name = () =>
+                            item.name || texts().removedUnnamed;
+                          return (
+                            <xul:hbox
+                              class="workspaceRestoreItem"
+                              align="center"
+                            >
+                              <xul:hbox
+                                class="workspaceRestoreItemButton"
+                                align="center"
+                                flex="1"
+                                tooltiptext={texts().removedItem(name())}
+                                onClick={() => handleReopen(item)}
+                              >
+                                <xul:image
+                                  class="workspaceRestoreItemIcon"
+                                  src={props.ctx.iconCtx.getWorkspaceIconUrl(
+                                    item.icon || null,
+                                  )}
+                                />
+                                <xul:vbox
+                                  class="workspaceRestoreItemContent"
+                                  flex="1"
+                                >
+                                  <xul:label class="workspaceRestoreItemName">
+                                    {name()}
+                                  </xul:label>
+                                  <xul:hbox class="workspaceRestoreItemMeta">
+                                    <xul:label class="workspaceRestoreItemMetaText">
+                                      {texts().restoreTabCount(item.tabCount)}
+                                    </xul:label>
+                                    <xul:label class="workspaceRestoreItemMetaSeparator">
+                                      /
+                                    </xul:label>
+                                    <xul:label class="workspaceRestoreItemMetaText">
+                                      {formatRelativeTime(item.removedAt)}
+                                    </xul:label>
+                                  </xul:hbox>
+                                </xul:vbox>
+                              </xul:hbox>
                             </xul:hbox>
                           );
                         }}
