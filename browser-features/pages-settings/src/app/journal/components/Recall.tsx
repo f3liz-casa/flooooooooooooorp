@@ -12,7 +12,6 @@ import {
   DAY,
   groupName,
   hostOf,
-  hueOf,
   startOfDay,
   useFormat,
 } from "../format.ts";
@@ -200,7 +199,7 @@ function TopicNameForm(
 }
 
 function TopicCard(
-  { topic, index }: { topic: JournalTopic; index: number },
+  { topic }: { topic: JournalTopic },
 ) {
   const { t } = useTranslation();
   const fmt = useFormat();
@@ -220,11 +219,6 @@ function TopicCard(
   return (
     <article
       className={styles.topic}
-      style={{
-        "--hue": hueOf(topic.label[0] ?? ""),
-        "--i": index,
-        "--tilt": index % 2 === 0 ? "-0.6deg" : "0.6deg",
-      } as React.CSSProperties}
       aria-labelledby={id}
     >
       <header className={styles.topicHead}>
@@ -435,11 +429,10 @@ export function Recall({ enabled }: { enabled: boolean }) {
             <p className={styles.muted}>{t("journal.noTopics")}</p>
           )}
           <div className={styles.topicGrid}>
-            {(topics ?? []).slice(0, 9).map((topic, i) => (
+            {(topics ?? []).slice(0, 9).map((topic) => (
               <TopicCard
                 key={`${topic.pages[0]?.visitKey}:${topic.name ?? ""}`}
                 topic={topic}
-                index={i}
               />
             ))}
           </div>

@@ -45,10 +45,9 @@ function useRestoreMessage() {
 }
 
 function LossCard(
-  { loss, featured, index, onDone }: {
+  { loss, featured, onDone }: {
     loss: JournalLoss;
     featured: boolean;
-    index: number;
     onDone: () => void;
   },
 ) {
@@ -104,26 +103,19 @@ function LossCard(
       data-featured={featured ? "" : undefined}
       data-done={done ? "" : undefined}
       aria-labelledby={titleId}
-      style={{ "--i": index } as React.CSSProperties}
     >
-      {done && (
-        <span className={styles.stamp} aria-hidden="true">
-          {t("journal.stamp")}
-        </span>
-      )}
       <span className={styles.lossIcon} aria-hidden="true">
         {done ? <CheckCircle2 size="1.15em" /> : <Icon size="1.15em" />}
       </span>
       <h3 id={titleId} className={styles.lossTitle}>{headline}</h3>
+      <time
+        className={styles.lossWhen}
+        dateTime={new Date(loss.end).toISOString()}
+        title={fmt.full(loss.end)}
+      >
+        {fmt.relative(loss.end)}
+      </time>
       <div className={styles.lossBody}>
-        <p className={styles.meta}>
-          <time dateTime={new Date(loss.end).toISOString()}>
-            {fmt.relative(loss.end)}
-          </time>
-          <span aria-hidden="true">·</span>
-          {fmt.full(loss.end)}
-        </p>
-
         {targets.length > 0 && (
           <div className={styles.wsRow}>
             <span className={styles.wsRowLabel}>{t("journal.backTo")}</span>
@@ -359,7 +351,6 @@ export function Losses(
               key={loss.id}
               loss={loss}
               featured={i === 0}
-              index={i}
               onDone={() =>
                 setRestored((r) => new Set([...r, loss.id]))}
             />

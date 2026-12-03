@@ -121,6 +121,7 @@
 .blockLead {
   display: block;
   grid-column: 2;
+  max-width: 42em;
   font-size: 13px;
   line-height: 1.6;
   color: var(--floorp-muted);
@@ -158,7 +159,7 @@
 .lossCard {
   --tone: var(--j-rescue);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 10px;
   row-gap: 8px;
   align-items: start;
@@ -175,16 +176,14 @@
   --tone: var(--j-moment);
 }
 .lossCard[data-featured] {
-  padding: 20px 22px;
+  padding: 18px 20px;
   background:
     linear-gradient(
     90deg,
-    color-mix(in oklch, var(--tone) 9%, transparent),
+    color-mix(in oklch, var(--tone) 7%, transparent),
     transparent 55%
   ),
     var(--floorp-surface);
-  box-shadow: 0 8px 28px -18px color-mix(in oklch, var(--tone) 70%,
-    transparent);
 }
 .lossCard[data-done] {
   --tone: var(--j-ok);
@@ -209,8 +208,19 @@
   font-weight: 700;
   text-wrap: pretty;
 }
+/* When, at the right of the title: the two things read first. */
+.lossWhen {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--floorp-muted);
+  font-variant-numeric: tabular-nums;
+}
 .lossBody {
-  grid-column: 2;
+  grid-column: 2 / 4;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -268,8 +278,9 @@
   color: var(--floorp-ink);
 }
 
-/* Rows of an icon and two lines (title, address): the icon goes with the
-   title's line. The title's line is 20px, the icon 20px. */
+/* One line per page, for reading down the list: icon, title, and the site
+   (and time) at the right edge, where the eye can run down a column of
+   them. The title's line is 20px, the icon 20px. */
 .tabPreview,
 .pageList,
 .tabMini {
@@ -284,7 +295,7 @@
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
-  padding: 4px 0;
+  padding: 3px 0;
 }
 .pickRow input {
   width: 16px;
@@ -294,11 +305,14 @@
 }
 .tabText {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 12px;
   flex: 1 1 auto;
   min-width: 0;
 }
 .tabTitle {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 14px;
   line-height: 20px;
   overflow: hidden;
@@ -306,9 +320,13 @@
   text-overflow: ellipsis;
 }
 .tabHost {
-  font-size: 11px;
-  line-height: 16px;
+  flex: 0 1 auto;
+  max-width: 45%;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: right;
   color: var(--floorp-muted);
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -582,10 +600,7 @@
   padding: 14px 16px;
   border-radius: var(--j-radius);
   border: 1px solid var(--floorp-line);
-  border-top: 4px solid oklch(0.7 0.12 var(--hue));
-  background:
-    linear-gradient(180deg, oklch(0.7 0.12 var(--hue) / 0.07), transparent 40%),
-    var(--floorp-surface);
+  background: var(--floorp-surface);
 }
 .topicHead {
   display: flex;
@@ -684,7 +699,6 @@
   border-right: 2px solid var(--floorp-muted);
   border-bottom: 2px solid var(--floorp-muted);
   transform: translateY(-2px) rotate(45deg);
-  transition: transform 150ms;
 }
 .disclosure[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
@@ -822,7 +836,7 @@
 }
 .recordFacts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 10px;
   margin: 12px 0 0;
 }
@@ -906,37 +920,13 @@
 .skeletonCard {
   height: 92px;
   border-radius: var(--j-radius);
-  background: linear-gradient(
-    90deg,
-    var(--floorp-subtle),
-    var(--floorp-surface),
-    var(--floorp-subtle)
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .skeletonCard {
-    animation: none;
-  }
-  .disclosure > summary::after {
-    transition: none;
-  }
+  background: var(--floorp-subtle);
 }
 
 /* ==========================================================================
-   Cozy interactions (after the in-game UI of slice-of-life games): a diary
-   page with the sky of the hour, soft pressable buttons, cards that pop in,
-   a stamp when something comes back, topics as a sticker album.
-   Every motion stops under prefers-reduced-motion.
+   A quiet page. Nothing moves on its own: no entrances, no bounces, no
+   looping icons. What changes on hover or press is color, at once, the way
+   a static document reacts. The warmth is in color and shape, not motion.
    ========================================================================== */
 
 /* the diary header --------------------------------------------------------- */
@@ -951,7 +941,7 @@
   column-gap: 14px;
   row-gap: 8px;
   align-items: center;
-  padding: 22px 24px 20px;
+  padding: 16px 20px;
   border-radius: 20px;
   border: 2px solid color-mix(in oklch, var(--sky-ink) 18%, transparent);
   background:
@@ -986,13 +976,12 @@
 .diaryIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 14px;
   color: var(--sky-ink);
   background: oklch(1 0 0 / 0.65);
   box-shadow: 0 3px 0 color-mix(in oklch, var(--sky-ink) 22%, transparent);
-  animation: bob 4s ease-in-out infinite;
 }
 .diaryHeading {
   min-width: 0;
@@ -1014,9 +1003,9 @@
   color: var(--sky-ink);
 }
 .diaryTitle {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
-  line-height: 34px;
+  line-height: 30px;
   letter-spacing: 0.03em;
 }
 .diaryLead {
@@ -1057,7 +1046,7 @@
   border-color: oklch(0.86 0.05 200);
 }
 
-/* soft pressable buttons --------------------------------------------------- */
+/* buttons ------------------------------------------------------------------ */
 
 .cozy {
   --b: oklch(0.97 0.005 270);
@@ -1071,6 +1060,7 @@
   padding: 0 16px;
   border-radius: 12px;
   border: 1.5px solid var(--b-edge);
+  border-bottom-width: 3px;
   background: var(--b);
   color: var(--b-ink);
   font: inherit;
@@ -1078,16 +1068,10 @@
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--b-edge);
-  transition:
-    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 120ms ease,
-    filter 120ms ease;
 }
 .cozy[data-size="lg"] {
-  height: 46px;
-  padding: 0 22px;
-  border-radius: 14px;
+  height: 44px;
+  padding: 0 20px;
   font-size: 15px;
 }
 .cozy[data-tone="rescue"] {
@@ -1106,13 +1090,10 @@
   --b-ink: #fff;
 }
 .cozy:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--b-edge);
-  filter: brightness(1.04);
+  filter: brightness(1.05);
 }
 .cozy:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--b-edge);
+  filter: brightness(0.95);
 }
 .cozy:focus-visible {
   outline: 3px solid var(--floorp-focus);
@@ -1129,99 +1110,11 @@
   }
 }
 
-/* cards pop in, one after another ----------------------------------------- */
-
-.lossCard,
-.topic,
-.dayGroup {
-  animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-.lossCard {
-  position: relative;
-  overflow: visible;
-}
 .lossCard[data-done] {
   border-color: color-mix(in oklch, var(--j-ok) 50%, var(--floorp-line));
 }
 
-/* the stamp: something came back ------------------------------------------- */
-
-.stamp {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  min-width: 76px;
-  height: 76px;
-  padding: 0 10px;
-  border-radius: 50%;
-  border: 3px solid var(--j-ok);
-  color: var(--j-ok);
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  background: color-mix(in oklch, var(--j-ok) 8%, var(--floorp-surface));
-  transform: rotate(-12deg);
-  animation: stampIn 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  pointer-events: none;
-}
-.stamp::before,
-.stamp::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: oklch(0.85 0.15 90);
-  animation: sparkle 700ms ease-out 260ms both;
-}
-.stamp::before {
-  top: -6px;
-  left: 6px;
-  --dx: -14px;
-  --dy: -12px;
-}
-.stamp::after {
-  bottom: 0;
-  right: -4px;
-  --dx: 14px;
-  --dy: 10px;
-  background: oklch(0.8 0.13 200);
-}
-
-/* topics: a sticker album -------------------------------------------------- */
-
-.topic {
-  border-width: 1.5px;
-  border-top-width: 5px;
-  box-shadow: 0 3px 0 oklch(0.7 0.12 var(--hue) / 0.25);
-  transform: rotate(var(--tilt, 0deg));
-  transition:
-    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 200ms ease;
-}
-.topic:hover,
-.topic:focus-within {
-  transform: rotate(0deg) translateY(-3px);
-  box-shadow: 0 6px 0 oklch(0.7 0.12 var(--hue) / 0.3);
-}
-
-/* a chosen period bounces a little ---------------------------------------- */
-
-.segmented label[data-checked] {
-  animation: squish 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 3px 0 oklch(0.48 0.16 285);
-}
-.segmented label {
-  transition: transform 120ms ease;
-}
-.segmented label:active {
-  transform: translateY(2px);
-}
-
-/* the "nothing lost" card smiles ------------------------------------------- */
+/* the "nothing to bring back" card ------------------------------------------ */
 
 .emptyState {
   border-style: solid;
@@ -1230,71 +1123,4 @@
     linear-gradient(90deg, color-mix(in oklch, var(--j-ok) 8%, transparent),
     transparent 60%),
     var(--floorp-surface);
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97) rotate(var(--tilt, 0deg));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
-  }
-}
-@keyframes stampIn {
-  from {
-    opacity: 0;
-    transform: rotate(-30deg) scale(1.8);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-12deg) scale(1);
-  }
-}
-@keyframes sparkle {
-  from {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.3);
-  }
-}
-@keyframes squish {
-  0% {
-    transform: scale(0.92);
-  }
-  60% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lossCard,
-  .topic,
-  .dayGroup,
-  .stamp,
-  .stamp::before,
-  .stamp::after,
-  .diaryIcon,
-  .segmented label[data-checked] {
-    animation: none;
-  }
-  .cozy,
-  .topic {
-    transition: none;
-  }
 }
