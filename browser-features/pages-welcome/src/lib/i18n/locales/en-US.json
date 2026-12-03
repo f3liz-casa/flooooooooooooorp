@@ -12,10 +12,9 @@
   "setupV5": {
     "back": "Back",
     "backupTitle": "Tab and workspace backup",
-    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later. It is on by default.",
+    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later.",
     "backupEnable": "Back up tabs and workspaces automatically",
-    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history, and is stored in your profile folder (workspaces/backup). Form entries and session storage are not saved. Backups older than the retention period are deleted automatically. You can change this at any time in Settings.",
-    "backupOpenSettings": "Open backup settings",
+    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history. Form entries are not saved. Backups older than the retention period are deleted automatically.",
     "supportLabels": {
       "disabled": "Do not open automatically",
       "blocking": "Open with my blocker settings",
@@ -29,7 +28,7 @@
       "Floorp Hub",
       "Preferences",
       "Support",
-      "Backup",
+      "Backup & journal",
       "Finish"
     ],
     "pages": [
@@ -64,8 +63,8 @@
         "hint": "You can change this later under Updates and experiments."
       },
       {
-        "title": "Lose it,\nget it back.",
-        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "title": "Backup and\nthe browser journal.",
+        "description": "Backup is on from the start; the browser journal records only if you turn it on.",
         "hint": "You can change both later in Floorp Hub."
       },
       {
@@ -134,7 +133,6 @@
     "journalStartsNext": "Once on, it starts recording the next time Floorp starts.",
     "journalRestartToStart": "Recording starts the next time Floorp starts.",
     "journalStopsNext": "Recording stops the next time Floorp starts.",
-    "keepingTitle": "What Floorp keeps",
     "journalPurpose": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
     "journalWhat": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded."
   },
@@ -185,7 +183,7 @@
     "complete": "Complete",
     "previous": "Previous",
     "next": "Next",
-    "backup": "Backup"
+    "backup": "Backup & journal"
   },
   "hubPage": {
     "title": "About Floorp Hub",

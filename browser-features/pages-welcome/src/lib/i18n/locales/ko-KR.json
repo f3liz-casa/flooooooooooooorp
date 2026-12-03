@@ -11,10 +11,9 @@
   },
   "setupV5": {
     "backupTitle": "Tab and workspace backup",
-    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later. It is on by default.",
+    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later.",
     "backupEnable": "Back up tabs and workspaces automatically",
-    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history, and is stored in your profile folder (workspaces/backup). Form entries and session storage are not saved. Backups older than the retention period are deleted automatically. You can change this at any time in Settings.",
-    "backupOpenSettings": "Open backup settings",
+    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history. Form entries are not saved. Backups older than the retention period are deleted automatically.",
     "back": "뒤로 가기",
     "supportLabels": {
       "disabled": "자동으로 열지 않기",
@@ -29,7 +28,7 @@
       "Floorp Hub",
       "설정",
       "지원",
-      "Backup",
+      "Backup & journal",
       "마침"
     ],
     "pages": [
@@ -64,8 +63,8 @@
         "hint": "나중에 '업데이트 및 실험'에서 이 설정을 변경할 수 있습니다."
       },
       {
-        "title": "Lose it,\nget it back.",
-        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "title": "Backup and\nthe browser journal.",
+        "description": "Backup is on from the start; the browser journal records only if you turn it on.",
         "hint": "You can change both later in Floorp Hub."
       },
       {
@@ -124,8 +123,7 @@
     "defaultTitle": "Floorp를 일상의 브라우저로 만드세요",
     "defaultHint": "링크가 Floorp에서 열리도록 하세요.",
     "getStarted": "Floorp 사용 시작",
-    "finishNotice": "\"Floorp 사용 시작\"을 누르면 릴리스 노트에 대한 선택을 확정합니다.",
-    "keepingTitle": "What Floorp keeps"
+    "finishNotice": "\"Floorp 사용 시작\"을 누르면 릴리스 노트에 대한 선택을 확정합니다."
   },
   "releaseNotes": {
     "prompt": {
@@ -174,7 +172,7 @@
     "complete": "완료",
     "previous": "이전",
     "next": "다음",
-    "backup": "Backup"
+    "backup": "Backup & journal"
   },
   "hubPage": {
     "title": "Floorp Hub에 대해",

@@ -126,7 +126,7 @@ export function BackupDisclosure() {
 
   return (
     <section className={styles.section}>
-      <h3>{t("setupV5.backupTitle")}</h3>
+      <h2>{t("setupV5.backupTitle")}</h2>
       <p className={styles.muted}>{t("setupV5.backupDescription")}</p>
       <div
         style={{
@@ -153,16 +153,6 @@ export function BackupDisclosure() {
       )}
       {error && <p role="alert" className={styles.error}>{t("ui.saveError")}
       </p>}
-      <div className={styles.links}>
-        {/* Backup settings live in the Floorp Hub, not Firefox preferences. */}
-        <a
-          href="about:hub#/features/backup"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("setupV5.backupOpenSettings")}
-        </a>
-      </div>
     </section>
   );
 }

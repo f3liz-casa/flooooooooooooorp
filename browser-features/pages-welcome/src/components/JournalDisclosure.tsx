@@ -61,7 +61,7 @@ export function JournalDisclosure() {
 
   return (
     <section className={styles.section}>
-      <h3>{t("setupV5.journalTitle")}</h3>
+      <h2>{t("setupV5.journalTitle")}</h2>
       {
         /* What it is for, then what it keeps: "a record" alone reads like a
           recording of the screen. */

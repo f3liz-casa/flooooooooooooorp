@@ -11,10 +11,9 @@
   },
   "setupV5": {
     "backupTitle": "Tab and workspace backup",
-    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later. It is on by default.",
+    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later.",
     "backupEnable": "Back up tabs and workspaces automatically",
-    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history, and is stored in your profile folder (workspaces/backup). Form entries and session storage are not saved. Backups older than the retention period are deleted automatically. You can change this at any time in Settings.",
-    "backupOpenSettings": "Open backup settings",
+    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history. Form entries are not saved. Backups older than the retention period are deleted automatically.",
     "back": "返回",
     "supportLabels": {
       "disabled": "不要自動開啟",
@@ -29,7 +28,7 @@
       "Floorp Hub",
       "設定",
       "支援",
-      "Backup",
+      "Backup & journal",
       "結束"
     ],
     "pages": [
@@ -64,8 +63,8 @@
         "hint": "您稍後可在「更新與實驗功能」中變更此設定。"
       },
       {
-        "title": "Lose it,\nget it back.",
-        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "title": "Backup and\nthe browser journal.",
+        "description": "Backup is on from the start; the browser journal records only if you turn it on.",
         "hint": "You can change both later in Floorp Hub."
       },
       {
@@ -124,8 +123,7 @@
     "defaultTitle": "讓 Floorp 成為你的日常瀏覽器",
     "defaultHint": "設定在 Floorp 中開啟的連結。",
     "getStarted": "開始使用 Floorp",
-    "finishNotice": "「開始使用 Floorp」將確認你所選擇的發行說明顯示方式。",
-    "keepingTitle": "What Floorp keeps"
+    "finishNotice": "「開始使用 Floorp」將確認你所選擇的發行說明顯示方式。"
   },
   "releaseNotes": {
     "prompt": {
@@ -174,7 +172,7 @@
     "complete": "完成",
     "previous": "前一頁",
     "next": "下一頁",
-    "backup": "Backup"
+    "backup": "Backup & journal"
   },
   "hubPage": {
     "title": "關於 Floorp Hub",

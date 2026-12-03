@@ -11,10 +11,9 @@
   },
   "setupV5": {
     "backupTitle": "タブとワークスペースのバックアップ",
-    "backupDescription": "Floorp は開いているタブとワークスペースを定期的に保存し、後から復元できます。既定で有効です。",
+    "backupDescription": "Floorp は開いているタブとワークスペースを定期的に保存し、後から復元できます。",
     "backupEnable": "タブとワークスペースを自動的にバックアップする",
-    "backupDetails": "保存されるのはタブの URL・タイトル・ピン留め・コンテナ・履歴で、プロファイル内の workspaces/backup に保存されます。フォームの入力内容やセッションストレージは保存されません。保持期間を過ぎたバックアップは自動的に削除されます。設定はいつでも変更できます。",
-    "backupOpenSettings": "バックアップ設定を開く",
+    "backupDetails": "保存されるのはタブの URL・タイトル・ピン留め・コンテナ・履歴です。フォームの入力内容は保存されません。保持期間を過ぎたバックアップは自動的に削除されます。",
     "back": "戻る",
     "supportLabels": {
       "disabled": "自動で開かない",
@@ -29,7 +28,7 @@
       "Floorp Hub",
       "設定",
       "サポート",
-      "バックアップ",
+      "バックアップと日記",
       "Finish"
     ],
     "pages": [
@@ -64,8 +63,8 @@
         "hint": "You can change this later under Updates and experiments."
       },
       {
-        "title": "なくしても、\n戻せるように。",
-        "description": "閉じたタブやワークスペースを、あとから戻すために残しておくものを選びます。",
+        "title": "バックアップと\nブラウザ日記。",
+        "description": "バックアップは最初から有効で、ブラウザ日記は選んだときだけ記録します。",
         "hint": "どちらも後から Floorp Hub で変更できます。"
       },
       {
@@ -125,7 +124,6 @@
     "defaultHint": "Set links to open in Floorp.",
     "getStarted": "Start using Floorp",
     "finishNotice": "“Start using Floorp” confirms your release notes choice.",
-    "keepingTitle": "残しておくもの",
     "journalTitle": "ブラウザ日記",
     "journalSearchWords": "検索した言葉も記録されます。検索結果のページのアドレスに入っているためです。",
     "journalKeeping_one": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
@@ -185,7 +183,7 @@
     "complete": "完了",
     "previous": "前へ",
     "next": "次へ",
-    "backup": "バックアップ"
+    "backup": "バックアップと日記"
   },
   "hubPage": {
     "title": "Floorp Hub について",

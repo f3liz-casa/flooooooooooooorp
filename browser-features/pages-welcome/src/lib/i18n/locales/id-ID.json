@@ -11,10 +11,9 @@
   },
   "setupV5": {
     "backupTitle": "Tab and workspace backup",
-    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later. It is on by default.",
+    "backupDescription": "Floorp periodically saves your open tabs and workspaces so you can restore them later.",
     "backupEnable": "Back up tabs and workspaces automatically",
-    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history, and is stored in your profile folder (workspaces/backup). Form entries and session storage are not saved. Backups older than the retention period are deleted automatically. You can change this at any time in Settings.",
-    "backupOpenSettings": "Open backup settings",
+    "backupDetails": "Saved data includes tab URLs, titles, pinned state, containers and history. Form entries are not saved. Backups older than the retention period are deleted automatically.",
     "back": "Kembali",
     "supportLabels": {
       "disabled": "Jangan buka secara otomatis",
@@ -29,7 +28,7 @@
       "Floorp Hub",
       "Preferences",
       "Dukungan",
-      "Backup",
+      "Backup & journal",
       "Selesai"
     ],
     "pages": [
@@ -64,8 +63,8 @@
         "hint": "You can change this later under Updates and experiments."
       },
       {
-        "title": "Lose it,\nget it back.",
-        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "title": "Backup and\nthe browser journal.",
+        "description": "Backup is on from the start; the browser journal records only if you turn it on.",
         "hint": "You can change both later in Floorp Hub."
       },
       {
@@ -124,8 +123,7 @@
     "defaultTitle": "Jadikan Floorp peramban harian Anda",
     "defaultHint": "Atur agar tautan dibuka di Floorp.",
     "getStarted": "Mulai menggunakan Floorp",
-    "finishNotice": "\"Mulai menggunakan Floorp\" akan mengonfirmasi pilihan catatan rilis Anda.",
-    "keepingTitle": "What Floorp keeps"
+    "finishNotice": "\"Mulai menggunakan Floorp\" akan mengonfirmasi pilihan catatan rilis Anda."
   },
   "releaseNotes": {
     "prompt": {
@@ -174,7 +172,7 @@
     "complete": "Selesai",
     "previous": "Sebelumnya",
     "next": "Selanjutnya",
-    "backup": "Backup"
+    "backup": "Backup & journal"
   },
   "hubPage": {
     "title": "Tentang Floorp Hub",
