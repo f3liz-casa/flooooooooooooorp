@@ -29,7 +29,8 @@ import {
   searchHistoryCommands,
 } from "./command-registry.ts";
 import { shareModeEnabled } from "../browser-share-mode/browser-share-mode.tsx";
-import { fuzzyScore, fuzzySearch } from "./fuzzy.ts";
+import { fuzzyScore, fuzzySearch, matchesReading } from "./fuzzy.ts";
+import { prepareTabReadings } from "./utils/titleReadings.ts";
 import { getTabCommands } from "./tab-provider.ts";
 import { searchBookmarks } from "./bookmark-provider.ts";
 import { searchHistory } from "./history-provider.ts";
@@ -189,7 +190,9 @@ export class CommandPaletteController {
         (c) =>
           c.label.toLowerCase().includes(q) ||
           c.value.toLowerCase().includes(q) ||
-          (c.description?.toLowerCase().includes(q) ?? false),
+          (c.description?.toLowerCase().includes(q) ?? false) ||
+          (c.keywords?.some((k) => k.includes(q)) ?? false) ||
+          matchesReading(q, c.keywords ?? []),
       );
       this.state.setFilteredStepChoices(filtered);
     }
@@ -353,6 +356,14 @@ export class CommandPaletteController {
 
     this.focusSearchInput();
     this.fetchDefaultEngineName();
+    // Readings of Japanese tab titles: typed before they are in, the search
+    // runs again once they are.
+    void prepareTabReadings(this.targetWindow).then(() => {
+      const query = this.state.query();
+      if (this.state.isVisible() && this.state.mode() !== "input" && query) {
+        this.doUpdateSearch(query);
+      }
+    });
   }
 
   private fetchDefaultEngineName(): void {

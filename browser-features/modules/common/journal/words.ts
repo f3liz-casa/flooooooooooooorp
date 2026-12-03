@@ -78,6 +78,37 @@ export function wordsOfAnalysis(lines: string[]): string[] {
   return words;
 }
 
+/** Katakana to hiragana; ー and everything else stay. */
+export function toHiragana(text: string): string {
+  return text.replace(
+    /[\u30a1-\u30f6]/g,
+    (c) => String.fromCharCode(c.charCodeAt(0) - 0x60),
+  );
+}
+
+/**
+ * How one document reads, in hiragana: what someone types before converting
+ * (設定を開く → せっていをひらく, 引越し and 引っ越し → ひっこし). `-a`
+ * prints the reading in katakana in the fifth column (surface, part of
+ * speech, normal form, dictionary form, reading, dictionary id, synonym
+ * groups, `(OOV)`). ASCII stays as written, lower-cased; white space is left
+ * out; a word with no reading reads as it is written.
+ */
+export function readingOfAnalysis(lines: string[]): string {
+  let reading = "";
+  for (const line of lines) {
+    const cols = line.split("\t");
+    const surface = cols[0] ?? "";
+    if (surface.trim() === "") continue;
+    const read = cols[4] ?? "";
+    const known = read !== "" && cols[7] !== "(OOV)";
+    reading += ASCII_ONLY.test(surface) || !known
+      ? toHiragana(surface.toLowerCase())
+      : toHiragana(read);
+  }
+  return reading.replace(/\s+/g, "");
+}
+
 /** Each word once, in the order first seen. */
 export function uniqueWords(words: string[]): string[] {
   return [...new Set(words)];

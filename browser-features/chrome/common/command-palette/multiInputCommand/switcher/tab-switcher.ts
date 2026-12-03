@@ -14,6 +14,7 @@ import {
   getTabIdentity,
   isTabOpen,
 } from "#features-chrome/utils/tab-identity.ts";
+import { titleReadingKeywords } from "../../utils/titleReadings.ts";
 
 interface ChromeWindow extends Window {
   gBrowser?: GBrowser;
@@ -76,6 +77,7 @@ export function loadTabs(
         label,
         value: getTabIdentity(tab),
         description,
+        keywords: titleReadingKeywords(label),
       });
     }
 

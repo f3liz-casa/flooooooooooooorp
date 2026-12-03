@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import { segmentJapaneseText, isCJKLocale } from "./utils/budouxSegmenter.ts";
+import i18next from "i18next";
+import {
+  isCJKLocale,
+  segmentJapaneseText,
+  toHiragana,
+} from "./utils/budouxSegmenter.ts";
+import { romajiToHiragana } from "./utils/romaji.ts";
 
 export interface FuzzyTarget {
   id: string;
@@ -15,6 +21,27 @@ export interface ScoredResult<T extends FuzzyTarget> {
   score: number;
 }
 
+/**
+ * The query as kana, to meet readings (hiragana keywords): katakana as
+ * hiragana, and, in a Japanese UI, romaji as hiragana (settei → せってい).
+ */
+function kanaFormsOf(query: string): string[] {
+  const forms = new Set<string>();
+  const hiragana = toHiragana(query);
+  if (hiragana !== query) forms.add(hiragana);
+  if (/^ja(?:-|$)/i.test(i18next.language ?? "")) {
+    const romaji = romajiToHiragana(query);
+    if (romaji) forms.add(romaji);
+  }
+  return [...forms];
+}
+
+/** Whether a reading among `keywords` has the query, written as kana. */
+export function matchesReading(query: string, keywords: string[]): boolean {
+  const forms = kanaFormsOf(query.trim().toLowerCase());
+  return forms.some((form) => keywords.some((kw) => kw.includes(form)));
+}
+
 function singleWordScore(query: string, target: FuzzyTarget): number {
   const q = query.toLowerCase();
   const label = target.label.toLowerCase();
@@ -27,7 +54,11 @@ function singleWordScore(query: string, target: FuzzyTarget): number {
 
   if (label.includes(q)) return 60 + q.length;
 
-  if (target.keywords.some((kw) => kw.toLowerCase().includes(q))) return 50 + q.length;
+  if (target.keywords.some((kw) => kw.toLowerCase().includes(q))) {
+    return 50 + q.length;
+  }
+
+  if (matchesReading(q, target.keywords)) return 45 + q.length;
 
   if (desc.includes(q)) return 30 + q.length;
 

@@ -17,6 +17,7 @@
 
 import {
   linesOfText,
+  readingOfAnalysis,
   type SplitMode,
   WORD_RULES_VERSION,
   wordsOfAnalysis,
@@ -142,11 +143,15 @@ class Live {
   }
 }
 
+/** With nothing asked for this long, the process stops; the next ask starts it. */
+const IDLE_STOP_MS = 5 * 60 * 1000;
+
 export class SudachiWords {
   #paths: SudachiPaths;
   #mode: SplitMode;
   #live: Live | null = null;
   #chain: Promise<unknown> = Promise.resolve();
+  #idle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(paths: SudachiPaths, mode: SplitMode = "A") {
     this.#paths = paths;
@@ -168,13 +173,34 @@ export class SudachiWords {
   }
 
   /** The words of each text, in the order given. */
-  words(texts: string[]): Promise<string[][]> {
-    const run = this.#chain.then(() => this.#words(texts));
-    this.#chain = run.catch(() => undefined);
+  async words(texts: string[]): Promise<string[][]> {
+    return (await this.#queue(texts)).map(wordsOfAnalysis);
+  }
+
+  /** How each text reads, in hiragana (readingOfAnalysis), in the order given. */
+  async readings(texts: string[]): Promise<string[]> {
+    return (await this.#queue(texts)).map(readingOfAnalysis);
+  }
+
+  /** One request at a time; the idle stop waits for the last one. */
+  #queue(texts: string[]): Promise<string[][]> {
+    const run = this.#chain.then(() => {
+      if (this.#idle !== null) clearTimeout(this.#idle);
+      this.#idle = null;
+      return this.#analyze(texts);
+    });
+    this.#chain = run.catch(() => undefined).then(() => {
+      if (this.#idle !== null) clearTimeout(this.#idle);
+      this.#idle = setTimeout(() => {
+        this.#idle = null;
+        void this.stop();
+      }, IDLE_STOP_MS);
+    });
     return run;
   }
 
-  async #words(texts: string[]): Promise<string[][]> {
+  /** The analysis lines of each text (its pieces joined). */
+  async #analyze(texts: string[]): Promise<string[][]> {
     if (texts.length === 0) return [];
     const pieces = texts.map(linesOfText);
     const flat = pieces.flat();
@@ -190,7 +216,7 @@ export class SudachiWords {
     const out: string[][] = [];
     let i = 0;
     for (const p of pieces) {
-      out.push(docs.slice(i, i + p.length).flatMap(wordsOfAnalysis));
+      out.push(docs.slice(i, i + p.length).flat());
       i += p.length;
     }
     return out;
@@ -225,8 +251,25 @@ export class SudachiWords {
   }
 
   async stop(): Promise<void> {
+    if (this.#idle !== null) clearTimeout(this.#idle);
+    this.#idle = null;
     const live = this.#live;
     this.#live = null;
     if (live) await live.stop();
   }
+}
+
+let shared: SudachiWords | null | undefined;
+
+/**
+ * The one Sudachi of this browser, for the journal's words and the command
+ * palette's readings: one process, one dictionary in memory. Null when
+ * Sudachi is not installed.
+ */
+export function sharedSudachi(): SudachiWords | null {
+  if (shared === undefined) {
+    const paths = installedSudachi();
+    shared = paths ? new SudachiWords(paths, "A") : null;
+  }
+  return shared;
 }

@@ -10,6 +10,8 @@ import {
 import {
   CHUNK_CHARS,
   linesOfText,
+  readingOfAnalysis,
+  toHiragana,
   visitWords,
   wordDiff,
   wordOfLine,
@@ -112,6 +114,27 @@ function testSearchQuery(): void {
   );
 }
 
+// All eight columns of `-a`, written by hand after sudachi-cli's output.rs
+// (surface, part of speech, normal form, dictionary form, reading,
+// dictionary id, synonym groups, OOV); not printed by a real run.
+const SETTEI = [
+  "設定\t名詞,普通名詞,サ変可能,*,*,*\t設定\t設定\tセッテイ\t0\t[]\t",
+  "を\t助詞,格助詞,*,*,*,*\tを\tを\tヲ\t0\t[]\t",
+  "開く\t動詞,一般,*,*,五段-カ行,終止形-一般\t開く\t開く\tヒラク\t0\t[]\t",
+  " \t空白,*,*,*,*,*\t \t \t \t0\t[]\t",
+  "Floorp\t名詞,普通名詞,一般,*,*,*\tFloorp\tFloorp\tフロープ\t0\t[]\t",
+  "ほげ\t名詞,普通名詞,一般,*,*,*\tほげ\tほげ\t\t-1\t[]\t(OOV)",
+];
+
+function testReading(): void {
+  assertEquals(
+    readingOfAnalysis(SETTEI),
+    "せっていをひらくfloorpほげ",
+    "readings in hiragana, ASCII as written, no white space",
+  );
+  assertEquals(toHiragana("ネコとーきょー"), "ねことーきょー", "katakana only");
+}
+
 export async function runAllTests(): Promise<void> {
   const tests: TestCase[] = [
     { name: "normal forms and skipped parts", fn: testNormalFormAndSkips },
@@ -121,6 +144,7 @@ export async function runAllTests(): Promise<void> {
     { name: "visit words", fn: testVisitWords },
     { name: "word diff", fn: testDiff },
     { name: "search query", fn: testSearchQuery },
+    { name: "reading", fn: testReading },
   ];
   await runTests("journal/words.test.ts", tests);
 }

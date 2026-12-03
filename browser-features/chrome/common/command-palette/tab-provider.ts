@@ -6,6 +6,7 @@ import {
   getTabIdentity,
   isTabOpen,
 } from "#features-chrome/utils/tab-identity.ts";
+import { titleReadingKeywords } from "./utils/titleReadings.ts";
 
 const TAB_COMMAND_PREFIX = "__tab__";
 
@@ -35,7 +36,7 @@ export function getTabCommands(win: Window): PaletteCommand[] {
       label: title || url,
       description: url,
       category: "open-tabs",
-      keywords: [url, title],
+      keywords: [url, title, ...titleReadingKeywords(title)],
       fn: (w) => {
         const gb = (w as ChromeWindow).gBrowser;
         if (gb && getLiveTabIndex(gb.tabs, tab) >= 0) {

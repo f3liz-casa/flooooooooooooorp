@@ -93,6 +93,16 @@ export interface CommandStepChoice {
   value: string;
   /** Optional description shown below the label */
   description?: string;
+  /** Readings (hiragana) the choice is also found by: a tab title's. */
+  keywords?: string[];
+}
+
+/** resource://noraneko/modules/journal/TitleReadings.sys.mjs */
+export interface TitleReadingsService {
+  /** The reading (hiragana) of a title already made, or undefined. */
+  peek(title: string): string | undefined;
+  /** Makes the missing readings; never rejects. */
+  prepare(titles: string[]): Promise<void>;
 }
 
 export interface StepChoicesResult {

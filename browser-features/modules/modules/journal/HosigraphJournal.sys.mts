@@ -59,7 +59,7 @@ import {
   snapshotQueries,
   visitTimesQuery,
 } from "../../common/journal/snapshot.ts";
-import { installedSudachi, SudachiWords } from "./SudachiWords.sys.mts";
+import { sharedSudachi, type SudachiWords } from "./SudachiWords.sys.mts";
 import type {
   BrowserJournalService,
   Checkpoint,
@@ -932,9 +932,8 @@ class Journal implements BrowserJournalService {
       "Floorp: write the journal's shutdown checkpoint",
       () => this.shutdown(),
     );
-    const sudachi = installedSudachi();
-    if (sudachi) {
-      this.#sudachi = new SudachiWords(sudachi, "A");
+    this.#sudachi = sharedSudachi();
+    if (this.#sudachi) {
       void this.#checkWordsMark().catch((e: unknown) => {
         console.error(LOG, "words mark", e);
       });
