@@ -1131,8 +1131,8 @@
         }
     },
     "journal": {
-        "lossesTitle": "Tabs you can bring back",
-        "lossesLead": "Your open tabs stay as they are.",
+        "lossesTitle": "Tabs you can reopen",
+        "lossesLead": "They open alongside your current tabs; none are closed.",
         "loss": {
             "workspaceRemoved_one": "The workspace {{names}} and its {{count}} tab",
             "workspaceRemoved_other": "The workspace {{names}} and its {{count}} tabs",
@@ -1141,30 +1141,30 @@
             "notReopened_one": "{{count}} tab that did not come back after a restart",
             "notReopened_other": "{{count}} tabs that did not come back after a restart"
         },
-        "backTo": "Goes back to",
-        "willRecreate": "The workspace that is gone is made again.",
+        "backTo": "Opens in",
+        "willRecreate": "The workspace that is gone is made again, and they open there.",
         "unnamed": "Unnamed",
-        "restoreAll_one": "Bring back {{count}} tab",
-        "restoreAll_other": "Bring back {{count}} tabs",
-        "restorePicked_one": "Bring back {{count}} selected",
-        "restorePicked_other": "Bring back {{count}} selected",
-        "restoring": "Bringing back…",
-        "pick": "Choose tabs",
+        "restoreAll_one": "Reopen {{count}} tab",
+        "restoreAll_other": "Reopen {{count}} tabs",
+        "restorePicked_one": "Reopen {{count}} selected",
+        "restorePicked_other": "Reopen {{count}} selected",
+        "restoring": "Reopening…",
+        "pick": "Choose and reopen",
         "pickClose": "Stop choosing",
-        "pickLegend": "Choose the tabs to bring back",
+        "pickLegend": "Choose the tabs to reopen",
         "pickAll": "Select all",
         "pickNone": "Select none",
-        "restored_one": "Brought {{count}} tab back where it was.",
-        "restored_other": "Brought {{count}} tabs back where they were.",
+        "restored_one": "Reopened {{count}} tab where it was.",
+        "restored_other": "Reopened {{count}} tabs where they were.",
         "skipped_one": "{{count}} with an address that cannot be opened safely was left out.",
         "skipped_other": "{{count}} with an address that cannot be opened safely were left out.",
         "showWorkspace": "Show “{{name}}”",
-        "noLosses": "Nothing to bring back from the last 7 days.",
+        "noLosses": "Nothing to reopen from the last 7 days.",
         "noLossesHint": "Shows when 3 or more tabs close at once, a workspace is gone, or tabs do not come back after a restart.",
         "loadFailed": "Could not load this.",
         "retry": "Try again",
         "recallTitle": "Find a page you saw",
-        "searchLabel": "Words in the title",
+        "searchLabel": "Search tab names",
         "searchPlaceholder": "e.g. spaghetti, ownership",
         "period": "Period",
         "periods": {
@@ -1203,7 +1203,7 @@
         "restartToStart": "Recording starts the next time Floorp starts.",
         "turnOnFirst": "Available once the browser journal is recording.",
         "errors": {
-            "unknown": "Could not bring them back. Please try again. ({{code}})",
+            "unknown": "Could not open them. Please try again. ({{code}})",
             "nothing-to-restore": "Nothing to add: every tab is already open.",
             "restore-in-progress": "Another restore is running. Please try again when it is done.",
             "backup-unavailable": "The backup restore is not available. Restart Floorp and try again.",
@@ -1242,12 +1242,13 @@
             "keeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
             "visible": "It stays on this computer, and anyone using the same profile can see it."
         },
-        "historyNote": "Clearing Floorp's history is meant to clear the same range from the journal (this is still being checked).",
+        "historyNote": "Clearing Floorp's history also clears the same range from the journal.",
         "stopsNext": "Recording stops the next time Floorp starts.",
         "invite": {
             "lead": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
             "notNow": "Not now",
             "open": "Open the browser journal"
-        }
+        },
+        "beta": "Beta"
     }
 }

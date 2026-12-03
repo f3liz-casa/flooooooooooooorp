@@ -47,7 +47,7 @@
             "results": "検索結果"
         },
         "commandPalette": "コマンドパレット",
-        "journal": "ブラウザ日記"
+        "journal": "ブラウザー日記"
     },
     "home": {
         "welcome": "ようこそ、 {{name}} さん 👋",
@@ -1108,8 +1108,8 @@
         }
     },
     "journal": {
-        "lossesTitle": "戻せるタブ",
-        "lossesLead": "いま開いているタブはそのままです。",
+        "lossesTitle": "開き直せるタブ",
+        "lossesLead": "いま開いているタブを閉じずに、追加で開きます。",
         "loss": {
             "workspaceRemoved_one": "ワークスペース{{names}}と、その {{count}} 個のタブ",
             "workspaceRemoved_other": "ワークスペース{{names}}と、その {{count}} 個のタブ",
@@ -1118,30 +1118,30 @@
             "notReopened_one": "再起動のあとに戻らなかった {{count}} 個のタブ",
             "notReopened_other": "再起動のあとに戻らなかった {{count}} 個のタブ"
         },
-        "backTo": "戻す場所",
-        "willRecreate": "消えたワークスペースは作り直して戻します。",
+        "backTo": "開く場所",
+        "willRecreate": "消えたワークスペースは作り直して、そこに開きます。",
         "unnamed": "名前なし",
-        "restoreAll_one": "{{count}} 個のタブを戻す",
-        "restoreAll_other": "{{count}} 個のタブを戻す",
-        "restorePicked_one": "選んだ {{count}} 個を戻す",
-        "restorePicked_other": "選んだ {{count}} 個を戻す",
-        "restoring": "戻しています…",
-        "pick": "選んで戻す",
+        "restoreAll_one": "{{count}} 個のタブを開き直す",
+        "restoreAll_other": "{{count}} 個のタブを開き直す",
+        "restorePicked_one": "選んだ {{count}} 個を開き直す",
+        "restorePicked_other": "選んだ {{count}} 個を開き直す",
+        "restoring": "開き直しています…",
+        "pick": "選んで開き直す",
         "pickClose": "選ぶのをやめる",
-        "pickLegend": "戻すタブを選んでください",
+        "pickLegend": "開き直すタブを選んでください",
         "pickAll": "すべて選ぶ",
         "pickNone": "すべて外す",
-        "restored_one": "{{count}} 個のタブを元の場所に戻しました。",
-        "restored_other": "{{count}} 個のタブを元の場所に戻しました。",
+        "restored_one": "{{count}} 個のタブを元の場所で開き直しました。",
+        "restored_other": "{{count}} 個のタブを元の場所で開き直しました。",
         "skipped_one": "安全に開けないアドレスの {{count}} 個は開いていません。",
         "skipped_other": "安全に開けないアドレスの {{count}} 個は開いていません。",
         "showWorkspace": "「{{name}}」を表示",
-        "noLosses": "この 7 日間に、戻すものはありません。",
+        "noLosses": "この 7 日間に、開き直せるタブはありません。",
         "noLossesHint": "タブを 3 個以上一度に閉じたとき、ワークスペースがなくなったとき、再起動でタブが戻らなかったときに出ます。",
         "loadFailed": "読み込めませんでした。",
         "retry": "もう一度読み込む",
         "recallTitle": "前に見たページを探す",
-        "searchLabel": "題名の言葉",
+        "searchLabel": "タブ名で検索",
         "searchPlaceholder": "例: 招き猫、確定申告",
         "period": "期間",
         "periods": {
@@ -1165,8 +1165,8 @@
         "momentTitle": "ある時刻のタブをまとめて見る",
         "when": "日時",
         "moments": "自動で記録した時刻",
-        "tabs_one": "{{count}} 個",
-        "tabs_other": "{{count}} 個",
+        "tabs_one": "{{count}} タブ",
+        "tabs_other": "{{count}} タブ",
         "openAt_one": "{{time}} に開いていたタブ（{{count}} 個）",
         "openAt_other": "{{time}} に開いていたタブ（{{count}} 個）",
         "noWorkspace": "ワークスペースなし",
@@ -1175,12 +1175,12 @@
         "replace": "この時刻の状態に置き換える",
         "replaceConfirmTitle": "{{time}} の状態に置き換えますか？",
         "cancel": "キャンセル",
-        "enabled": "ブラウザ日記に記録する",
+        "enabled": "ブラウザー日記に記録する",
         "recordDescription": "オフにしても、それまでの記録は残ります。",
         "restartToStart": "次に Floorp を起動したときから記録を始めます。",
-        "turnOnFirst": "ブラウザ日記の記録が始まると使えます。",
+        "turnOnFirst": "ブラウザー日記の記録が始まると使えます。",
         "errors": {
-            "unknown": "戻せませんでした。もう一度お試しください。（{{code}}）",
+            "unknown": "開けませんでした。もう一度お試しください。（{{code}}）",
             "nothing-to-restore": "足すタブはありません。すべて開いています。",
             "restore-in-progress": "別の復元が進んでいます。終わってから、もう一度お試しください。",
             "backup-unavailable": "バックアップの復元機能が使えません。Floorp を再起動してから、もう一度お試しください。",
@@ -1219,12 +1219,13 @@
             "keeping_other": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
             "visible": "記録はこのパソコンの中だけにあり、同じプロファイルを使う人には見えます。"
         },
-        "historyNote": "Floorp の履歴を消すと、日記の同じ範囲も消すようにしています（動作はまだ確認中です）。",
+        "historyNote": "Floorp の履歴を消すと、日記の同じ範囲も消すようにしています。",
         "stopsNext": "次に Floorp を起動したときから記録を止めます。",
         "invite": {
-            "lead": "あとで「さっき閉じたタブを戻したい」「前に見たページをもう一度開きたい」と思ったときのための記録です。",
+            "lead": "あとで「さっき閉じたタブを開き直したい」「前に見たページをもう一度開きたい」と思ったときのための記録です。",
             "notNow": "今はしない",
-            "open": "ブラウザ日記を開く"
-        }
+            "open": "ブラウザー日記を開く"
+        },
+        "beta": "ベータ"
     }
 }

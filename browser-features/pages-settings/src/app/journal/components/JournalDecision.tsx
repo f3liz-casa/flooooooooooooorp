@@ -33,6 +33,7 @@ export function JournalDecision(
         t(`journal.careful.${fact}`, { count: retentionDays })
       )}
       label={t("journal.enabled")}
+      badge={t("journal.beta")}
       hint={journalHint(t, enabled ?? false, running)}
       checked={enabled ?? false}
       disabled={enabled === null}

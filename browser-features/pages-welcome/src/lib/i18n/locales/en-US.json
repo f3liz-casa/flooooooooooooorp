@@ -134,7 +134,8 @@
     "journalRestartToStart": "Recording starts the next time Floorp starts.",
     "journalStopsNext": "Recording stops the next time Floorp starts.",
     "journalPurpose": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
-    "journalWhat": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded."
+    "journalWhat": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded.",
+    "journalBeta": "Beta"
   },
   "releaseNotes": {
     "prompt": {

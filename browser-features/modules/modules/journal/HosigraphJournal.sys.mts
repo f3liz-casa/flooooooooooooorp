@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * HosigraphJournal — the browser journal ("ブラウザ日記"), DRAFT.
+ * HosigraphJournal — the browser journal ("ブラウザー日記"), DRAFT.
  *
  * The one place that talks to hosigraph. It starts `hosigraph stdio --json
  * --ids-as-strings @open.edn` as a child process (hosigraph 0.3, built with

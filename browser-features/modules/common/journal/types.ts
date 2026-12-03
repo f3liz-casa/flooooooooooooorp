@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * Types for the browser journal ("ブラウザ日記"): the JSON-lines contract of
+ * Types for the browser journal ("ブラウザー日記"): the JSON-lines contract of
  * `hosigraph stdio --json --ids-as-strings` (hosigraph 0.3) and the events the
  * chrome layer hands to the journal.
  *

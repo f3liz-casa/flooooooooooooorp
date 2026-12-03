@@ -97,6 +97,8 @@ export interface DecisionPanelProps {
   /** Only what a reader would guess wrong without being told. */
   facts: string[];
   label: string;
+  /** A short tag after the label, such as "Beta". */
+  badge?: string;
   /** One line under the label: what the switch does, or when it takes effect. */
   hint?: string;
   checked: boolean;

@@ -76,6 +76,7 @@ export function JournalDisclosure() {
           t("setupV5.journalVisible"),
         ]}
         label={t("setupV5.journalEnable")}
+        badge={t("setupV5.journalBeta")}
         hint={hint}
         checked={enabled}
         onChange={(next) => void choose(next)}

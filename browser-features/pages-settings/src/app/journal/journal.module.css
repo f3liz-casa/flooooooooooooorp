@@ -746,3 +746,16 @@
   height: 72px;
   background: var(--floorp-subtle);
 }
+
+/* A tag after a label ("Beta"): read, not pressed, so square. */
+.badge {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--floorp-control-border);
+  color: var(--floorp-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+}

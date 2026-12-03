@@ -63,8 +63,8 @@
         "hint": "You can change this later under Updates and experiments."
       },
       {
-        "title": "バックアップと\nブラウザ日記。",
-        "description": "バックアップは最初から有効で、ブラウザ日記は選んだときだけ記録します。",
+        "title": "バックアップと\nブラウザー日記。",
+        "description": "バックアップは最初から有効で、ブラウザー日記は選んだときだけ記録します。",
         "hint": "どちらも後から Floorp Hub で変更できます。"
       },
       {
@@ -124,17 +124,18 @@
     "defaultHint": "Set links to open in Floorp.",
     "getStarted": "Start using Floorp",
     "finishNotice": "“Start using Floorp” confirms your release notes choice.",
-    "journalTitle": "ブラウザ日記",
+    "journalTitle": "ブラウザー日記",
     "journalSearchWords": "検索した言葉も記録されます。検索結果のページのアドレスに入っているためです。",
     "journalKeeping_one": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
     "journalKeeping_other": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
     "journalVisible": "記録はこのパソコンの中だけにあり、同じプロファイルを使う人には見えます。",
-    "journalEnable": "ブラウザ日記に記録する",
+    "journalEnable": "ブラウザー日記に記録する",
     "journalStartsNext": "有効にすると、次に Floorp を起動したときから記録を始めます。",
     "journalRestartToStart": "次に Floorp を起動したときから記録を始めます。",
     "journalStopsNext": "次に Floorp を起動したときから記録を止めます。",
-    "journalPurpose": "あとで「さっき閉じたタブを戻したい」「前に見たページをもう一度開きたい」と思ったときのための記録です。",
-    "journalWhat": "画面やページの中身は残しません。残すのは、開いたページのアドレスと題名、タブやワークスペースをいつ開き、いつ閉じたかです。プライベートウィンドウは記録しません。"
+    "journalPurpose": "あとで「さっき閉じたタブを開き直したい」「前に見たページをもう一度開きたい」と思ったときのための記録です。",
+    "journalWhat": "画面やページの中身は残しません。残すのは、開いたページのアドレスと題名、タブやワークスペースをいつ開き、いつ閉じたかです。プライベートウィンドウは記録しません。",
+    "journalBeta": "ベータ"
   },
   "releaseNotes": {
     "prompt": {

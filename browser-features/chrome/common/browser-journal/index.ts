@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * Browser journal ("ブラウザ日記"), chrome side. DRAFT, behind the pref
+ * Browser journal ("ブラウザー日記"), chrome side. DRAFT, behind the pref
  * `floorp.journal.enabled` (off by default).
  *
  * Each browser window records its tabs into HosigraphJournal (ESM), and the

@@ -46,8 +46,9 @@ export function RecordSettings(
     <Section id="record" title={t("journal.recordTitle")}>
       <div className={styles.settingRow}>
         <div>
-          <p id="record-switch-label" className={styles.settingLabel}>
-            {t("journal.enabled")}
+          <p className={styles.settingLabel}>
+            <span id="record-switch-label">{t("journal.enabled")}</span>
+            <span className={styles.badge}>{t("journal.beta")}</span>
           </p>
           <p className={styles.muted}>{t("journal.recordDescription")}</p>
           <p className={styles.muted}>{t("journal.historyNote")}</p>

@@ -9,7 +9,7 @@ import styles from "./decision.module.css";
  * and only there: framing everything would teach the eye to skip frames.
  */
 export function DecisionPanel(
-  { id, facts, label, hint, checked, disabled, onChange, children }:
+  { id, facts, label, badge, hint, checked, disabled, onChange, children }:
     DecisionPanelProps,
 ) {
   return (
@@ -19,7 +19,10 @@ export function DecisionPanel(
       </ul>
       <div className={styles.decision}>
         <div>
-          <p id={`${id}-label`} className={styles.label}>{label}</p>
+          <p className={styles.label}>
+            <span id={`${id}-label`}>{label}</span>
+            {badge && <span className={styles.badge}>{badge}</span>}
+          </p>
           {hint && <p className={styles.hint}>{hint}</p>}
         </div>
         <Switch
