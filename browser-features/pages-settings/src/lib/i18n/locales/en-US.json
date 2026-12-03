@@ -1146,8 +1146,8 @@
         "unnamed": "Unnamed",
         "restoreAll_one": "Reopen {{count}} tab",
         "restoreAll_other": "Reopen {{count}} tabs",
-        "restorePicked_one": "Reopen {{count}} selected",
-        "restorePicked_other": "Reopen {{count}} selected",
+        "restorePicked_one": "Reopen {{count}} selected tab",
+        "restorePicked_other": "Reopen {{count}} selected tabs",
         "restoring": "Reopening…",
         "pick": "Choose and reopen",
         "pickClose": "Stop choosing",
@@ -1178,10 +1178,7 @@
         "noHits": "Nothing found. Try fewer words or a longer period.",
         "topicsOf": "Topics of {{period}}",
         "noTopics": "No topics yet. Topics with 3 or more pages show here.",
-        "showAll_one": "Show all {{count}} page",
-        "showAll_other": "Show all {{count}} pages",
-        "showLess": "Show less",
-        "openAsWorkspace": "Open as a new workspace",
+        "showLess": "Show fewer",
         "opening": "Opening…",
         "openedAs_one": "Opened {{count}} page in “{{name}}” →",
         "openedAs_other": "Opened {{count}} pages in “{{name}}” →",
@@ -1219,8 +1216,8 @@
             "reset": "Go back to the automatic name ({{name}})",
             "failed": "The name could not be saved. Please try again."
         },
-        "andMore_one": "and {{count}} more",
-        "andMore_other": "and {{count}} more",
+        "andMore_one": "and {{count}} more tab",
+        "andMore_other": "and {{count}} more tabs",
         "recordTitle": "Recording",
         "momentOpen": "Pick a date and time",
         "momentClose": "Close",
@@ -1249,6 +1246,10 @@
             "notNow": "Not now",
             "open": "Open the browser journal"
         },
-        "beta": "Beta"
+        "beta": "Beta",
+        "showMore_one": "Show {{count}} more page",
+        "showMore_other": "Show {{count}} more pages",
+        "openAsWorkspace_one": "Open {{count}} page as a new workspace",
+        "openAsWorkspace_other": "Open {{count}} pages as a new workspace"
     }
 }

@@ -1142,8 +1142,8 @@
         "unnamed": "名前なし",
         "restoreAll_one": "{{count}} 個のタブを開き直す",
         "restoreAll_other": "{{count}} 個のタブを開き直す",
-        "restorePicked_one": "選んだ {{count}} 個を開き直す",
-        "restorePicked_other": "選んだ {{count}} 個を開き直す",
+        "restorePicked_one": "選んだ {{count}} タブを開き直す",
+        "restorePicked_other": "選んだ {{count}} タブを開き直す",
         "restoring": "開き直しています…",
         "pick": "選んで開き直す",
         "pickClose": "選ぶのをやめる",
@@ -1174,10 +1174,7 @@
         "noHits": "見つかりませんでした。言葉を減らすか、期間を広げてみてください。",
         "topicsOf": "{{period}}の話題",
         "noTopics": "まだまとまる話題はありません。3 ページ以上ある話題だけが出ます。",
-        "showAll_one": "{{count}} ページすべて表示",
-        "showAll_other": "{{count}} ページすべて表示",
-        "showLess": "閉じる",
-        "openAsWorkspace": "新しいワークスペースで開く",
+        "showLess": "たたむ",
         "opening": "開いています…",
         "openedAs_one": "「{{name}}」で {{count}} ページを開きました →",
         "openedAs_other": "「{{name}}」で {{count}} ページを開きました →",
@@ -1215,8 +1212,8 @@
             "reset": "自動の名前（{{name}}）に戻す",
             "failed": "名前を保存できませんでした。もう一度お試しください。"
         },
-        "andMore_one": "ほか {{count}} 個",
-        "andMore_other": "ほか {{count}} 個",
+        "andMore_one": "ほか {{count}} タブ",
+        "andMore_other": "ほか {{count}} タブ",
         "recordTitle": "記録",
         "momentOpen": "日時を選んで見る",
         "momentClose": "閉じる",
@@ -1245,6 +1242,10 @@
             "notNow": "今はしない",
             "open": "ブラウザー日記を開く"
         },
-        "beta": "ベータ"
+        "beta": "ベータ",
+        "showMore_one": "ほか {{count}} ページを表示",
+        "showMore_other": "ほか {{count}} ページを表示",
+        "openAsWorkspace_one": "{{count}} ページを新しいワークスペースで開く",
+        "openAsWorkspace_other": "{{count}} ページを新しいワークスペースで開く"
     }
 }

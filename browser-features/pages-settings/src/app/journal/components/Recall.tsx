@@ -64,6 +64,10 @@ function PageLink(
 }
 
 /** "Open these as a new workspace", with its own result line. */
+/** A topic shows this many pages at first, and at most MAX_PAGES. */
+const FEW_PAGES = 3;
+const MAX_PAGES = 30;
+
 function OpenAsWorkspace(
   { name, pages }: { name: string; pages: JournalVisitHit[] },
 ) {
@@ -93,7 +97,9 @@ function OpenAsWorkspace(
         }}
       >
         <FolderPlus size={15} aria-hidden="true" />
-        {busy ? t("journal.opening") : t("journal.openAsWorkspace")}
+        {busy
+          ? t("journal.opening")
+          : t("journal.openAsWorkspace", { count: pages.length })}
       </Button>
       <span role="status" aria-live="polite" className={styles.openAsStatus}>
         {result?.success && (
@@ -220,6 +226,9 @@ function TopicCard(
     : autoName;
   const times = topic.pages.map((p) => p.at);
   const id = `topic-${topic.pages[0]?.visitKey ?? label}`;
+  // "N more" counts what opening adds, not what exists: past MAX_PAGES the
+  // list is cut, and "all N" would promise pages that do not appear.
+  const shown = Math.min(topic.pages.length, MAX_PAGES);
   return (
     <article
       className={styles.topicEntry}
@@ -258,12 +267,12 @@ function TopicCard(
         {fmt.span(Math.min(...times), Math.max(...times))}
       </p>
       <ul className={styles.pageList}>
-        {topic.pages.slice(0, open ? 30 : 3).map((p) => (
+        {topic.pages.slice(0, open ? MAX_PAGES : FEW_PAGES).map((p) => (
           <PageLink key={p.visitKey} hit={p} suffix={suffix} />
         ))}
       </ul>
       <div className={styles.topicFoot}>
-        {topic.pages.length > 3 && (
+        {shown > FEW_PAGES && (
           <button
             type="button"
             className={styles.linkButton}
@@ -272,10 +281,13 @@ function TopicCard(
           >
             {open
               ? t("journal.showLess")
-              : t("journal.showAll", { count: topic.pages.length })}
+              : t("journal.showMore", { count: shown - FEW_PAGES })}
           </button>
         )}
-        <OpenAsWorkspace name={label} pages={topic.pages.slice(0, 30)} />
+        <OpenAsWorkspace
+          name={label}
+          pages={topic.pages.slice(0, MAX_PAGES)}
+        />
       </div>
     </article>
   );
@@ -383,7 +395,10 @@ export function Recall({ enabled }: { enabled: boolean }) {
                 : t("journal.hits", { count: hits.length })}
             </p>
             {hits.length > 0 && (
-              <OpenAsWorkspace name={text.trim()} pages={hits.slice(0, 30)} />
+              <OpenAsWorkspace
+                name={text.trim()}
+                pages={hits.slice(0, MAX_PAGES)}
+              />
             )}
           </div>
           {days.map(([day, list]) => (
