@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/common/switch.tsx";
 import { Section } from "./Section.tsx";
 import { JournalDecision, journalHint } from "./JournalDecision.tsx";
+import { WipeRecords } from "./WipeRecords.tsx";
 import styles from "../journal.module.css";
 
 /**
@@ -11,17 +12,25 @@ import styles from "../journal.module.css";
  * read closely: it comes first, in the only framed panel, with the facts
  * before the switch. When the page opens with it on, it is an ordinary
  * settings row at the bottom, and stays one whatever the switch does.
+ * Either way, deleting the records sits under it while there are any.
  */
 export function RecordSettings(
-  { enabled, running, careful, retentionDays, onChange }: {
+  { enabled, running, careful, retentionDays, hasRecords, onChange, onWiped }: {
     enabled: boolean | null;
     running: boolean;
     careful: boolean;
     retentionDays: number;
+    /** Something is kept that can be deleted. */
+    hasRecords: boolean;
     onChange: (value: boolean) => void;
+    onWiped: () => void;
   },
 ) {
   const { t } = useTranslation();
+  // Shown while there is something to delete, and after deleting (to say so).
+  const wipe = hasRecords && (
+    <WipeRecords recording={enabled === true && running} onWiped={onWiped} />
+  );
 
   if (careful) {
     return (
@@ -37,6 +46,7 @@ export function RecordSettings(
           retentionDays={retentionDays}
           onChange={onChange}
         />
+        {wipe}
       </Section>
     );
   }
@@ -61,6 +71,7 @@ export function RecordSettings(
           onChange={(e) => onChange(e.currentTarget.checked)}
         />
       </div>
+      {wipe}
     </Section>
   );
 }

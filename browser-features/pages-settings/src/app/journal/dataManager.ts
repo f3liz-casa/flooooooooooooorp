@@ -11,8 +11,11 @@ export type JournalMoment = {
 };
 
 export type JournalStatus = {
+  /** Recording now (on, and started with this run of Floorp). */
   enabled: boolean;
   lastCheckpoint: JournalMoment | null;
+  /** Something is kept on disk that "delete the records" would remove. */
+  hasRecords: boolean;
 };
 
 export type PreviewTab = {
@@ -112,6 +115,8 @@ async function call<T>(op: string, args?: unknown): Promise<T> {
 
 export const journalApi = {
   status: () => call<JournalStatus>("status"),
+  /** Deletes every record, and the names given to topics. */
+  wipe: () => call<boolean>("wipe"),
   losses: (days = 7) => call<JournalLoss[]>("losses", { days }),
   moments: (limit = 40) => call<JournalMoment[]>("moments", { limit }),
   stateAt: (at: number) => call<JournalPreview>("stateAt", { at }),

@@ -163,6 +163,12 @@ export type JournalTab = {
 /** The ESM journal's API, as the chrome layer sees it. */
 export interface BrowserJournalService {
   readonly enabled: boolean;
+  /**
+   * Recording now: on, and started with this run of Floorp. Turning the
+   * pref on starts recording only at the next start (windows hook their
+   * tabs when they open); turning it off stops it at once.
+   */
+  readonly recording: boolean;
   /** Every window calls it; the first call starts the journal. */
   init(): Promise<void>;
   /** True for exactly one caller per session: that window runs the startup check. */
@@ -205,6 +211,16 @@ export interface BrowserJournalService {
    * grouping (topic-names.ts). An empty name goes back to the words.
    */
   nameTopic(words: string[], name: string): void;
+  /**
+   * Whether anything is kept on disk: the journal's directory exists.
+   * True as soon as it has started once, even before the first write.
+   */
+  hasRecords(): Promise<boolean>;
+  /**
+   * Everything recorded goes, with the names given to topics. Recording,
+   * if on, goes on from empty.
+   */
+  wipe(): Promise<void>;
 }
 
 /** One page of a tab's back/forward list, oldest first. */

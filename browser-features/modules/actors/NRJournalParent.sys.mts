@@ -162,14 +162,21 @@ export class NRJournalParent extends JSWindowActorParent {
     try {
       const j = journal();
       switch (op) {
-        case "status":
+        case "status": {
+          // Look for records before anything can start the journal: reading
+          // moments starts its process, which makes the directory.
+          const hasRecords = await j.hasRecords();
           return {
             ok: true,
             data: {
-              enabled: j.enabled,
-              lastCheckpoint: (await j.moments(1))[0] ?? null,
+              enabled: j.recording,
+              lastCheckpoint: j.recording
+                ? (await j.moments(1))[0] ?? null
+                : null,
+              hasRecords,
             },
           };
+        }
         case "moments":
           return { ok: true, data: await j.moments(num(a.limit, 50)) };
         case "stateAt":
@@ -215,6 +222,9 @@ export class NRJournalParent extends JSWindowActorParent {
             }),
           };
         }
+        case "wipe":
+          await j.wipe();
+          return { ok: true, data: true };
         case "nameTopic": {
           const words = strings(a.words, 50);
           if (words.length === 0) return { ok: false, error: "no-words" };

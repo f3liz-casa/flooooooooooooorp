@@ -309,6 +309,10 @@ class Journal implements BrowserJournalService {
       Services.prefs.getBoolPref("places.history.enabled", true);
   }
 
+  get recording(): boolean {
+    return this.#initialized && this.enabled;
+  }
+
   // -- writing ------------------------------------------------------------
 
   record(event: TabJournalEvent): void {
@@ -858,7 +862,19 @@ class Journal implements BrowserJournalService {
     this.#known.clear();
   }
 
-  /** "Clear all history": stop, remove the directory, start again empty. */
+  async hasRecords(): Promise<boolean> {
+    try {
+      return await IOUtils.exists(journalDir());
+    } catch (e) {
+      console.error(LOG, "looking for the journal directory", e);
+      return false;
+    }
+  }
+
+  /**
+   * "Clear all history", or "delete the records" in the journal's settings:
+   * stop, remove the directory, start again empty.
+   */
   async wipe(): Promise<void> {
     this.#queue = [];
     this.#queuedOps = 0;
@@ -881,6 +897,7 @@ class Journal implements BrowserJournalService {
       console.error(LOG, "removing the journal directory", e);
     }
     this.#known.clear();
+    this.#lastCheckpoint = null;
     // The words that find a named topic come from page titles: they go too.
     Services.prefs.clearUserPref(PREF_TOPIC_NAMES);
     // Workspace names are not history: write them again for the next restore.

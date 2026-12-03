@@ -14,8 +14,8 @@ import styles from "./home.module.css";
  * The choice to record the browser journal, on the settings home until it
  * is made once (either way). Shown or not is decided when the page opens:
  * turning the switch on does not make it vanish under the pointer, and
- * the next visit does not show it again. "Not now" is a choice too, so it
- * goes at once, as asked.
+ * the next visit does not show it again. "Don't record" is a choice too,
+ * so it goes at once, as asked.
  */
 export function JournalInvite() {
   const { t } = useTranslation();
@@ -69,16 +69,22 @@ export function JournalInvite() {
             </Link>
           )
           : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                choose(false);
-                setShown(false);
-              }}
-            >
-              {t("journal.invite.notNow")}
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  choose(false);
+                  setShown(false);
+                }}
+              >
+                {t("journal.invite.notNow")}
+              </Button>
+              {/* The invite goes at once: say where the choice lives. */}
+              <span className={styles.inviteLater}>
+                {t("journal.invite.later")}
+              </span>
+            </>
           )}
       </JournalDecision>
     </section>

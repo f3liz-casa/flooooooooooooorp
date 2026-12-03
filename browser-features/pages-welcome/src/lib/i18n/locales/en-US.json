@@ -128,14 +128,14 @@
     "journalSearchWords": "What you search for is recorded too: it is in the address of the results page.",
     "journalKeeping_one": "While recording, anything older than {{count}} day is cleared. Turning it off keeps what was recorded until then.",
     "journalKeeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
-    "journalVisible": "It stays on this computer, and anyone using the same profile can see it.",
+    "journalVisible": "It stays on this computer, and anyone who uses Floorp here can see it.",
     "journalEnable": "Record the browser journal",
     "journalStartsNext": "Once on, it starts recording the next time Floorp starts.",
     "journalRestartToStart": "Recording starts the next time Floorp starts.",
-    "journalStopsNext": "Recording stops the next time Floorp starts.",
     "journalPurpose": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
-    "journalWhat": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded.",
-    "journalBeta": "Beta"
+    "journalWhat": "It records the address and tab name of each page you open, and when tabs and workspaces were opened and closed. It records no pictures of the screen, nothing of what pages say, and nothing from private windows.",
+    "journalBeta": "Beta",
+    "journalRemovable": "You can delete all of it at any time under Browser journal in settings."
   },
   "releaseNotes": {
     "prompt": {

@@ -8,7 +8,7 @@ import { DecisionPanel } from "../../../../../../libs/ui/decision.tsx";
  * left to the line above the panel: said once, where skimming is fine, so it
  * does not teach the eye that this panel holds nothing new.
  */
-const FACTS = ["searchWords", "keeping", "visible"] as const;
+const FACTS = ["searchWords", "keeping", "removable", "visible"] as const;
 
 /**
  * The choice to record, in the panel that is read before it is made. The
@@ -45,9 +45,9 @@ export function JournalDecision(
 }
 
 /**
- * When the switch takes effect. The journal reads it at startup only, so
- * either way the change waits for the next start, and a reader would guess
- * otherwise.
+ * When the switch takes effect, where a reader would guess wrong: turning it
+ * on starts recording only at the next start (windows hook their tabs when
+ * they open). Turning it off stops at once, as one would guess: no line.
  */
 export function journalHint(
   t: (key: string) => string,
@@ -55,7 +55,6 @@ export function journalHint(
   running: boolean,
 ): string | undefined {
   if (enabled && !running) return t("journal.restartToStart");
-  if (!enabled && running) return t("journal.stopsNext");
   if (!enabled) return t("journal.startsNext");
   return undefined;
 }

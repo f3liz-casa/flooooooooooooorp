@@ -33,20 +33,24 @@ export default function Page() {
   const [enabled, setEnabled] = React.useState<boolean | null>(null);
   const [running, setRunning] = React.useState(false);
   const [retentionDays, setRetentionDays] = React.useState(30);
+  const [hasRecords, setHasRecords] = React.useState(false);
+  // Bumped when the records are deleted: the sections load again, empty.
+  const [generation, setGeneration] = React.useState(0);
   // Whether the journal was recording when the page opened. The layout is
-  // decided from this once and does not follow the switch: turning it off
-  // must not move the switch out from under the pointer, and the journal
-  // keeps recording until Floorp restarts anyway.
+  // decided from this once and does not follow the switch, so turning it
+  // off does not move the switch out from under the pointer.
   const [active, setActive] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
     void getJournalRetentionDays().then(setRetentionDays);
     void Promise.all([
       getJournalEnabled(),
-      journalApi.status().then((s) => s.enabled).catch(() => false),
-    ]).then(([on, run]) => {
+      journalApi.status().catch(() => null),
+    ]).then(([on, status]) => {
+      const run = status?.enabled ?? false;
       setEnabled(on);
       setRunning(run);
+      setHasRecords(status?.hasRecords ?? false);
       setActive(on && run);
     });
   }, []);
@@ -61,6 +65,8 @@ export default function Page() {
       running={running}
       careful={careful}
       retentionDays={retentionDays}
+      hasRecords={hasRecords}
+      onWiped={() => setGeneration((g) => g + 1)}
       onChange={(value) => {
         setEnabled(value);
         void setJournalEnabled(value);
@@ -83,9 +89,9 @@ export default function Page() {
       {active !== null && (
         <div className={sections.sections}>
           {careful && record}
-          <Losses enabled={active} />
-          <Recall enabled={active} />
-          <Moment enabled={active} />
+          <Losses key={`l${generation}`} enabled={active} />
+          <Recall key={`r${generation}`} enabled={active} />
+          <Moment key={`m${generation}`} enabled={active} />
           {!careful && record}
         </div>
       )}

@@ -55,9 +55,11 @@ export function JournalDisclosure() {
     }
   };
 
-  const hint = enabled === atStart
-    ? (enabled ? undefined : t("setupV5.journalStartsNext"))
-    : t(enabled ? "setupV5.journalRestartToStart" : "setupV5.journalStopsNext");
+  // Turning it on waits for the next start; turning it off stops at once,
+  // as one would guess, so that needs no line.
+  const hint = !enabled
+    ? (atStart ? undefined : t("setupV5.journalStartsNext"))
+    : (atStart ? undefined : t("setupV5.journalRestartToStart"));
 
   return (
     <section className={styles.section}>
@@ -73,6 +75,7 @@ export function JournalDisclosure() {
         facts={[
           t("setupV5.journalSearchWords"),
           t("setupV5.journalKeeping", { count: retentionDays }),
+          t("setupV5.journalRemovable"),
           t("setupV5.journalVisible"),
         ]}
         label={t("setupV5.journalEnable")}

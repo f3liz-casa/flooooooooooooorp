@@ -1206,7 +1206,7 @@
             "backup-unavailable": "The backup restore is not available. Restart Floorp and try again.",
             "journal-window-unavailable": "The journal is not running in this window. Try another window."
         },
-        "recordIntro": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded.",
+        "recordIntro": "It records the address and tab name of each page you open, and when tabs and workspaces were opened and closed. It records no pictures of the screen, nothing of what pages say, and nothing from private windows.",
         "startsNext": "Once on, it starts recording the next time Floorp starts.",
         "topicName": {
             "edit": "Rename “{{name}}”",
@@ -1237,19 +1237,37 @@
             "searchWords": "What you search for is recorded too: it is in the address of the results page.",
             "keeping_one": "While recording, anything older than {{count}} day is cleared. Turning it off keeps what was recorded until then.",
             "keeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
-            "visible": "It stays on this computer, and anyone using the same profile can see it."
+            "visible": "It stays on this computer, and anyone who uses Floorp here can see it.",
+            "removable": "You can delete all of it at any time under Browser journal in settings."
         },
         "historyNote": "Clearing Floorp's history also clears the same range from the journal.",
-        "stopsNext": "Recording stops the next time Floorp starts.",
         "invite": {
             "lead": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
-            "notNow": "Not now",
-            "open": "Open the browser journal"
+            "notNow": "Don't record",
+            "open": "Open the browser journal",
+            "later": "You can turn it on later under Browser journal in settings."
         },
         "beta": "Beta",
         "showMore_one": "Show {{count}} more page",
         "showMore_other": "Show {{count}} more pages",
         "openAsWorkspace_one": "Open {{count}} page as a new workspace",
-        "openAsWorkspace_other": "Open {{count}} pages as a new workspace"
+        "openAsWorkspace_other": "Open {{count}} pages as a new workspace",
+        "wipe": {
+            "label": "Delete records",
+            "button": "Delete all",
+            "busy": "Deleting…",
+            "confirmTitle": "Delete everything in the browser journal?",
+            "confirm": "Delete all records",
+            "goes": "Deleted",
+            "goesWhat": "Everything recorded so far, and the names you gave topics",
+            "stays": "Kept",
+            "staysWhat": "Your open tabs, Floorp's history and backups",
+            "recording": "Recording",
+            "recordingWhat": "Stays on, and starts again from empty",
+            "undo": "Undo",
+            "undoWhat": "Not possible",
+            "done": "All records were deleted.",
+            "failed": "Could not delete the records. Please try again."
+        }
     }
 }
