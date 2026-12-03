@@ -62,7 +62,12 @@ export function JournalDisclosure() {
   return (
     <section className={styles.section}>
       <h3>{t("setupV5.journalTitle")}</h3>
-      <p className={styles.muted}>{t("setupV5.journalDescription")}</p>
+      {
+        /* What it is for, then what it keeps: "a record" alone reads like a
+          recording of the screen. */
+      }
+      <p>{t("setupV5.journalPurpose")}</p>
+      <p className={styles.muted}>{t("setupV5.journalWhat")}</p>
       <DecisionPanel
         id="welcome-journal"
         facts={[

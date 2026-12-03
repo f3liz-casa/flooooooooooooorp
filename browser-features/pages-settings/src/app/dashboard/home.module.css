@@ -351,9 +351,13 @@
     transform: none;
   }
 }
-/* The journal invite: one line of what it is, above the decision panel. */
+/* The journal invite: what it is for and what it keeps, above the panel. */
+.invitePurpose {
+  margin: -8px 0 4px;
+  line-height: 1.6;
+}
 .inviteLead {
-  margin: -8px 0 16px;
+  margin: 0 0 16px;
   color: var(--floorp-muted);
   line-height: 1.6;
 }

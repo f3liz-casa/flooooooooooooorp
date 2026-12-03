@@ -49,9 +49,12 @@ export function JournalInvite() {
   return (
     <section aria-labelledby="journal-invite">
       <h2 id="journal-invite">{t("pages.journal")}</h2>
-      <p className={styles.inviteLead}>
-        {t("journal.invite.lead")} {t("journal.recordIntro")}
-      </p>
+      {
+        /* What it is for, then what it keeps: "a record" alone reads like a
+          recording of the screen. */
+      }
+      <p className={styles.invitePurpose}>{t("journal.invite.lead")}</p>
+      <p className={styles.inviteLead}>{t("journal.recordIntro")}</p>
       <JournalDecision
         id="home-journal"
         enabled={enabled}

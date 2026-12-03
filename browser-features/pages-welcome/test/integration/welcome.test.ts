@@ -242,7 +242,9 @@ export async function runPageTests() {
       }
     },
   });
-  for (const path of ["/features", "/hub", "/customize", "/support"]) {
+  for (
+    const path of ["/features", "/hub", "/customize", "/support", "/backup"]
+  ) {
     tests.push({
       name: `Welcome ${path} navigation renders content`,
       fn: async () => {

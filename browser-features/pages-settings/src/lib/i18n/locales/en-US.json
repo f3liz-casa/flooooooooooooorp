@@ -1209,7 +1209,7 @@
             "backup-unavailable": "The backup restore is not available. Restart Floorp and try again.",
             "journal-window-unavailable": "The journal is not running in this window. Try another window."
         },
-        "recordIntro": "Private windows are not recorded.",
+        "recordIntro": "It keeps no pictures of the screen and nothing of what pages say: only the address and title of each page you open, and when tabs and workspaces were opened and closed. Private windows are not recorded.",
         "startsNext": "Once on, it starts recording the next time Floorp starts.",
         "topicName": {
             "edit": "Rename “{{name}}”",
@@ -1245,7 +1245,7 @@
         "historyNote": "Clearing Floorp's history is meant to clear the same range from the journal (this is still being checked).",
         "stopsNext": "Recording stops the next time Floorp starts.",
         "invite": {
-            "lead": "Records the pages and tabs you open, so you can bring back closed tabs and find pages you saw before.",
+            "lead": "A record for later: for when you want back a tab you just closed, or want to open again a page you saw before.",
             "notNow": "Not now",
             "open": "Open the browser journal"
         }

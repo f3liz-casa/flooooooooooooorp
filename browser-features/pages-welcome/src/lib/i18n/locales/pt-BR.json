@@ -29,6 +29,7 @@
       "Floorp Hub",
       "Configurações",
       "Ajuda",
+      "Backup",
       "Concluir"
     ],
     "pages": [
@@ -61,6 +62,11 @@
         "title": "Atualizações\ne apoio ao Floorp.",
         "description": "A receita publicitária sustenta o desenvolvimento e a operação do Floorp. Escolha como as notas da versão serão exibidas.",
         "hint": "Você pode alterar isso mais tarde na seção “Atualizações e experimentos”."
+      },
+      {
+        "title": "Lose it,\nget it back.",
+        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "hint": "You can change both later in Floorp Hub."
       },
       {
         "title": "Você está pronto\npara navegar.",
@@ -118,7 +124,8 @@
     "defaultTitle": "Faça do Floorp seu navegador padrão",
     "defaultHint": "Configure os links para que sejam abertos no Floorp.",
     "getStarted": "Comece a usar o Floorp",
-    "finishNotice": "“Comece a usar o Floorp” confirma sua escolha de notas da versão."
+    "finishNotice": "“Comece a usar o Floorp” confirma sua escolha de notas da versão.",
+    "keepingTitle": "What Floorp keeps"
   },
   "releaseNotes": {
     "prompt": {
@@ -166,7 +173,8 @@
     "initialSettings": "Configurações iniciais",
     "complete": "Concluído",
     "previous": "Voltar",
-    "next": "Avançar"
+    "next": "Avançar",
+    "backup": "Backup"
   },
   "hubPage": {
     "title": "Sobre o Floorp Hub",

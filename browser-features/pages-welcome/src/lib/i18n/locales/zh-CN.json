@@ -29,6 +29,7 @@
       "Floorp 中心",
       "常规",
       "支持",
+      "Backup",
       "Finish"
     ],
     "pages": [
@@ -61,6 +62,11 @@
         "title": "Updates and\nsupporting Floorp.",
         "description": "Advertising revenue supports Floorp’s development and operation. Choose how release notes open.",
         "hint": "You can change this later under Updates and experiments."
+      },
+      {
+        "title": "Lose it,\nget it back.",
+        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "hint": "You can change both later in Floorp Hub."
       },
       {
         "title": "You’re ready\nto browse.",
@@ -118,7 +124,8 @@
     "defaultTitle": "Make Floorp your everyday browser",
     "defaultHint": "Set links to open in Floorp.",
     "getStarted": "Start using Floorp",
-    "finishNotice": "“Start using Floorp” confirms your release notes choice."
+    "finishNotice": "“Start using Floorp” confirms your release notes choice.",
+    "keepingTitle": "What Floorp keeps"
   },
   "releaseNotes": {
     "prompt": {
@@ -166,7 +173,8 @@
     "initialSettings": "初始设置",
     "complete": "完成",
     "previous": "上一页",
-    "next": "下一步"
+    "next": "下一步",
+    "backup": "Backup"
   },
   "hubPage": {
     "title": "关于 Floorp 中心",

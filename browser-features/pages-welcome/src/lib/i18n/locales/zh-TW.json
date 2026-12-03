@@ -29,6 +29,7 @@
       "Floorp Hub",
       "設定",
       "支援",
+      "Backup",
       "結束"
     ],
     "pages": [
@@ -61,6 +62,11 @@
         "title": "更新和\n支持 Floorp。",
         "description": "廣告收入支持 Floorp 的開發與營運。請選擇發行說明的開啟方式。",
         "hint": "您稍後可在「更新與實驗功能」中變更此設定。"
+      },
+      {
+        "title": "Lose it,\nget it back.",
+        "description": "Choose what Floorp keeps, so that tabs and workspaces you close can come back.",
+        "hint": "You can change both later in Floorp Hub."
       },
       {
         "title": "你已準備好\n開始衝浪了。",
@@ -118,7 +124,8 @@
     "defaultTitle": "讓 Floorp 成為你的日常瀏覽器",
     "defaultHint": "設定在 Floorp 中開啟的連結。",
     "getStarted": "開始使用 Floorp",
-    "finishNotice": "「開始使用 Floorp」將確認你所選擇的發行說明顯示方式。"
+    "finishNotice": "「開始使用 Floorp」將確認你所選擇的發行說明顯示方式。",
+    "keepingTitle": "What Floorp keeps"
   },
   "releaseNotes": {
     "prompt": {
@@ -166,7 +173,8 @@
     "initialSettings": "初始設定",
     "complete": "完成",
     "previous": "前一頁",
-    "next": "下一頁"
+    "next": "下一頁",
+    "backup": "Backup"
   },
   "hubPage": {
     "title": "關於 Floorp Hub",

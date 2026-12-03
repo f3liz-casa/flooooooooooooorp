@@ -5,5 +5,6 @@ export const welcomeSteps = [
   { path: "/hub", labelKey: "navigation.hub" },
   { path: "/customize", labelKey: "navigation.initialSettings" },
   { path: "/support", labelKey: "navigation.support" },
+  { path: "/backup", labelKey: "navigation.backup" },
   { path: "/finish", labelKey: "navigation.complete" },
 ] as const;

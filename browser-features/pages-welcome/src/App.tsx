@@ -19,6 +19,7 @@ const FeaturesPage = lazy(() => import("./app/features/page.tsx"));
 const CustomizePage = lazy(() => import("./app/customize/page.tsx"));
 const FinishPage = lazy(() => import("./app/finish/page.tsx"));
 const SupportPage = lazy(() => import("./app/support/page.tsx"));
+const BackupPage = lazy(() => import("./app/backup/page.tsx"));
 const WhatsNewPage = lazy(() => import("./app/whatsnew/page.tsx"));
 
 function WelcomeShell() {
@@ -67,6 +68,7 @@ function WelcomeShell() {
               <Route path="/hub" element={<HubIntroPage />} />
               <Route path="/customize" element={<CustomizePage />} />
               <Route path="/support" element={<SupportPage />} />
+              <Route path="/backup" element={<BackupPage />} />
               <Route path="/finish" element={<FinishPage />} />
             </Routes>
           </Suspense>
