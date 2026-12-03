@@ -1242,6 +1242,12 @@
             "keeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
             "visible": "It stays on this computer, and anyone using the same profile can see it."
         },
-        "historyNote": "Clearing Floorp's history is meant to clear the same range from the journal (this is still being checked)."
+        "historyNote": "Clearing Floorp's history is meant to clear the same range from the journal (this is still being checked).",
+        "stopsNext": "Recording stops the next time Floorp starts.",
+        "invite": {
+            "lead": "Records the pages and tabs you open, so you can bring back closed tabs and find pages you saw before.",
+            "notNow": "Not now",
+            "open": "Open the browser journal"
+        }
     }
 }

@@ -351,3 +351,16 @@
     transform: none;
   }
 }
+/* The journal invite: one line of what it is, above the decision panel. */
+.inviteLead {
+  margin: -8px 0 16px;
+  color: var(--floorp-muted);
+  line-height: 1.6;
+}
+.inviteLink {
+  color: var(--floorp-action);
+  font-weight: 600;
+}
+.inviteLink:hover {
+  text-decoration: underline;
+}

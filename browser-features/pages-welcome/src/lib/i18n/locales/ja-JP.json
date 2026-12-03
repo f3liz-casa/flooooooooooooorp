@@ -118,7 +118,17 @@
     "defaultTitle": "Floorp をいつものブラウザーにする",
     "defaultHint": "リンクを Floorp で開くように設定できます。",
     "getStarted": "Floorp をはじめる",
-    "finishNotice": "[Floorp をはじめる] を押すと、リリースノートの選択が確定します。"
+    "finishNotice": "[Floorp をはじめる] を押すと、リリースノートの選択が確定します。",
+    "journalTitle": "ブラウザ日記",
+    "journalDescription": "開いたページとタブの動きを記録して、閉じたタブを戻したり、前に見たページを探したりできるようにします。プライベートウィンドウは記録しません。",
+    "journalSearchWords": "検索した言葉も記録されます。検索結果のページのアドレスに入っているためです。",
+    "journalKeeping_one": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
+    "journalKeeping_other": "記録している間、{{count}} 日より古いものは消していきます。オフにしても、それまでの記録は消えずに残ります。",
+    "journalVisible": "記録はこのパソコンの中だけにあり、同じプロファイルを使う人には見えます。",
+    "journalEnable": "ブラウザ日記に記録する",
+    "journalStartsNext": "有効にすると、次に Floorp を起動したときから記録を始めます。",
+    "journalRestartToStart": "次に Floorp を起動したときから記録を始めます。",
+    "journalStopsNext": "次に Floorp を起動したときから記録を止めます。"
   },
   "releaseNotes": {
     "prompt": {

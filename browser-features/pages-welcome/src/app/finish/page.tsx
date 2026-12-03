@@ -10,6 +10,7 @@ import styles from "../../setup.module.css";
 import { SetupSummary } from "../../components/SetupSummary.tsx";
 import { SetupInfo } from "../../components/SetupControls.tsx";
 import { BackupDisclosure } from "../../components/BackupDisclosure.tsx";
+import { JournalDisclosure } from "../../components/JournalDisclosure.tsx";
 export default function FinishPage() {
   const { t } = useTranslation();
   const { choice, reviewed } = useSetupReleaseNotesChoice();
@@ -77,6 +78,7 @@ export default function FinishPage() {
         </div>
       </section>
       <BackupDisclosure />
+      <JournalDisclosure />
       <SetupInfo>{t("setupV5.finishNotice")}</SetupInfo>
       {choice.error && (
         <p role="alert" className={styles.error}>{t("releaseNotes.error")}</p>

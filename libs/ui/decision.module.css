@@ -1,0 +1,60 @@
+/*
+ * The one kind of place on a page that is read closely: the only framed
+ * panel, with a brand rule on top (square corners: it is read, not pressed).
+ * The facts come before the switch, so the eye meets them on its way to it.
+ * Two classes in each selector (`.panel.panel` is the same element), so a
+ * page's own `p` margins do not reach in.
+ */
+.panel.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--floorp-control-border);
+  border-top: 4px solid var(--floorp-brand);
+  background: var(--floorp-surface);
+  color: var(--floorp-ink);
+}
+/* A few short facts, one per line: lines to read, not a paragraph to skip. */
+.panel .facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  line-height: 1.6;
+}
+.panel .facts li::marker {
+  color: var(--floorp-brand);
+}
+.panel .decision {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 60px;
+  padding-top: 12px;
+  border-top: 1px solid var(--floorp-line);
+}
+.panel .decision > :first-child {
+  min-width: 0;
+}
+.panel .label {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.panel .hint {
+  margin: 0;
+  color: var(--floorp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.panel .after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}

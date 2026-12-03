@@ -22,8 +22,9 @@ import styles from "./journal.module.css";
  *
  * Most of the page is for skimming: headings that say what is there, one
  * line per page, numbers and times in their own column. Two places are for
- * reading closely, and look it: the choice to record (a framed panel, while
- * the journal is off) and replacing the open tabs (a dialog that says, in
+ * reading closely, and look it: the choice to record (a framed panel, when
+ * the page opens with the journal off; the same panel is on the settings
+ * home and the welcome page) and replacing the open tabs (a dialog that says, in
  * numbers, what closes and what opens). Bringing tabs back only adds, so it
  * asks nothing.
  */
@@ -32,18 +33,27 @@ export default function Page() {
   const [enabled, setEnabled] = React.useState<boolean | null>(null);
   const [running, setRunning] = React.useState(false);
   const [retentionDays, setRetentionDays] = React.useState(30);
+  // Whether the journal was recording when the page opened. The layout is
+  // decided from this once and does not follow the switch: turning it off
+  // must not move the switch out from under the pointer, and the journal
+  // keeps recording until Floorp restarts anyway.
+  const [active, setActive] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
-    void getJournalEnabled().then(setEnabled);
     void getJournalRetentionDays().then(setRetentionDays);
-    journalApi.status().then((s) => setRunning(s.enabled)).catch(() =>
-      setRunning(false)
-    );
+    void Promise.all([
+      getJournalEnabled(),
+      journalApi.status().then((s) => s.enabled).catch(() => false),
+    ]).then(([on, run]) => {
+      setEnabled(on);
+      setRunning(run);
+      setActive(on && run);
+    });
   }, []);
 
-  const active = enabled === true && running;
-  // Until we know, keep the switch where it will most likely be: below.
-  const careful = enabled !== null && !active;
+  // Not recording when the page opened: the choice is what this page is
+  // about, so it comes first and is read before it is made.
+  const careful = active === false;
 
   const record = (
     <RecordSettings
@@ -70,13 +80,15 @@ export default function Page() {
       <div className="floorp-page-header">
         <h1 className="floorp-page-heading">{t("pages.journal")}</h1>
       </div>
-      <div className={sections.sections}>
-        {careful && record}
-        <Losses enabled={active} />
-        <Recall enabled={active} />
-        <Moment enabled={active} />
-        {!careful && record}
-      </div>
+      {active !== null && (
+        <div className={sections.sections}>
+          {careful && record}
+          <Losses enabled={active} />
+          <Recall enabled={active} />
+          <Moment enabled={active} />
+          {!careful && record}
+        </div>
+      )}
     </div>
   );
 }

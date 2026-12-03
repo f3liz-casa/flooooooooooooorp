@@ -118,7 +118,17 @@
     "defaultTitle": "Make Floorp your everyday browser",
     "defaultHint": "Set links to open in Floorp.",
     "getStarted": "Start using Floorp",
-    "finishNotice": "“Start using Floorp” confirms your release notes choice."
+    "finishNotice": "“Start using Floorp” confirms your release notes choice.",
+    "journalTitle": "Browser journal",
+    "journalDescription": "Records the pages and tabs you open, so you can bring back closed tabs and find pages you saw before. Private windows are not recorded.",
+    "journalSearchWords": "What you search for is recorded too: it is in the address of the results page.",
+    "journalKeeping_one": "While recording, anything older than {{count}} day is cleared. Turning it off keeps what was recorded until then.",
+    "journalKeeping_other": "While recording, anything older than {{count}} days is cleared. Turning it off keeps what was recorded until then.",
+    "journalVisible": "It stays on this computer, and anyone using the same profile can see it.",
+    "journalEnable": "Record the browser journal",
+    "journalStartsNext": "Once on, it starts recording the next time Floorp starts.",
+    "journalRestartToStart": "Recording starts the next time Floorp starts.",
+    "journalStopsNext": "Recording stops the next time Floorp starts."
   },
   "releaseNotes": {
     "prompt": {

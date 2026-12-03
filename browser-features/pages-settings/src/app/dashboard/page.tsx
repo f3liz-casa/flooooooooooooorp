@@ -12,6 +12,7 @@ import {
   Shield,
 } from "lucide-react";
 import { SettingPreview } from "./SettingPreview.tsx";
+import { JournalInvite } from "./JournalInvite.tsx";
 import styles from "./home.module.css";
 
 const destinations = [
@@ -71,6 +72,7 @@ export default function Page() {
           </p>
         </div>
       </header>
+      <JournalInvite />
       <section aria-labelledby="settings-destinations">
         <h2 id="settings-destinations">{t("settingsHome.title")}</h2>
         <div className={styles.destinations}>

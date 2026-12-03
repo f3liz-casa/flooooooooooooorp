@@ -5,9 +5,10 @@
    Two kinds of place:
    - For skimming (most of the page): no frames. Headings that say what is
      there, one line per page, times and sites in a column at the right.
-   - For reading closely (only two): the choice to record, while the
-     journal is off, and the dialog that replaces the open tabs. The
-     panel is the only framed thing on the page (a frame with a
+   - For reading closely (only two): the choice to record, when the page
+     opens with the journal off (DecisionPanel in libs/ui), and the dialog
+     that replaces the open tabs. The panel is the only framed thing on the
+     page (a frame with a
      brand-colored rule on top), which is what makes the eye stop there.
      In both, what will happen is a few short facts, in numbers where it
      can be, set before the control, so they are met on the way to
@@ -91,16 +92,14 @@
 
 /* a setting row, as on the other pages ------------------------------------- */
 
-.settingRow,
-.carefulDecision {
+.settingRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   min-height: 60px;
 }
-.settingRow > :first-child,
-.carefulDecision > :first-child {
+.settingRow > :first-child {
   min-width: 0;
 }
 .settingLabel {
@@ -108,31 +107,9 @@
   line-height: 1.6;
 }
 
-/* read closely: the choice to record --------------------------------------- */
+/* read closely: replacing the open tabs (the choice to record is the shared
+   DecisionPanel in libs/ui) ----------------------------------------------- */
 
-.careful {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px 24px;
-  border: 1px solid var(--floorp-control-border);
-  border-top: 4px solid var(--floorp-brand);
-  background: var(--floorp-surface);
-}
-/* A few short facts, one per line: lines to read, not a paragraph to
-   skip. */
-.facts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding-left: 1.2em;
-  list-style: disc;
-  line-height: 1.6;
-}
-.facts li::marker {
-  color: var(--floorp-brand);
-}
 /* What replacing does: the term on the left, the fact on the right. */
 .consequences {
   display: grid;
@@ -150,10 +127,6 @@
 .consequences dd {
   margin: 0;
   line-height: 1.6;
-}
-.carefulDecision {
-  padding-top: 12px;
-  border-top: 1px solid var(--floorp-line);
 }
 @container (max-width: 560px) {
   .consequences {

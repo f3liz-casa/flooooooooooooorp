@@ -144,6 +144,21 @@ export async function getJournalEnabled(): Promise<boolean> {
   }
 }
 
+/**
+ * Whether recording was ever chosen: null until the switch is first set.
+ * This relies on the pref having no default value (HosigraphJournal reads
+ * it with a fallback of false); give it a default and this is never null.
+ */
+export async function getJournalChoice(): Promise<boolean | null> {
+  try {
+    return await rpc.getBoolPref(JOURNAL_ENABLED_PREF);
+  } catch (error) {
+    console.error("[Journal] Failed to read the recording choice", error);
+    // Unknown is not "never chosen": do not ask again on a read error.
+    return false;
+  }
+}
+
 export async function setJournalEnabled(value: boolean): Promise<void> {
   await rpc.setBoolPref(JOURNAL_ENABLED_PREF, value);
 }

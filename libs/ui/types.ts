@@ -86,3 +86,22 @@ export interface SeekbarProps {
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }
+
+/**
+ * A choice to read before making: the facts first, then the switch.
+ * Strings come from the page, so the library holds no wording and no pref.
+ */
+export interface DecisionPanelProps {
+  /** Prefix for the ids that tie the switch to its label and facts. */
+  id: string;
+  /** Only what a reader would guess wrong without being told. */
+  facts: string[];
+  label: string;
+  /** One line under the label: what the switch does, or when it takes effect. */
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+  /** Below the switch, set apart: a way to say no, a link onward. */
+  children?: ReactNode;
+}
