@@ -200,6 +200,11 @@ export interface BrowserJournalService {
     workspaceId?: string;
     maxPages?: number;
   }): Promise<JournalTopic[]>;
+  /**
+   * Names the topic whose signature is `words`, for this and every later
+   * grouping (topic-names.ts). An empty name goes back to the words.
+   */
+  nameTopic(words: string[], name: string): void;
 }
 
 /** One page of a tab's back/forward list, oldest first. */
@@ -256,6 +261,10 @@ export type JournalMoment = {
 export type JournalTopic = {
   /** Its most typical words, best first: a name for it (normal forms). */
   label: string[];
+  /** The words most of its pages share: what finds it again (topic-names.ts). */
+  signature: string[];
+  /** The name the person gave it, or null: then it is named from `label`. */
+  name: string | null;
   /** Its pages, most typical first, one per URL. */
   pages: JournalVisitHit[];
   /** How many of its pages are of each site kind (`:site.kind/…` → count). */

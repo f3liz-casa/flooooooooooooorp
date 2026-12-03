@@ -1,6 +1,8 @@
 import { rpc } from "../../lib/rpc/rpc.ts";
 
 export const JOURNAL_ENABLED_PREF = "floorp.journal.enabled";
+export const JOURNAL_RETENTION_PREF = "floorp.journal.retentionDays";
+const DEFAULT_RETENTION_DAYS = 30;
 
 export type JournalMoment = {
   at: number;
@@ -76,6 +78,10 @@ export type JournalVisitHit = {
 
 export type JournalTopic = {
   label: string[];
+  /** The words that find this topic again next time. */
+  signature: string[];
+  /** The name the person gave it, or null. */
+  name: string | null;
   pages: JournalVisitHit[];
   kinds: Record<string, number>;
 };
@@ -115,6 +121,9 @@ export const journalApi = {
     call<JournalVisitHit[]>("search", { text, from, to }),
   topics: (from: number, to: number) =>
     call<JournalTopic[]>("topics", { from, to }),
+  /** Names a topic now and in later groupings; "" goes back to its words. */
+  nameTopic: (signature: string[], name: string) =>
+    call<boolean>("nameTopic", { words: signature, name }),
   /** Brings the tabs of a loss back where they were. */
   restoreLoss: (loss: JournalLoss, tabKeys?: string[]) =>
     call<JournalRestoreResult>("restore", {
@@ -139,4 +148,14 @@ export async function getJournalEnabled(): Promise<boolean> {
 
 export async function setJournalEnabled(value: boolean): Promise<void> {
   await rpc.setBoolPref(JOURNAL_ENABLED_PREF, value);
+}
+
+/** How many days the journal keeps (HosigraphJournal applies it at startup). */
+export async function getJournalRetentionDays(): Promise<number> {
+  try {
+    const days = await rpc.getIntPref(JOURNAL_RETENTION_PREF);
+    return typeof days === "number" && days > 0 ? days : DEFAULT_RETENTION_DAYS;
+  } catch {
+    return DEFAULT_RETENTION_DAYS;
+  }
 }

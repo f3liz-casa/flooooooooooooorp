@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FolderPlus, Search, Sparkles } from "lucide-react";
+import { FolderPlus, Pencil, Search, Sparkles } from "lucide-react";
 import {
   journalApi,
   type JournalRestoreResult,
@@ -112,16 +112,107 @@ function OpenAsWorkspace(
   );
 }
 
+/**
+ * Renaming a topic. The name is kept with the topic's words, so the next
+ * grouping (next week, next month) calls the same topic by it.
+ */
+function TopicNameForm(
+  { topic, autoName, labelId, onDone }: {
+    topic: JournalTopic;
+    autoName: string;
+    labelId: string;
+    onDone: (name: string | null) => void;
+  },
+) {
+  const { t } = useTranslation();
+  const [value, setValue] = React.useState(topic.name ?? autoName);
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const inputId = `${labelId}-name`;
+  const hintId = `${labelId}-hint`;
+
+  const save = async (name: string) => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      // The automatic name, unchanged, is no name of one's own.
+      const own = name.trim() === autoName ? "" : name.trim();
+      await journalApi.nameTopic(topic.signature, own);
+      onDone(own === "" ? null : own);
+    } catch (e) {
+      console.error("[Journal]", "naming a topic", e);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      className={styles.nameForm}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save(value);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onDone(topic.name);
+      }}
+    >
+      <label className={styles.fieldLabel} htmlFor={inputId}>
+        {t("journal.topicName.label")}
+      </label>
+      <input
+        id={inputId}
+        className={styles.nameInput}
+        type="text"
+        value={value}
+        maxLength={40}
+        autoFocus
+        aria-describedby={hintId}
+        onChange={(e) => setValue(e.currentTarget.value)}
+      />
+      <p id={hintId} className={styles.muted}>{t("journal.topicName.hint")}</p>
+      <div className={styles.nameActions}>
+        <CozyButton type="submit" tone="recall" disabled={busy}>
+          {t("journal.topicName.save")}
+        </CozyButton>
+        <CozyButton disabled={busy} onClick={() => onDone(topic.name)}>
+          {t("journal.cancel")}
+        </CozyButton>
+        {topic.name !== null && (
+          <button
+            type="button"
+            className={styles.linkButton}
+            disabled={busy}
+            onClick={() => void save("")}
+          >
+            {t("journal.topicName.reset", { name: autoName })}
+          </button>
+        )}
+      </div>
+      {failed && (
+        <p className={styles.errorBox} role="alert">
+          {t("journal.topicName.failed")}
+        </p>
+      )}
+    </form>
+  );
+}
+
 function TopicCard(
   { topic, index }: { topic: JournalTopic; index: number },
 ) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const [open, setOpen] = React.useState(false);
-  const label = groupName(topic.pages.map((p) => p.title), topic.label);
-  const suffix = topic.pages.every((p) => !p.title.endsWith(label))
+  const [editing, setEditing] = React.useState(false);
+  const [own, setOwn] = React.useState<string | null>(topic.name);
+  const editRef = React.useRef<HTMLButtonElement>(null);
+  const autoName = groupName(topic.pages.map((p) => p.title), topic.label);
+  const label = own ?? autoName;
+  const suffix = topic.pages.every((p) => !p.title.endsWith(autoName))
     ? ""
-    : label;
+    : autoName;
   const times = topic.pages.map((p) => p.at);
   const kinds = Object.entries(topic.kinds).sort((a, b) => b[1] - a[1])
     .slice(0, 3);
@@ -139,7 +230,37 @@ function TopicCard(
       <header className={styles.topicHead}>
         <FaviconStack urls={topic.pages.map((p) => p.url)} />
         <h4 id={id} className={styles.topicLabel}>{label}</h4>
+        {!editing && (
+          <button
+            ref={editRef}
+            type="button"
+            className={styles.iconButton}
+            aria-label={t("journal.topicName.edit", { name: label })}
+            title={t("journal.topicName.edit", { name: label })}
+            onClick={() => setEditing(true)}
+          >
+            <Pencil size={14} aria-hidden="true" />
+          </button>
+        )}
       </header>
+      {own !== null && !editing && (
+        <p className={styles.ownName}>
+          {t("journal.topicName.yours", { auto: autoName })}
+        </p>
+      )}
+      {editing && (
+        <TopicNameForm
+          topic={{ ...topic, name: own }}
+          autoName={autoName}
+          labelId={id}
+          onDone={(name) => {
+            setOwn(name);
+            setEditing(false);
+            // Back to the pencil, so keyboard users stay where they were.
+            requestAnimationFrame(() => editRef.current?.focus());
+          }}
+        />
+      )}
       <p className={styles.meta}>
         {t("journal.pagesCount", { count: topic.pages.length })} ·{" "}
         {fmt.span(Math.min(...times), Math.max(...times))}
@@ -316,7 +437,7 @@ export function Recall({ enabled }: { enabled: boolean }) {
           <div className={styles.topicGrid}>
             {(topics ?? []).slice(0, 9).map((topic, i) => (
               <TopicCard
-                key={topic.pages[0]?.visitKey}
+                key={`${topic.pages[0]?.visitKey}:${topic.name ?? ""}`}
                 topic={topic}
                 index={i}
               />

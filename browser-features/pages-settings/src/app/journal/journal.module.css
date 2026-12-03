@@ -815,6 +815,86 @@
   grid-column: 3;
   grid-row: 1;
 }
+.recordRow[data-prominent] {
+  border: 2px solid color-mix(in oklch, var(--j-recall) 35%,
+    var(--floorp-line));
+  background: color-mix(in oklch, var(--j-recall) 6%, transparent);
+}
+.recordFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.recordFact {
+  padding: 12px 14px;
+  border-radius: var(--j-radius);
+  border: 1px solid var(--floorp-line);
+}
+.recordFact dt {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.recordFact dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--floorp-muted);
+}
+
+/* naming a topic ------------------------------------------------------------ */
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--floorp-muted);
+  cursor: pointer;
+}
+.iconButton:hover {
+  color: var(--floorp-ink);
+  background: color-mix(in oklch, var(--floorp-ink) 8%, transparent);
+}
+.iconButton:focus-visible,
+.nameInput:focus-visible {
+  outline: 2px solid var(--floorp-action);
+  outline-offset: 2px;
+}
+.ownName {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--floorp-muted);
+}
+.nameForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nameInput {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--floorp-line);
+  background: var(--floorp-surface);
+  color: var(--floorp-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.nameActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 
 /* loading ------------------------------------------------------------------ */
 
@@ -971,11 +1051,10 @@
   border: 1.5px solid oklch(1 0 0 / 0.9);
   box-shadow: 0 2px 0 oklch(0 0 0 / 0.06);
 }
-.badgeChip[data-alert] {
-  color: oklch(0.45 0.15 35);
-  background: oklch(0.96 0.04 60);
-  border-color: oklch(0.85 0.09 50);
-  animation: nudge 2.4s ease-in-out 1s 2;
+/* Something can come back: a calm note, not an alarm (no shake, no red). */
+.badgeChip[data-gentle] {
+  color: oklch(0.4 0.08 200);
+  border-color: oklch(0.86 0.05 200);
 }
 
 /* soft pressable buttons --------------------------------------------------- */
@@ -1203,21 +1282,6 @@
     transform: translateY(-3px);
   }
 }
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-2px);
-  }
-  40% {
-    transform: translateX(2px);
-  }
-  60% {
-    transform: translateX(-1px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .lossCard,
   .topic,
@@ -1226,7 +1290,6 @@
   .stamp::before,
   .stamp::after,
   .diaryIcon,
-  .badgeChip[data-alert],
   .segmented label[data-checked] {
     animation: none;
   }

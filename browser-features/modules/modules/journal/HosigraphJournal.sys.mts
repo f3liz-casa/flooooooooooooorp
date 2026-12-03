@@ -43,6 +43,13 @@ import {
   type TopicPageRow,
   topicPagesQuery,
 } from "../../common/journal/topics.ts";
+import {
+  namesFor,
+  parseTopicNames,
+  rememberTopicName,
+  type TopicName,
+  topicSignature,
+} from "../../common/journal/topic-names.ts";
 import { assembleLosses, lossQueries } from "../../common/journal/losses.ts";
 import {
   assembleSnapshot,
@@ -125,6 +132,8 @@ const { setTimeout, clearTimeout, setInterval, clearInterval } = ChromeUtils
 const PREF_ENABLED = "floorp.journal.enabled";
 const PREF_FLUSH_MS = "floorp.journal.flushIntervalMs";
 const PREF_RETENTION_DAYS = "floorp.journal.retentionDays";
+/** Names people gave to topics (topic-names.ts), as JSON. */
+const PREF_TOPIC_NAMES = "floorp.journal.topicNames";
 
 const MAX_OPS_PER_FLUSH = 200;
 const CHECKPOINT_INTERVAL_MS = 15 * 60 * 1000;
@@ -462,13 +471,19 @@ class Journal implements BrowserJournalService {
     const groups = groupByTopic(
       pages.map((p) => ({ id: p.visitKey, words: p.words })),
     );
-    return groups.map((g) => {
+    const signatures = groups.map((g) =>
+      topicSignature(g.members.map((i) => pages[i].words))
+    );
+    const names = namesFor(signatures, this.#topicNames());
+    return groups.map((g, t) => {
       const kinds: Record<string, number> = {};
       for (const i of g.members) {
         kinds[pages[i].kind] = (kinds[pages[i].kind] ?? 0) + 1;
       }
       return {
         label: g.label,
+        signature: signatures[t],
+        name: names[t],
         pages: g.members.map((i) => ({
           visitKey: pages[i].visitKey,
           url: pages[i].url,
@@ -478,6 +493,22 @@ class Journal implements BrowserJournalService {
         kinds,
       };
     });
+  }
+
+  #topicNames(): TopicName[] {
+    try {
+      return parseTopicNames(
+        Services.prefs.getStringPref(PREF_TOPIC_NAMES, "[]"),
+      );
+    } catch (e) {
+      console.error(LOG, "reading topic names", e);
+      return [];
+    }
+  }
+
+  nameTopic(words: string[], name: string): void {
+    const next = rememberTopicName(this.#topicNames(), words, name, Date.now());
+    Services.prefs.setStringPref(PREF_TOPIC_NAMES, JSON.stringify(next));
   }
 
   /**
@@ -850,6 +881,8 @@ class Journal implements BrowserJournalService {
       console.error(LOG, "removing the journal directory", e);
     }
     this.#known.clear();
+    // The words that find a named topic come from page titles: they go too.
+    Services.prefs.clearUserPref(PREF_TOPIC_NAMES);
     // Workspace names are not history: write them again for the next restore.
     this.#workspaces.clear();
     this.#observeWorkspaces();

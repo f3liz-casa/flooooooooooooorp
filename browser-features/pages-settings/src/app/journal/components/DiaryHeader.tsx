@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FileText, LifeBuoy, Moon, Sun, Sunrise, Sunset } from "lucide-react";
+import { FileText, Moon, RotateCcw, Sun, Sunrise, Sunset } from "lucide-react";
 import { journalApi } from "../dataManager.ts";
 import { startOfDay, useFormat } from "../format.ts";
 import styles from "../journal.module.css";
@@ -62,9 +62,9 @@ export function DiaryHeader(
           {lossCount !== null && (
             <li
               className={styles.badgeChip}
-              data-alert={lossCount > 0 ? "" : undefined}
+              data-gentle={lossCount > 0 ? "" : undefined}
             >
-              <LifeBuoy size={14} aria-hidden="true" />
+              <RotateCcw size={14} aria-hidden="true" />
               {lossCount > 0
                 ? t("journal.lostCount", { count: lossCount })
                 : t("journal.nothingLost")}

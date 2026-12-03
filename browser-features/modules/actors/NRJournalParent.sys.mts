@@ -215,6 +215,12 @@ export class NRJournalParent extends JSWindowActorParent {
             }),
           };
         }
+        case "nameTopic": {
+          const words = strings(a.words, 50);
+          if (words.length === 0) return { ok: false, error: "no-words" };
+          j.nameTopic(words, String(a.name ?? ""));
+          return { ok: true, data: true };
+        }
         case "restore": {
           const funcs = this.#windowFuncs();
           if (!funcs) return { ok: false, error: "journal-window-unavailable" };
