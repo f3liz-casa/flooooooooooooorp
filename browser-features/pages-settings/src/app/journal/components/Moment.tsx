@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Clock, History, Plus, Replace, TriangleAlert } from "lucide-react";
+import { Clock, History, Plus, Replace } from "lucide-react";
 import { ConfirmModal } from "@/components/common/ConfirmModal.tsx";
 import {
   journalApi,
@@ -10,7 +10,9 @@ import {
   type PreviewTab,
 } from "../dataManager.ts";
 import { cleanTitle, hostOf, useFormat } from "../format.ts";
-import { CozyButton, Favicon, WorkspaceChip } from "./Visual.tsx";
+import { Favicon, WorkspaceChip } from "./Visual.tsx";
+import { Button } from "@/components/common/button.tsx";
+import { Section } from "./Section.tsx";
 import styles from "../journal.module.css";
 
 const toLocalInput = (t: number): string => {
@@ -62,6 +64,15 @@ export function Moment({ enabled }: { enabled: boolean }) {
     }));
   }, [preview]);
 
+  const [nowCount, setNowCount] = React.useState<number | null>(null);
+  /** Before asking, count what is open now: the dialog says it in numbers. */
+  const askToReplace = () => {
+    setNowCount(null);
+    setConfirm(true);
+    journalApi.stateAt(Date.now()).then((p) => setNowCount(p.tabs.length))
+      .catch(() => setNowCount(null));
+  };
+
   const run = async (how: "replace" | "add") => {
     setBusy(true);
     setResult(null);
@@ -85,23 +96,18 @@ export function Moment({ enabled }: { enabled: boolean }) {
       });
 
   return (
-    <section className={styles.block} aria-labelledby="moment-heading">
+    <Section
+      id="moment"
+      title={t("journal.momentTitle")}
+      lead={t("journal.momentLead")}
+    >
       <details
         className={styles.disclosure}
         onToggle={(e) => setOpen(e.currentTarget.open)}
       >
         <summary>
-          <span
-            className={styles.blockIcon}
-            data-tone="moment"
-            aria-hidden="true"
-          >
-            <History size={18} />
-          </span>
-          <span id="moment-heading" className={styles.summaryTitle}>
-            {t("journal.momentTitle")}
-          </span>
-          <span className={styles.blockLead}>{t("journal.momentLead")}</span>
+          <History size={16} aria-hidden="true" />
+          {open ? t("journal.momentClose") : t("journal.momentOpen")}
         </summary>
 
         {!enabled && <p className={styles.muted}>{t("journal.turnOnFirst")}</p>}
@@ -176,21 +182,22 @@ export function Moment({ enabled }: { enabled: boolean }) {
             </div>
 
             <div className={styles.actions}>
-              <CozyButton
-                tone="moment"
+              <Button
+                variant="primary"
                 disabled={busy || !preview?.tabs.length}
                 onClick={() => run("add")}
               >
                 <Plus size={16} aria-hidden="true" />
                 {busy ? t("journal.restoring") : t("journal.addMissing")}
-              </CozyButton>
-              <CozyButton
+              </Button>
+              <Button
+                variant="secondary"
                 disabled={busy || !preview?.tabs.length}
-                onClick={() => setConfirm(true)}
+                onClick={askToReplace}
               >
                 <Replace size={16} aria-hidden="true" />
                 {t("journal.replace")}
-              </CozyButton>
+              </Button>
             </div>
             <div role="status" aria-live="polite">
               {result?.success && (
@@ -212,16 +219,39 @@ export function Moment({ enabled }: { enabled: boolean }) {
             void run("replace");
           }}
           title={t("journal.replaceConfirmTitle", { time: fmt.full(at) })}
-          confirmText={t("journal.replace")}
+          confirmText={nowCount === null
+            ? t("journal.replace")
+            : t("journal.replaceConfirmButton", { count: nowCount })}
           cancelText={t("journal.cancel")}
           confirmVariant="danger"
         >
-          <p className={styles.confirmBody}>
-            <TriangleAlert size={18} aria-hidden="true" />
-            {t("journal.replaceConfirmBody")}
-          </p>
+          {/* What will happen, in numbers, where the decision is made. */}
+          <dl className={styles.consequences}>
+            <div data-tone="loss">
+              <dt>{t("journal.replaceCloses")}</dt>
+              <dd>
+                {nowCount === null
+                  ? t("journal.replaceClosesUnknown")
+                  : t("journal.replaceClosesCount", { count: nowCount })}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("journal.replaceOpens")}</dt>
+              <dd>
+                {t("journal.replaceOpensCount", {
+                  time: fmt.full(at),
+                  count: preview?.tabs.length ?? 0,
+                })}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("journal.replaceUndo")}</dt>
+              <dd>{t("journal.replaceUndoHow")}</dd>
+            </div>
+          </dl>
+          <p className={styles.muted}>{t("journal.replaceAlternative")}</p>
         </ConfirmModal>
       )}
-    </section>
+    </Section>
   );
 }

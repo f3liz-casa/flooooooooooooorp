@@ -1199,7 +1199,6 @@
         "addMissing": "足りないタブを元の場所に足す",
         "replace": "この時刻の状態に置き換える",
         "replaceConfirmTitle": "{{time}} の状態に置き換えますか？",
-        "replaceConfirmBody": "いま開いているタブとワークスペースが、その時刻のものに置き換わります。置き換える前の状態は「バックアップ」に自動で保存されるので、そこから元に戻せます。",
         "cancel": "キャンセル",
         "enabled": "ブラウザ日記に記録する",
         "recordDescription": "タブの開け閉め、ワークスペース、見たページの題名を記録します。履歴を消すと、日記からも消えます。",
@@ -1226,12 +1225,6 @@
             "tabiji": "旅行・お出かけ",
             "asobiba": "動画・エンタメ",
             "nora": "そのほか"
-        },
-        "sky": {
-            "morning": "朝",
-            "day": "昼",
-            "evening": "夕方",
-            "night": "夜"
         },
         "todayLabel": "今日のようす",
         "todayPages_one": "今日見たページ {{count}}",
@@ -1270,6 +1263,22 @@
             "failed": "名前を保存できませんでした。もう一度お試しください。"
         },
         "andMore_one": "ほか {{count}} 個",
-        "andMore_other": "ほか {{count}} 個"
+        "andMore_other": "ほか {{count}} 個",
+        "recordTitle": "記録",
+        "readBeforeDeciding": "記録する前に確かめること",
+        "momentOpen": "日時を選んで見る",
+        "momentClose": "閉じる",
+        "replaceCloses": "閉じるもの",
+        "replaceClosesCount_one": "いま開いている {{count}} 個のタブ。ワークスペースも置き換わります。",
+        "replaceClosesCount_other": "いま開いている {{count}} 個のタブ。ワークスペースも置き換わります。",
+        "replaceClosesUnknown": "いま開いているタブすべて。ワークスペースも置き換わります。",
+        "replaceOpens": "開くもの",
+        "replaceOpensCount_one": "{{time}} に開いていた {{count}} 個のタブ",
+        "replaceOpensCount_other": "{{time}} に開いていた {{count}} 個のタブ",
+        "replaceUndo": "元に戻すには",
+        "replaceUndoHow": "置き換える前の状態は「バックアップ」に自動で保存されます。そこから戻せます。",
+        "replaceAlternative": "足りないタブを足すだけなら、「足りないタブを元の場所に足す」で何も閉じずに済みます。",
+        "replaceConfirmButton_one": "{{count}} 個のタブを閉じて置き換える",
+        "replaceConfirmButton_other": "{{count}} 個のタブを閉じて置き換える"
     }
 }

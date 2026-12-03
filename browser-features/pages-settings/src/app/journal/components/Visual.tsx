@@ -131,24 +131,3 @@ export function Skeleton({ rows = 2 }: { rows?: number }) {
     </div>
   );
 }
-
-/**
- * A soft, pressable button, the kind cozy games use: a thick bottom edge
- * that sinks when pressed. Native <button>, so keyboard and screen readers
- * get the usual behaviour.
- */
-export function CozyButton(
-  { tone = "plain", size = "md", className = "", ...props }:
-    & React.ButtonHTMLAttributes<HTMLButtonElement>
-    & { tone?: "rescue" | "recall" | "moment" | "plain"; size?: "md" | "lg" },
-) {
-  return (
-    <button
-      type="button"
-      className={`${styles.cozy} ${className}`}
-      data-tone={tone}
-      data-size={size}
-      {...props}
-    />
-  );
-}

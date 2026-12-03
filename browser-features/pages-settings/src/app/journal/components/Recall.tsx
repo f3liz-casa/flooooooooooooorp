@@ -15,7 +15,9 @@ import {
   startOfDay,
   useFormat,
 } from "../format.ts";
-import { CozyButton, Favicon, FaviconStack, Skeleton } from "./Visual.tsx";
+import { Favicon, FaviconStack, Skeleton } from "./Visual.tsx";
+import { Button } from "@/components/common/button.tsx";
+import { Section } from "./Section.tsx";
 import styles from "../journal.module.css";
 
 type Period = "today" | "yesterday" | "week" | "month";
@@ -72,8 +74,8 @@ function OpenAsWorkspace(
   );
   return (
     <div className={styles.openAs}>
-      <CozyButton
-        tone="recall"
+      <Button
+        variant="primary"
         disabled={busy || pages.length === 0}
         onClick={async () => {
           setBusy(true);
@@ -92,7 +94,7 @@ function OpenAsWorkspace(
       >
         <FolderPlus size={15} aria-hidden="true" />
         {busy ? t("journal.opening") : t("journal.openAsWorkspace")}
-      </CozyButton>
+      </Button>
       <span role="status" aria-live="polite" className={styles.openAsStatus}>
         {result?.success && (
           <button
@@ -172,12 +174,16 @@ function TopicNameForm(
       />
       <p id={hintId} className={styles.muted}>{t("journal.topicName.hint")}</p>
       <div className={styles.nameActions}>
-        <CozyButton type="submit" tone="recall" disabled={busy}>
+        <Button type="submit" variant="primary" disabled={busy}>
           {t("journal.topicName.save")}
-        </CozyButton>
-        <CozyButton disabled={busy} onClick={() => onDone(topic.name)}>
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => onDone(topic.name)}
+        >
           {t("journal.cancel")}
-        </CozyButton>
+        </Button>
         {topic.name !== null && (
           <button
             type="button"
@@ -218,7 +224,7 @@ function TopicCard(
   const id = `topic-${topic.pages[0]?.visitKey ?? label}`;
   return (
     <article
-      className={styles.topic}
+      className={styles.topicEntry}
       aria-labelledby={id}
     >
       <header className={styles.topicHead}>
@@ -341,19 +347,11 @@ export function Recall({ enabled }: { enabled: boolean }) {
   }, [hits]);
 
   return (
-    <section className={styles.block} aria-labelledby="recall-heading">
-      <header className={styles.blockHead}>
-        <span
-          className={styles.blockIcon}
-          data-tone="recall"
-          aria-hidden="true"
-        >
-          <Search size={18} />
-        </span>
-        <h2 id="recall-heading">{t("journal.recallTitle")}</h2>
-        <p className={styles.blockLead}>{t("journal.recallLead")}</p>
-      </header>
-
+    <Section
+      id="recall"
+      title={t("journal.recallTitle")}
+      lead={t("journal.recallLead")}
+    >
       <div className={styles.recallControls}>
         <label className={styles.searchField}>
           <span className={styles.fieldLabel}>{t("journal.searchLabel")}</span>
@@ -428,7 +426,7 @@ export function Recall({ enabled }: { enabled: boolean }) {
           {topics?.length === 0 && (
             <p className={styles.muted}>{t("journal.noTopics")}</p>
           )}
-          <div className={styles.topicGrid}>
+          <div className={styles.entryList}>
             {(topics ?? []).slice(0, 9).map((topic) => (
               <TopicCard
                 key={`${topic.pages[0]?.visitKey}:${topic.name ?? ""}`}
@@ -438,6 +436,6 @@ export function Recall({ enabled }: { enabled: boolean }) {
           </div>
         </>
       )}
-    </section>
+    </Section>
   );
 }

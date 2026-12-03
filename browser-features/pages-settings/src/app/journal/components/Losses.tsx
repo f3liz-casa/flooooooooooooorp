@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   FolderX,
   Layers,
-  LifeBuoy,
   ListChecks,
   RotateCcw,
   ShieldCheck,
@@ -18,7 +17,9 @@ import {
   type LossKind,
 } from "../dataManager.ts";
 import { cleanTitle, hostOf, useFormat } from "../format.ts";
-import { CozyButton, Favicon, Skeleton, WorkspaceChip } from "./Visual.tsx";
+import { Favicon, Skeleton, WorkspaceChip } from "./Visual.tsx";
+import { Button } from "@/components/common/button.tsx";
+import { Section } from "./Section.tsx";
 import styles from "../journal.module.css";
 
 const KIND_ICON: Record<LossKind, typeof Layers> = {
@@ -98,7 +99,7 @@ function LossCard(
 
   return (
     <article
-      className={styles.lossCard}
+      className={styles.lossEntry}
       data-kind={loss.kind}
       data-featured={featured ? "" : undefined}
       data-done={done ? "" : undefined}
@@ -214,9 +215,8 @@ function LossCard(
           <div className={styles.actions}>
             {picking
               ? (
-                <CozyButton
-                  tone="rescue"
-                  size={featured ? "lg" : "md"}
+                <Button
+                  variant={featured ? "primary" : "secondary"}
                   disabled={busy || picked.size === 0}
                   onClick={() => restore([...picked])}
                 >
@@ -224,12 +224,11 @@ function LossCard(
                   {busy
                     ? t("journal.restoring")
                     : t("journal.restorePicked", { count: picked.size })}
-                </CozyButton>
+                </Button>
               )
               : (
-                <CozyButton
-                  tone="rescue"
-                  size={featured ? "lg" : "md"}
+                <Button
+                  variant={featured ? "primary" : "secondary"}
                   disabled={busy}
                   aria-describedby={titleId}
                   onClick={() => restore()}
@@ -238,15 +237,16 @@ function LossCard(
                   {busy
                     ? t("journal.restoring")
                     : t("journal.restoreAll", { count: loss.tabs.length })}
-                </CozyButton>
+                </Button>
               )}
-            <CozyButton
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() => setPicking(!picking)}
             >
               <ListChecks size={16} aria-hidden="true" />
               {picking ? t("journal.pickClose") : t("journal.pick")}
-            </CozyButton>
+            </Button>
           </div>
         )}
 
@@ -310,19 +310,11 @@ export function Losses(
   }, [enabled, load]);
 
   return (
-    <section className={styles.block} aria-labelledby="losses-heading">
-      <header className={styles.blockHead}>
-        <span
-          className={styles.blockIcon}
-          data-tone="rescue"
-          aria-hidden="true"
-        >
-          <LifeBuoy size={18} />
-        </span>
-        <h2 id="losses-heading">{t("journal.lossesTitle")}</h2>
-        <p className={styles.blockLead}>{t("journal.lossesLead")}</p>
-      </header>
-
+    <Section
+      id="losses"
+      title={t("journal.lossesTitle")}
+      lead={t("journal.lossesLead")}
+    >
       {!enabled && <p className={styles.muted}>{t("journal.turnOnFirst")}</p>}
       {enabled && failed && (
         <p className={styles.errorBox} role="alert">
@@ -345,7 +337,7 @@ export function Losses(
         </div>
       )}
       {enabled && losses && losses.length > 0 && (
-        <div className={styles.lossList}>
+        <div className={styles.entryList}>
           {losses.map((loss, i) => (
             <LossCard
               key={loss.id}
@@ -357,6 +349,6 @@ export function Losses(
           ))}
         </div>
       )}
-    </section>
+    </Section>
   );
 }

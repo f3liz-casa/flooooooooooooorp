@@ -1,20 +1,25 @@
-/* The journal page loosely follows the settings design (its tokens and
-   controls) but is laid out by task, with color and icons doing the work.
+/* The journal page, laid out like the other settings pages: a page heading,
+   then sections divided by rules (settings-sections.module.css), common
+   buttons and switches. Nothing moves on its own.
 
-   Alignment rule: an icon goes with the first line of its title. Icon and
-   title share one grid row of the title's line height, and the text under
-   the title lines up with the title, not with the icon.
+   Two kinds of place:
+   - For skimming (most of the page): no frames. Headings that say what is
+     there, one line per page, times and sites in a column at the right.
+   - For reading closely (only two): the choice to record, while the
+     journal is off, and the dialog that replaces the open tabs. The
+     panel is the only framed thing on the page (a frame with a
+     brand-colored rule on top), which is what makes the eye stop there.
+     In both, what will happen is a few short facts, in numbers where it
+     can be, set before the control, so they are met on the way to
+     deciding; and the confirm button names what it does.
 
-   Two grammars, never mixed in one part:
-   - What is read (cards, notes, labels, the header) is a document: square
-     corners, and a left rule where a passage is of another kind.
-   - What is pressed or typed into (buttons, choices, fields, links) is a
-     thing: rounded corners, the same line all round.
-   So nothing has a left rule and rounded corners at once, and a label that
-   cannot be pressed is square, so that it does not look like a button. */
+   Corners follow Floorp's tokens: boxes square (--radius-box: 0), fields
+   and buttons slightly rounded. Nothing has a side rule and round corners
+   at once.
+
+   Alignment rule: an icon goes with the first line of its title. */
 
 .page {
-  container-type: inline-size;
   /* The Hub's bundled web fonts may not load (about:hub resolves their paths
      against itself in dev). Name the Japanese system fonts of each OS, so
      Japanese never falls back to a Chinese font with a single weight. */
@@ -22,15 +27,11 @@
     "Inter", "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo UI", system-ui,
     sans-serif;
-  -webkit-font-smoothing: antialiased;
-  --j-rescue: oklch(0.62 0.16 35);
-  --j-recall: oklch(0.55 0.17 280);
-  --j-moment: oklch(0.6 0.12 200);
-  --j-ok: oklch(0.6 0.14 155);
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding-bottom: 48px;
+  --j-rescue: oklch(0.58 0.16 35);
+  --j-recall: oklch(0.52 0.17 280);
+  --j-moment: oklch(0.55 0.12 200);
+  --j-ok: oklch(0.55 0.14 155);
+  --j-field-radius: 4px;
 }
 @media (prefers-color-scheme: dark) {
   .page {
@@ -51,154 +52,164 @@
 }
 .note {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--floorp-warning);
 }
 
-/* hero ------------------------------------------------------------------ */
+/* page header: one line of today under the description --------------------- */
 
-.hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 6px;
-  align-items: center;
-  padding: 22px 24px;
-  border: 1px solid var(--floorp-line);
-  background:
-    radial-gradient(
-    120% 140% at 100% 0%,
-    color-mix(in oklch, var(--j-recall) 20%, transparent),
-    transparent 60%
-  ),
-    radial-gradient(
-    120% 140% at 0% 100%,
-    color-mix(in oklch, var(--j-rescue) 14%, transparent),
-    transparent 60%
-  ),
-    var(--floorp-surface);
-}
-.heroIcon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: #fff;
-  background: linear-gradient(135deg, var(--j-recall), var(--j-rescue));
-}
-.heroTitle {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 40px;
-  letter-spacing: 0.02em;
-}
-.heroLead {
-  grid-column: 2;
-  max-width: 46em;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--floorp-muted);
-  text-wrap: pretty;
-}
-
-/* section heads ------------------------------------------------------------ */
-
-.block {
+.today {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.blockHead,
-.disclosure > summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 12px;
-  row-gap: 2px;
-  align-items: center;
-}
-.blockHead h2,
-.summaryTitle {
-  display: block;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 32px;
-}
-.blockLead {
-  display: block;
-  grid-column: 2;
-  max-width: 42em;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 12px;
   font-size: 13px;
   line-height: 1.6;
   color: var(--floorp-muted);
-  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
 }
-.blockIcon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--tone);
-  background: color-mix(in oklch, var(--tone) 14%, transparent);
-}
-.blockIcon[data-tone="rescue"] {
-  --tone: var(--j-rescue);
-}
-.blockIcon[data-tone="recall"] {
-  --tone: var(--j-recall);
-}
-.blockIcon[data-tone="moment"] {
-  --tone: var(--j-moment);
-}
-.blockIcon[data-tone="quiet"] {
-  --tone: var(--floorp-muted);
+.today > * + *::before {
+  content: "·";
+  margin: 0 8px;
 }
 
-/* losses ------------------------------------------------------------------- */
+/* sections ------------------------------------------------------------------ */
 
-.lossList {
+.sectionBody {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  min-width: 0;
 }
-.lossCard {
+.subHeading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 20px;
+}
+
+/* A list of entries (losses, topics): rules between, no frames. */
+.entryList {
+  display: flex;
+  flex-direction: column;
+}
+.entryList > * {
+  padding-block: 16px;
+  border-top: 1px solid var(--floorp-line);
+}
+.entryList > :first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* a setting row, as on the other pages ------------------------------------- */
+
+.settingRow,
+.carefulDecision {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 60px;
+}
+.settingRow > :first-child,
+.carefulDecision > :first-child {
+  min-width: 0;
+}
+.settingLabel {
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* read closely: the choice to record --------------------------------------- */
+
+.careful {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--floorp-control-border);
+  border-top: 4px solid var(--floorp-brand);
+  background: var(--floorp-surface);
+}
+.carefulHead {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+/* Term on the left, the fact on the right: four short lines to read, not a
+   paragraph to skip. */
+.facts,
+.consequences {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 20px;
+  margin: 0;
+}
+.facts > div,
+.consequences > div {
+  display: contents;
+}
+.facts dt,
+.consequences dt {
+  font-weight: 650;
+  line-height: 1.6;
+}
+.facts dd,
+.consequences dd {
+  margin: 0;
+  line-height: 1.6;
+}
+.carefulDecision {
+  padding-top: 12px;
+  border-top: 1px solid var(--floorp-line);
+}
+@container (max-width: 560px) {
+  .facts,
+  .consequences {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .facts dd,
+  .consequences dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* read closely: what replacing does (inside the confirm dialog) ------------- */
+
+.consequences {
+  margin-bottom: 16px;
+}
+.consequences [data-tone="loss"] dd {
+  font-weight: 700;
+}
+
+/* losses -------------------------------------------------------------------- */
+
+.lossEntry {
   --tone: var(--j-rescue);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 10px;
-  row-gap: 8px;
+  row-gap: 10px;
   align-items: start;
-  padding: 16px 18px;
-  border: 1px solid var(--floorp-line);
-  border-left: 4px solid var(--tone);
-  background: var(--floorp-surface);
 }
-.lossCard[data-kind="closed-together"] {
+.lossEntry[data-kind="closed-together"] {
   --tone: var(--j-recall);
 }
-.lossCard[data-kind="not-reopened"] {
+.lossEntry[data-kind="not-reopened"] {
   --tone: var(--j-moment);
 }
-.lossCard[data-featured] {
-  padding: 18px 20px;
-  background:
-    linear-gradient(
-    90deg,
-    color-mix(in oklch, var(--tone) 7%, transparent),
-    transparent 55%
-  ),
-    var(--floorp-surface);
-}
-.lossCard[data-done] {
+.lossEntry[data-done] {
   --tone: var(--j-ok);
 }
 .lossIcon,
 .lossTitle {
   font-size: 16px;
   line-height: 1.5;
-}
-.lossCard[data-featured] .lossIcon,
-.lossCard[data-featured] .lossTitle {
-  font-size: 18px;
 }
 /* 1lh: exactly the title's first line, so the icon centers on it. */
 .lossIcon {
@@ -208,16 +219,15 @@
   color: var(--tone);
 }
 .lossTitle {
-  font-weight: 700;
+  font-weight: 650;
   text-wrap: pretty;
 }
 /* When, at the right of the title: the two things read first. */
 .lossWhen {
   grid-column: 3;
   grid-row: 1;
-  align-self: center;
   font-size: 13px;
-  font-weight: 600;
+  line-height: 24px;
   white-space: nowrap;
   color: var(--floorp-muted);
   font-variant-numeric: tabular-nums;
@@ -230,8 +240,7 @@
   min-width: 0;
 }
 .meta {
-  margin-top: -6px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--floorp-muted);
   font-variant-numeric: tabular-nums;
@@ -244,39 +253,40 @@
 }
 .wsRowLabel {
   margin-right: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--floorp-muted);
 }
+/* Labels cannot be pressed: square, so they do not look like buttons. */
 .wsChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 11px 0 9px;
+  height: 26px;
+  padding: 0 9px;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  color: oklch(0.42 0.12 var(--hue));
-  background: oklch(0.95 0.035 var(--hue));
-  border: 1px solid oklch(0.87 0.06 var(--hue));
+  color: var(--floorp-ink);
+  background: var(--floorp-subtle);
+  border: 1px solid var(--floorp-line);
 }
-@media (prefers-color-scheme: dark) {
-  .wsChip {
-    color: oklch(0.88 0.08 var(--hue));
-    background: oklch(0.32 0.05 var(--hue));
-    border-color: oklch(0.42 0.07 var(--hue));
-  }
+.wsChip svg {
+  color: oklch(0.55 0.12 var(--hue));
+}
+.wsChipName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .wsChipCount {
   font-weight: 500;
-  opacity: 0.75;
+  color: var(--floorp-muted);
 }
 .wsChipNote {
-  padding: 3px 7px;
-  font-size: 11px;
+  padding: 2px 6px;
+  font-size: 12px;
   font-weight: 600;
   background: color-mix(in oklch, var(--floorp-warning) 22%, transparent);
-  color: var(--floorp-ink);
 }
 
 /* One line per page, for reading down the list: icon, title, and the site
@@ -302,7 +312,7 @@
   width: 16px;
   height: 16px;
   margin: 2px 0 0;
-  accent-color: var(--j-rescue);
+  accent-color: var(--floorp-brand);
 }
 .tabText {
   display: flex;
@@ -338,15 +348,15 @@
   align-items: center;
   gap: 3px;
   height: 20px;
-  padding: 0 7px;
-  font-size: 11px;
+  padding: 0 6px;
+  font-size: 12px;
   line-height: 1;
   color: var(--floorp-muted);
   background: var(--floorp-subtle);
 }
 .more {
   padding-left: 30px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
   color: var(--floorp-muted);
 }
@@ -359,7 +369,7 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  border-radius: 5px;
+  border-radius: 4px;
   font-weight: 700;
   line-height: 1;
   color: oklch(0.45 0.13 var(--hue));
@@ -369,14 +379,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-.actions button,
-.openAs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  gap: 12px;
 }
 .pickList {
   margin: 0;
@@ -387,7 +390,7 @@
 }
 .pickList legend {
   padding: 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .pickTools {
@@ -399,7 +402,7 @@
   padding: 10px 12px;
   font-size: 14px;
   line-height: 1.6;
-  background: color-mix(in oklch, var(--j-ok) 14%, transparent);
+  background: color-mix(in oklch, var(--j-ok) 12%, transparent);
 }
 .doneLinks {
   display: flex;
@@ -411,7 +414,7 @@
   padding: 10px 12px;
   font-size: 14px;
   line-height: 1.6;
-  background: color-mix(in oklch, var(--floorp-danger) 14%, transparent);
+  background: color-mix(in oklch, var(--floorp-danger) 12%, transparent);
 }
 .openWs,
 .linkButton {
@@ -423,7 +426,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--floorp-action);
   cursor: pointer;
@@ -438,8 +441,6 @@
   column-gap: 10px;
   row-gap: 2px;
   align-items: start;
-  padding: 16px 18px;
-  border: 1px dashed var(--floorp-line);
 }
 .emptyIcon,
 .emptyTitle {
@@ -454,13 +455,12 @@
 }
 .emptyTitle {
   font-weight: 600;
-  color: var(--floorp-ink);
 }
 .emptyHint {
   grid-column: 2;
 }
 
-/* recall ------------------------------------------------------------------- */
+/* recall -------------------------------------------------------------------- */
 
 .recallControls {
   display: flex;
@@ -471,22 +471,24 @@
 .fieldLabel {
   display: block;
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 16px;
-  color: var(--floorp-muted);
+  line-height: 18px;
 }
 .searchField {
   flex: 1 1 320px;
+}
+.periodField {
+  flex: none;
 }
 .searchWrap {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 42px;
+  height: 40px;
   padding: 0 12px;
   border: 1px solid var(--floorp-control-border);
-  border-radius: 10px;
+  border-radius: var(--j-field-radius);
   background: var(--floorp-surface);
   color: var(--floorp-muted);
 }
@@ -506,26 +508,35 @@
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
 }
 .segmented label {
   display: inline-flex;
   align-items: center;
-  height: 42px;
-  padding: 0 16px;
-  border-radius: 999px;
+  height: 40px;
+  padding: 0 14px;
   border: 1px solid var(--floorp-control-border);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
   background: var(--floorp-surface);
 }
+.segmented label + label {
+  margin-left: -1px;
+}
+.segmented label:first-child {
+  border-radius: var(--j-field-radius) 0 0 var(--j-field-radius);
+}
+.segmented label:last-child {
+  border-radius: 0 var(--j-field-radius) var(--j-field-radius) 0;
+}
 .segmented label[data-checked] {
-  color: #fff;
-  border-color: var(--j-recall);
-  background: var(--j-recall);
+  position: relative;
+  color: var(--floorp-on-purple, #fff);
+  border-color: var(--floorp-brand);
+  background: var(--floorp-brand);
 }
 .segmented label:focus-within {
+  position: relative;
   outline: 2px solid var(--floorp-focus);
   outline-offset: 1px;
 }
@@ -538,7 +549,7 @@
 .results {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 .resultsHead {
   display: flex;
@@ -549,21 +560,20 @@
   font-weight: 600;
 }
 .dayGroup {
-  padding: 10px 14px;
-  border: 1px solid var(--floorp-line);
-  background: var(--floorp-surface);
+  display: flex;
+  flex-direction: column;
 }
 .dayHeading {
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 24px;
-  color: var(--j-recall);
+  color: var(--floorp-muted);
 }
 .pageLink {
   margin: 0 -6px;
-  padding: 4px 6px;
-  border-radius: 8px;
+  padding: 3px 6px;
+  border-radius: var(--j-field-radius);
   color: inherit;
   text-decoration: none;
 }
@@ -573,38 +583,21 @@
 .pageLink:hover .tabTitle {
   text-decoration: underline;
 }
-.subHeading {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  color: var(--j-recall);
-}
-.topicGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-.topic {
+.topicEntry {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--floorp-line);
-  background: var(--floorp-surface);
 }
 .topicHead {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 26px;
+  min-height: 28px;
 }
 .topicLabel {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 22px;
 }
 .faviconStack {
@@ -625,9 +618,6 @@
 .faviconStackItem:first-child {
   margin-left: 0;
 }
-.topic .meta {
-  margin-top: -4px;
-}
 .kinds {
   display: flex;
   flex-wrap: wrap;
@@ -638,8 +628,8 @@
   align-items: center;
   gap: 4px;
   height: 20px;
-  padding: 0 8px;
-  font-size: 11px;
+  padding: 0 6px;
+  font-size: 12px;
   line-height: 1;
   background: var(--floorp-subtle);
   color: var(--floorp-muted);
@@ -651,10 +641,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 6px;
+  gap: 8px 16px;
 }
 .openAs {
   display: inline-flex;
@@ -663,186 +650,7 @@
   gap: 8px;
 }
 .openAsStatus {
-  font-size: 13px;
-}
-
-/* moment ------------------------------------------------------------------- */
-
-.disclosure {
-  border: 1px solid var(--floorp-line);
-  background: var(--floorp-surface);
-}
-.disclosure > summary {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  padding: 14px 16px;
-  cursor: pointer;
-  list-style: none;
-}
-.disclosure > summary::-webkit-details-marker {
-  display: none;
-}
-.disclosure > summary::after {
-  content: "";
-  grid-column: 3;
-  grid-row: 1;
-  width: 9px;
-  height: 9px;
-  margin-right: 4px;
-  border-right: 2px solid var(--floorp-muted);
-  border-bottom: 2px solid var(--floorp-muted);
-  transform: translateY(-2px) rotate(45deg);
-}
-.disclosure[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.momentBody {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 0 16px 16px 60px;
-}
-.momentPick {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.dateInput {
-  width: fit-content;
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--floorp-control-border);
-  border-radius: 8px;
-  background: var(--floorp-surface);
-  color: var(--floorp-ink);
   font-size: 14px;
-}
-.momentChips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--floorp-control-border);
-  background: var(--floorp-surface);
-  color: var(--floorp-ink);
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-}
-.chip[aria-pressed="true"] {
-  border-color: var(--j-moment);
-  background: color-mix(in oklch, var(--j-moment) 14%, var(--floorp-surface));
-}
-.chipCount {
-  color: var(--floorp-muted);
-}
-.momentPreview {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--floorp-canvas);
-}
-.momentPreviewHead {
-  font-weight: 600;
-}
-.momentGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-.tabMini {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tabMini li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 240px;
-  height: 28px;
-  padding: 0 10px 0 6px;
-  font-size: 12px;
-  background: var(--floorp-surface);
-  border: 1px solid var(--floorp-line);
-}
-.tabMini li span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.confirmBody {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  line-height: 1.6;
-}
-.confirmBody svg {
-  margin-top: 0.2em;
-}
-
-/* record ------------------------------------------------------------------- */
-
-.recordRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: 12px;
-  row-gap: 2px;
-  align-items: center;
-  padding: 14px 16px;
-  border: 1px solid var(--floorp-line);
-}
-.recordText {
-  display: contents;
-}
-.recordTitle {
-  grid-column: 2;
-  grid-row: 1;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 32px;
-}
-.recordText > p {
-  grid-column: 2;
-}
-.recordRow > :last-child {
-  grid-column: 3;
-  grid-row: 1;
-}
-.recordRow[data-prominent] {
-  border: 2px solid color-mix(in oklch, var(--j-recall) 35%,
-    var(--floorp-line));
-  background: color-mix(in oklch, var(--j-recall) 6%, transparent);
-}
-.recordFacts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 10px;
-  margin: 12px 0 0;
-}
-.recordFact {
-  padding: 12px 14px;
-  border: 1px solid var(--floorp-line);
-}
-.recordFact dt {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.recordFact dd {
-  margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--floorp-muted);
 }
 
 /* naming a topic ------------------------------------------------------------ */
@@ -853,25 +661,24 @@
   flex: none;
   width: 28px;
   height: 28px;
-  margin-left: auto;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--j-field-radius);
   background: none;
   color: var(--floorp-muted);
   cursor: pointer;
 }
 .iconButton:hover {
   color: var(--floorp-ink);
-  background: color-mix(in oklch, var(--floorp-ink) 8%, transparent);
+  background: var(--floorp-subtle);
 }
 .iconButton:focus-visible,
 .nameInput:focus-visible {
-  outline: 2px solid var(--floorp-action);
+  outline: 2px solid var(--floorp-focus);
   outline-offset: 2px;
 }
 .ownName {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--floorp-muted);
 }
@@ -882,10 +689,11 @@
 }
 .nameInput {
   width: 100%;
-  min-height: 36px;
+  max-width: 28rem;
+  min-height: 40px;
   padding: 6px 10px;
-  border-radius: 10px;
-  border: 1.5px solid var(--floorp-line);
+  border-radius: var(--j-field-radius);
+  border: 1px solid var(--floorp-control-border);
   background: var(--floorp-surface);
   color: var(--floorp-ink);
   font: inherit;
@@ -895,10 +703,115 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
-/* loading ------------------------------------------------------------------ */
+/* moment -------------------------------------------------------------------- */
+
+.disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--floorp-action);
+  cursor: pointer;
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:hover {
+  text-decoration: underline;
+}
+.momentBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+.momentPick {
+  display: flex;
+  flex-direction: column;
+}
+.dateInput {
+  width: fit-content;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--j-field-radius);
+  border: 1px solid var(--floorp-control-border);
+  background: var(--floorp-surface);
+  color: var(--floorp-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.momentChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--j-field-radius);
+  border: 1px solid var(--floorp-control-border);
+  background: var(--floorp-surface);
+  color: var(--floorp-ink);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--floorp-brand);
+  background: color-mix(in oklch, var(--floorp-brand) 10%,
+    var(--floorp-surface));
+}
+.chipCount {
+  color: var(--floorp-muted);
+}
+.momentPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.momentPreviewHead {
+  font-weight: 600;
+}
+.momentGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.momentGroup > .tabMini {
+  align-self: stretch;
+}
+.tabMini {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2px 16px;
+}
+.tabMini li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 24px;
+}
+.tabMini li span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* loading: a still placeholder ---------------------------------------------- */
 
 .skeleton {
   display: flex;
@@ -906,201 +819,6 @@
   gap: 10px;
 }
 .skeletonCard {
-  height: 92px;
+  height: 72px;
   background: var(--floorp-subtle);
-}
-
-/* ==========================================================================
-   A quiet page. Nothing moves on its own: no entrances, no bounces, no
-   looping icons. What changes on hover or press is color, at once, the way
-   a static document reacts. The warmth is in color and shape, not motion.
-   ========================================================================== */
-
-/* the diary header --------------------------------------------------------- */
-
-.diary {
-  --sky-a: oklch(0.93 0.05 230);
-  --sky-b: oklch(0.97 0.03 90);
-  --sky-ink: oklch(0.45 0.12 250);
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 8px;
-  align-items: center;
-  padding: 16px 20px;
-  border: 2px solid color-mix(in oklch, var(--sky-ink) 18%, transparent);
-  background:
-    radial-gradient(circle at 92% 18%, oklch(1 0 0 / 0.7) 0 28px, transparent
-    29px),
-    radial-gradient(circle at 86% 30%, oklch(1 0 0 / 0.45) 0 18px, transparent
-    19px),
-    linear-gradient(160deg, var(--sky-a), var(--sky-b));
-  overflow: hidden;
-}
-.diary[data-sky="morning"] {
-  --sky-a: oklch(0.92 0.06 60);
-  --sky-b: oklch(0.96 0.04 100);
-  --sky-ink: oklch(0.5 0.14 45);
-}
-.diary[data-sky="evening"] {
-  --sky-a: oklch(0.86 0.08 25);
-  --sky-b: oklch(0.9 0.06 320);
-  --sky-ink: oklch(0.45 0.13 10);
-}
-.diary[data-sky="night"] {
-  --sky-a: oklch(0.36 0.07 270);
-  --sky-b: oklch(0.46 0.08 300);
-  --sky-ink: oklch(0.95 0.03 90);
-  color: oklch(0.97 0.01 270);
-}
-.diary[data-sky="night"] .diaryLead,
-.diary[data-sky="night"] .diaryDate {
-  color: oklch(0.88 0.03 270);
-}
-.diaryIcon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--sky-ink);
-  background: oklch(1 0 0 / 0.65);
-}
-.diaryHeading {
-  min-width: 0;
-}
-.diaryDate {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-  color: color-mix(in oklch, var(--sky-ink) 80%, var(--floorp-ink));
-}
-.diarySky {
-  padding: 1px 8px;
-  font-size: 11px;
-  background: oklch(1 0 0 / 0.6);
-  color: var(--sky-ink);
-}
-.diaryTitle {
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 30px;
-  letter-spacing: 0.03em;
-}
-.diaryLead {
-  grid-column: 2;
-  max-width: 44em;
-  font-size: 14px;
-  line-height: 1.7;
-  color: color-mix(in oklch, var(--floorp-ink) 75%, transparent);
-  text-wrap: pretty;
-}
-.diaryBadges {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.badgeChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--floorp-ink);
-  background: oklch(1 0 0 / 0.75);
-  border: 1.5px solid oklch(1 0 0 / 0.9);
-}
-/* Something can come back: a calm note, not an alarm (no shake, no red). */
-.badgeChip[data-gentle] {
-  color: oklch(0.4 0.08 200);
-  border-color: oklch(0.86 0.05 200);
-}
-
-/* buttons ------------------------------------------------------------------ */
-
-.cozy {
-  --b: oklch(0.97 0.005 270);
-  --b-edge: oklch(0.84 0.01 270);
-  --b-ink: var(--floorp-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1.5px solid var(--b-edge);
-  border-bottom-width: 3px;
-  background: var(--b);
-  color: var(--b-ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.cozy[data-size="lg"] {
-  height: 44px;
-  padding: 0 20px;
-  font-size: 15px;
-}
-.cozy[data-tone="rescue"] {
-  --b: oklch(0.7 0.16 40);
-  --b-edge: oklch(0.55 0.16 35);
-  --b-ink: #fff;
-}
-.cozy[data-tone="recall"] {
-  --b: oklch(0.62 0.16 285);
-  --b-edge: oklch(0.48 0.16 285);
-  --b-ink: #fff;
-}
-.cozy[data-tone="moment"] {
-  --b: oklch(0.66 0.11 205);
-  --b-edge: oklch(0.52 0.11 210);
-  --b-ink: #fff;
-}
-.cozy:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-.cozy:active:not(:disabled) {
-  filter: brightness(0.95);
-}
-.cozy:focus-visible {
-  outline: 3px solid var(--floorp-focus);
-  outline-offset: 2px;
-}
-.cozy:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-@media (prefers-color-scheme: dark) {
-  .cozy:not([data-tone="rescue"], [data-tone="recall"], [data-tone="moment"]) {
-    --b: oklch(0.32 0.01 270);
-    --b-edge: oklch(0.22 0.01 270);
-  }
-}
-
-.lossCard[data-done] {
-  border-color: color-mix(in oklch, var(--j-ok) 50%, var(--floorp-line));
-}
-
-/* the "nothing to bring back" card ------------------------------------------ */
-
-.emptyState {
-  border-style: solid;
-  border-width: 1.5px;
-  background:
-    linear-gradient(90deg, color-mix(in oklch, var(--j-ok) 8%, transparent),
-    transparent 60%),
-    var(--floorp-surface);
 }

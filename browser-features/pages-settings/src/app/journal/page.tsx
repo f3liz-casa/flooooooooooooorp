@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { DiaryHeader } from "./components/DiaryHeader.tsx";
+import sections from "@/components/common/settings-sections.module.css";
+import { PageHeader } from "./components/PageHeader.tsx";
 import {
   getJournalEnabled,
   getJournalRetentionDays,
@@ -14,12 +15,18 @@ import { RecordSettings } from "./components/RecordSettings.tsx";
 import styles from "./journal.module.css";
 
 /**
- * The browser journal, by what people come here for:
- * 1. something is gone and they want it back (Losses: first, one button),
- * 2. they want to find a page they saw (Recall: search and topics),
- * 3. rarely, everything as it was at one moment (Moment: folded away).
- * Whether the journal records comes first while it does not (that is the
- * one choice to make, knowing what is kept), and last once it does.
+ * The browser journal, laid out like the other settings pages (a heading,
+ * then sections divided by rules), by what people come here for:
+ * 1. something is gone and they want it back (Losses),
+ * 2. they want to find a page they saw (Recall),
+ * 3. rarely, everything as it was at one moment (Moment).
+ *
+ * Most of the page is for skimming: headings that say what is there, one
+ * line per page, numbers and times in their own column. Two places are for
+ * reading closely, and look it: the choice to record (a framed panel, while
+ * the journal is off) and replacing the open tabs (a dialog that says, in
+ * numbers, what closes and what opens). Bringing tabs back only adds, so it
+ * asks nothing.
  */
 export default function Page() {
   const { i18n } = useTranslation();
@@ -38,13 +45,13 @@ export default function Page() {
 
   const active = enabled === true && running;
   // Until we know, keep the switch where it will most likely be: below.
-  const prominent = enabled !== null && !active;
+  const careful = enabled !== null && !active;
 
   const record = (
     <RecordSettings
       enabled={enabled}
       running={running}
-      prominent={prominent}
+      careful={careful}
       retentionDays={retentionDays}
       onChange={(value) => {
         setEnabled(value);
@@ -55,16 +62,17 @@ export default function Page() {
 
   return (
     <div
-      className={`floorp-settings-page ${styles.page}`}
+      className={`floorp-settings-page ${sections.page} ${styles.page}`}
       lang={i18n.language || undefined}
     >
-      <DiaryHeader enabled={active} lossCount={lossCount} />
-
-      {prominent && record}
-      <Losses enabled={active} onCount={setLossCount} />
-      <Recall enabled={active} />
-      <Moment enabled={active} />
-      {!prominent && record}
+      <PageHeader enabled={active} lossCount={lossCount} />
+      <div className={sections.sections}>
+        {careful && record}
+        <Losses enabled={active} onCount={setLossCount} />
+        <Recall enabled={active} />
+        <Moment enabled={active} />
+        {!careful && record}
+      </div>
     </div>
   );
 }

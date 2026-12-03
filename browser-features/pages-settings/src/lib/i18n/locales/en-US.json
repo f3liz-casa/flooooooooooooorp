@@ -1203,7 +1203,6 @@
         "addMissing": "Add the missing tabs where they were",
         "replace": "Replace everything with this moment",
         "replaceConfirmTitle": "Replace everything with {{time}}?",
-        "replaceConfirmBody": "Your open tabs and workspaces will be replaced by the ones from that moment. What is open now is saved to Backup first, so you can undo this from there.",
         "cancel": "Cancel",
         "enabled": "Record the browser journal",
         "recordDescription": "Records tabs opening and closing, workspaces, and the titles of pages you visit. Clearing history clears it from the journal too.",
@@ -1230,12 +1229,6 @@
             "tabiji": "Travel & outings",
             "asobiba": "Video & entertainment",
             "nora": "Other"
-        },
-        "sky": {
-            "morning": "Morning",
-            "day": "Daytime",
-            "evening": "Evening",
-            "night": "Night"
         },
         "todayLabel": "Today",
         "todayPages_one": "{{count}} page today",
@@ -1274,6 +1267,22 @@
             "failed": "The name could not be saved. Please try again."
         },
         "andMore_one": "and {{count}} more",
-        "andMore_other": "and {{count}} more"
+        "andMore_other": "and {{count}} more",
+        "recordTitle": "Recording",
+        "readBeforeDeciding": "What to know before recording",
+        "momentOpen": "Pick a date and time",
+        "momentClose": "Close",
+        "replaceCloses": "Closes",
+        "replaceClosesCount_one": "The {{count}} tab open now. Your workspaces are replaced too.",
+        "replaceClosesCount_other": "The {{count}} tabs open now. Your workspaces are replaced too.",
+        "replaceClosesUnknown": "Every tab open now. Your workspaces are replaced too.",
+        "replaceOpens": "Opens",
+        "replaceOpensCount_one": "The {{count}} tab open at {{time}}",
+        "replaceOpensCount_other": "The {{count}} tabs open at {{time}}",
+        "replaceUndo": "To undo",
+        "replaceUndoHow": "What is open now is saved to Backups first, and can be restored from there.",
+        "replaceAlternative": "To only add the missing tabs, use “Add the missing tabs where they were”: nothing closes.",
+        "replaceConfirmButton_one": "Close {{count}} tab and replace",
+        "replaceConfirmButton_other": "Close {{count}} tabs and replace"
     }
 }
